@@ -1,0 +1,546 @@
+# Functional Specification — Integrated Health Tracker
+
+> **Status:** DRAFT v0.1 for project-owner review. Not final requirements.
+> **Purpose of this document:** describe **what** the application must do, in enough detail to guide implementation and testing. **How** it is built is covered in [`DESIGN.md`](DESIGN.md).
+> **Sources of truth:** [`project.md`](project.md), [`project_context.md`](project_context.md). Related: [`INITIATIVE.md`](INITIATIVE.md), [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md).
+
+**Markers used in this document**
+
+| Marker | Meaning |
+|---|---|
+| ⚠ | Depends on the unverified Apple HealthKit integration (SPIKE-01). |
+| *(proposed)* | Not stated in the source documents. A reasonable provisional choice that the owner should confirm. |
+| *(inferred)* | Not stated explicitly, but needed for a stated requirement to work. |
+| **shall** | Mandatory requirement. |
+| **should** | Recommended; the MVP can be accepted without it. |
+
+---
+
+## 1. Introduction and project purpose
+
+Integrated Health Tracker is a personal iPhone application. It brings **historical glucose readings** (from a Dexcom G6, via Apple Health) and **manually recorded health and lifestyle information** together in one place.
+
+The central feature is a **daily dashboard with a unified chronological timeline**. On it, glucose history, meals and nutrition, insulin events, exercise, water, sleep, body weight and supplements are shown in the context of the same day.
+
+The app is for personal tracking, organisation and historical review. It is **not** a medical device, does not provide real-time monitoring and does not give medical advice.
+
+## 2. Problem statement
+
+People who monitor glucose and track their lifestyle use several separate applications: a CGM app, a nutrition app, fitness apps and other tools. The result is fragmented information, inconvenient historical review and limited ability to look at different activities together. This app centralises that information in one interface organised around the day.
+
+## 3. Target users
+
+| User | Description |
+|---|---|
+| **Primary user (MVP)** | One individual (the project owner). Uses a Dexcom G6 and an iPhone 16 Pro, and wants to review glucose history alongside nutrition, insulin, exercise, hydration, sleep, weight and supplements. |
+| **Future users (not MVP)** | Other individuals using CGM who want a unified personal overview. |
+
+There is one user per installation, with no login, accounts or sharing.
+
+## 4. Scope and non-goals
+
+### 4.1 In scope (MVP)
+
+1. Daily dashboard and chronological timeline.
+2. Historical glucose import and visualisation ⚠ *(subject to feasibility)*.
+3. Manual meal and nutrition logging (calories, macronutrients, selected micronutrients).
+4. Saved meals and personal nutrition targets.
+5. Manual logging of insulin events, exercise, water, sleep, body weight and supplements.
+6. Daily, weekly and monthly summaries.
+7. Basic water and meal-logging reminders.
+8. Persistent storage.
+
+### 4.2 Non-goals (the MVP shall NOT)
+
+- Replace the Dexcom application, or provide real-time glucose monitoring or glucose alerts.
+- Recommend insulin doses or make treatment decisions.
+- Diagnose conditions, provide medical advice, predict glucose levels or provide automated medical interpretation.
+- Provide AI-based health recommendations.
+- Include food photo recognition, barcode scanning or a comprehensive food database.
+- Automatically import every possible health activity (workouts, sleep etc. are logged manually).
+- Support multiple user accounts or social features.
+- Provide advanced workout planning.
+
+### 4.3 Future extensions (outside MVP)
+
+These come from `project.md`: food database integration, automatic activity and sleep import, data export and more advanced historical analysis.
+
+---
+
+## 5. Functional requirements
+
+Each requirement has a unique ID, a priority (M = Must, S = Should, C = Could) and the user story it traces to. Detailed acceptance criteria live in [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md).
+
+### 5.1 Daily dashboard and timeline (EPIC-01)
+
+| ID | Requirement | Pri. | Story |
+|---|---|---|---|
+| FR-01 | The app shall open on the dashboard showing **today's** timeline. | M | US-01 |
+| FR-02 | The timeline shall list all records for the selected day in ascending time order. Records with identical times shall appear in the order they were created. | M | US-01 |
+| FR-03 | Each timeline item shall show its record type, local time and type-specific key information (see §6.1). | M | US-01 |
+| FR-04 | The user shall be able to go to the previous day or the next day, pick any date, and return to today in one action. | M | US-01 |
+| FR-05 | Imported glucose data shall be visually distinguishable from manually entered records. | M | US-01, US-07 |
+| FR-06 | A day with no records shall show an empty-state message and an option to add an entry. | M | US-01 |
+| FR-07 | The dashboard shall show a daily overview: calorie and macronutrient totals against targets; water total against target; glucose last-update status ⚠. It shall refresh immediately after any record change. | M | US-02 |
+| FR-08 | The dashboard shall provide one always-visible "add" control for every manual record type. The new record's date shall default to the selected day. For today, the time shall default to now; for other days, the user shall confirm the time. | M | US-03 |
+| FR-09 | Selecting a timeline item shall open its detail view. Manual records offer edit and delete from there (see FR-53, FR-54). | M | US-01, US-26 |
+| FR-10 | The user should be able to show or hide record types on the timeline. Hiding a type never deletes data, and an active filter is clearly indicated. | C | US-04 |
+
+### 5.2 Glucose history and Apple Health integration (EPIC-02) ⚠
+
+All requirements in this section are **conditional** on SPIKE-01 confirming feasibility.
+
+| ID | Requirement | Pri. | Story |
+|---|---|---|---|
+| FR-11 | Before requesting Health permission, the app shall show a plain-language explanation: it reads blood glucose only, why it does so, and that it is read-only. The user may skip this, and the rest of the app works without glucose data. | M | US-05 |
+| FR-12 | The app shall request **read-only** access to blood-glucose data and shall never write to Apple Health *(proposed)*. | M | US-05 |
+| FR-13 | After access is granted, the app shall import available readings for an initial history period *(length is an open question; provisional: 90 days)*. | M | US-06 |
+| FR-14 | Each imported reading shall be stored with its value, unit, timestamp, source name and a stable source identifier. | M | US-06 |
+| FR-15 | Repeated imports shall never create duplicate readings. | M | US-06 |
+| FR-16 | The app shall check for new readings when it is opened or returns to the foreground, and when the user requests a manual refresh. | M | US-07 |
+| FR-17 | The app shall display (a) the time of the last successful import and (b) the timestamp of the newest reading. It shall also state that Dexcom data in Apple Health is delayed by about three hours. | M | US-07 |
+| FR-18 | Periods without readings shall be shown as gaps. If no data is found at all, the app shall show a neutral message that covers both "no data" and "access not granted". | M | US-07 |
+| FR-19 | For the selected day, the app shall show a glucose graph (local midnight to midnight). The user can identify individual readings' values and times, and gaps appear as breaks in the line. | M | US-08 |
+| FR-20 | Glucose shall be shown on the dashboard alongside the timeline so it can be viewed in the context of that day's records *(exact presentation: see §17, OQ-12)*. | M | US-01, US-08 |
+| FR-21 | The user should be able to view glucose readings over a week or a month and open a day from that view. | S | US-09 |
+| FR-22 | Imported glucose readings shall not be editable or deletable in the app. | M | US-06, US-26 |
+| FR-23 | The app shall not show glucose predictions, trend arrows, alerts, classifications or medical interpretations. | M | US-08 |
+
+### 5.3 Nutrition tracking (EPIC-03)
+
+| ID | Requirement | Pri. | Story |
+|---|---|---|---|
+| FR-24 | The user shall be able to create a meal with a date/time, an optional meal type (breakfast, lunch, dinner, snack), an optional name and one or more food items. | M | US-10 |
+| FR-25 | Each food item shall have a name (required), a quantity with unit (required), and calories, protein, carbohydrates and fat (each optional). An empty value means "not recorded" and is never treated as zero. | M | US-10 |
+| FR-26 | Each food item may record the selected micronutrients (all optional). Provisional list: fibre, sodium, potassium, calcium, magnesium, iron. Vitamins are to be decided (OQ-9). | M | US-10 |
+| FR-27 | A meal shall show the totals of its items. Where some items lack a value, the total shall indicate that it is incomplete. | M | US-10 |
+| FR-28 | The user shall be able to save a meal (new or already logged) as a named saved meal. A saved meal may contain a single food item, which covers "saved food presets". | M | US-11 |
+| FR-29 | Logging from a saved meal shall copy its items and values into a new meal. The user may adjust quantities or servings before saving. Later edits to the saved meal shall not change meals already logged. | M | US-11 |
+| FR-30 | The user shall be able to rename, edit and delete saved meals. Deleting one does not affect logged meals. | M | US-11 |
+| FR-31 | The user shall be able to set, change or clear optional daily targets for calories, protein, carbohydrates, fat and each selected micronutrient. The app shall not suggest target values. | M | US-12 |
+| FR-32 | For the selected day, the app shall show nutrition totals and, where a target exists, the target, the amount consumed and the amount remaining or exceeded. | M | US-13 |
+| FR-33 | A target change shall apply from the day it is made. Past days shall keep the target in effect on that day *(proposed)*. | M | US-12 |
+
+### 5.4 Lifestyle and health logging (EPIC-04)
+
+| ID | Requirement | Pri. | Story |
+|---|---|---|---|
+| FR-34 | The user shall be able to log an insulin event: amount in units (> 0, decimals allowed), date/time, optional insulin type/name and optional notes. | M | US-14 |
+| FR-35 | The app shall never suggest, calculate, pre-fill or comment on insulin amounts. | M | US-14 |
+| FR-36 | The user shall be able to log exercise: activity type (gym/strength, cardio, walking, other), optional custom name, start date/time, duration in minutes, optional intensity (low/moderate/high) and optional notes. | M | US-15 |
+| FR-37 | The user shall be able to log water: an amount with time, via quick-add buttons (provisional defaults 250 ml and 500 ml) or a custom amount. | M | US-16 |
+| FR-38 | The user shall be able to set, change or clear a daily water target. The app shall show the day's total and progress toward it. | M | US-16 |
+| FR-39 | The user shall be able to log sleep with a start and end date/time. The app calculates duration. A sleep record belongs to the day of its **end** time *(proposed, OQ-13)*. | M | US-17 |
+| FR-40 | The user shall be able to log body weight: a value in the chosen unit, date/time and optional notes. The user can view a list of past weights, newest first. | M | US-18 |
+| FR-41 | The app could show a chart of weight records over a selectable period, showing recorded values only. | C | US-19 |
+| FR-42 | The user shall be able to log a supplement: name (required), optional amount with unit, date/time and optional notes. The app shall not recommend supplements or amounts. | M | US-20 |
+| FR-43 | The user should be able to keep a list of saved supplements and log one quickly. Edits to the list do not change past records. | S | US-21 |
+
+### 5.5 Summaries and reports (EPIC-05)
+
+| ID | Requirement | Pri. | Story |
+|---|---|---|---|
+| FR-44 | The app shall provide weekly summaries (provisional: Monday–Sunday, OQ-14) and calendar-month summaries, with navigation to the previous/next period. Each shows: average daily calories and macronutrients; average daily water; number of exercise sessions and total minutes; average sleep duration; first and last weight in the period; and number of supplement records. Averages count only days with data for that measure, and show "n of N days". | M | US-22 |
+| FR-45 | Summaries should include glucose statistics for the period: number of readings, average, minimum, maximum and number of days with readings ⚠. | S | US-23 |
+| FR-46 | Summaries shall be descriptive only, with no medical conclusions, scores, classifications or recommendations. | M | US-22, US-23 |
+| FR-47 | Selecting a day within a summary could open that day's timeline. | C | US-24 |
+
+### 5.6 Reminders, settings and persistence (EPIC-06)
+
+| ID | Requirement | Pri. | Story |
+|---|---|---|---|
+| FR-48 | The user shall be able to configure (a) water reminders: on/off, repeat interval and active hours; and (b) meal-logging reminders: on/off and one or more fixed daily times. | M | US-27 |
+| FR-49 | Notification permission shall be requested only when the user first enables a reminder. If permission is denied, the app shall explain how to enable it in iOS Settings. | M | US-27 |
+| FR-50 | Reminder text shall be generic and contain no health data. There shall be no glucose-related notifications. | M | US-27 |
+| FR-51 | All manual records, saved meals, saved supplements, targets, reminder settings, other settings and imported glucose readings shall persist across app close, force-quit and phone restart. | M | US-25 |
+| FR-52 | The app shall confirm a save only after successful storage. On failure, it shall show an error and keep the entered data in the form. | M | US-25 |
+| FR-53 | The user shall be able to edit any manual record. All totals, overviews and summaries shall reflect the change immediately. | M | US-26 |
+| FR-54 | The user shall be able to delete any manual record after confirmation. All totals, overviews and summaries shall reflect the change immediately. | M | US-26 |
+| FR-55 | The user should be able to choose units: glucose (mg/dL or mmol/L), weight (kg or lb) and water (ml or fl oz). Changing a unit changes only how values are displayed, never the stored data. | S | US-28 |
+| FR-56 | On first launch, and permanently in Settings, the app should show a short statement that it is a personal tracking tool, does not provide medical advice and does not replace the Dexcom app *(proposed; supports the non-goals, no direct user story)*. | S | — |
+
+---
+
+## 6. Detailed feature descriptions
+
+### 6.1 Timeline item content
+
+| Record type | Timeline shows | Positioned at |
+|---|---|---|
+| Glucose ⚠ | Graph for the day; individual reading value + time on selection; "imported" marker | Reading time |
+| Meal | Meal type/name, total kcal, carbs/protein/fat | Meal time |
+| Insulin | Amount (units), insulin type/name if given | Event time |
+| Exercise | Activity type/name, duration | Start time |
+| Water | Amount | Entry time |
+| Sleep | Start–end and duration | Wake (end) time *(proposed)* |
+| Weight | Value + unit | Measurement time |
+| Supplement | Name, amount if given | Entry time |
+
+### 6.2 Dashboard overview
+
+The overview is a compact summary at the top of the dashboard for the selected day. It shows:
+
+- kcal, protein, carbs and fat against targets;
+- water against its target;
+- glucose status ("Last updated 14:05 · newest reading 11:02" or "No glucose data available") ⚠.
+
+It also serves as the **daily summary** required by the source documents.
+
+### 6.3 Nutrition model
+
+- **Meal** → one or more **food items**. Each item has quantity + unit and its own nutrient values.
+- **Totals:** meal total = sum of its items; daily total = sum of all meals that day.
+- **No food database.** Values are typed in or copied from a saved meal.
+- **Saved meals** are templates. Logging one creates an independent copy (a "snapshot"). This keeps history accurate when a saved meal is later edited.
+- **Servings:** when logging from a saved meal, the user may enter a multiplier (e.g., 1.5 servings), which scales all quantities and nutrient values *(proposed)*.
+
+### 6.4 Targets
+
+- Nutrition targets: calories, protein, carbs, fat and selected micronutrients. Water target: one daily amount.
+- All targets are optional and user-defined. The app never proposes values.
+- Targets are **dated** *(proposed)*: each change records the date it takes effect. This way a past day is always compared with the target that applied then.
+
+### 6.5 Glucose ⚠
+
+- **Source:** Dexcom G6 → Apple Health → app. The app does not talk to Dexcom directly.
+- **Read-only**, and **historical only**, with an approximately 3-hour delay.
+- Readings are stored locally after import so that they persist and can be shown offline.
+- Displayed in the user's chosen unit. Conversion: mmol/L = mg/dL ÷ 18.016 (rounded to 1 decimal place for display) *(proposed)*.
+
+### 6.6 Summaries
+
+These are weekly and monthly descriptive statistics only (see FR-44, FR-45). Days with no data for a measure are excluded from that measure's average, and the coverage is shown.
+
+### 6.7 Reminders
+
+These are local notifications scheduled on the phone. No server is involved, and they work with the app closed. Only two kinds exist: water and meal logging.
+
+---
+
+## 7. User stories and acceptance criteria
+
+The authoritative, complete list of user stories with full acceptance criteria and dependencies is in [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md). It is not copied here, so there is only one place to update. Summary:
+
+| ID | Title | Epic | Priority | Key acceptance points |
+|---|---|---|---|---|
+| US-01 | View a day's timeline | EPIC-01 | Must | Today by default; chronological; key info per item; date navigation; empty state |
+| US-02 | Daily overview on dashboard | EPIC-01 | Must | Nutrition and water vs targets; glucose freshness; live updates |
+| US-03 | Add an entry from the dashboard | EPIC-01 | Must | One add control; defaults to selected day; appears in place after saving |
+| US-04 | Filter timeline by type | EPIC-01 | Could | Toggle types; no data loss; filter indicated |
+| US-05 | Allow glucose read access ⚠ | EPIC-02 | Must* | Explanation first; read-only; skippable |
+| US-06 | Import glucose history ⚠ | EPIC-02 | Must* | Initial period; no duplicates; persists; not editable |
+| US-07 | Glucose freshness and gaps ⚠ | EPIC-02 | Must* | Last import + newest reading; 3-hour delay note; gaps shown |
+| US-08 | Daily glucose graph ⚠ | EPIC-02 | Must* | Midnight–midnight; individual readings; chosen unit; no predictions |
+| US-09 | Multi-day glucose history ⚠ | EPIC-02 | Should* | Week/month range; open a day |
+| US-10 | Log a meal | EPIC-03 | Must | Items, quantities, macros, optional micros; empty ≠ zero |
+| US-11 | Save and reuse meals | EPIC-03 | Must | Save, adjust, snapshot copy, manage |
+| US-12 | Set nutrition targets | EPIC-03 | Must | Optional; dated; no suggestions |
+| US-13 | Review nutrition vs targets | EPIC-03 | Must | Totals exact; remaining/exceeded; live updates |
+| US-14 | Log insulin event | EPIC-04 | Must | Units > 0; never suggests doses |
+| US-15 | Log exercise | EPIC-04 | Must | Type, start, duration |
+| US-16 | Log water + target | EPIC-04 | Must | Quick-add; daily total vs target |
+| US-17 | Log sleep | EPIC-04 | Must | Start/end; duration; wake-day attribution |
+| US-18 | Log weight | EPIC-04 | Must | Value + unit; history list |
+| US-19 | Weight trend chart | EPIC-04 | Could | Recorded values only |
+| US-20 | Log supplements | EPIC-04 | Must | Name, optional amount; no recommendations |
+| US-21 | Saved supplements | EPIC-04 | Should | Quick log; edits don't affect history |
+| US-22 | Weekly/monthly summaries | EPIC-05 | Must | Defined metrics; coverage shown; descriptive |
+| US-23 | Glucose in summaries ⚠ | EPIC-05 | Should* | Count/avg/min/max; no interpretation |
+| US-24 | Open day from summary | EPIC-05 | Could | Navigates to timeline |
+| US-25 | Records persist | EPIC-06 | Must | Survive restart; confirmed saves; no silent loss |
+| US-26 | Edit/delete records *(inferred)* | EPIC-06 | Must | Edit; delete with confirmation; totals update |
+| US-27 | Water and meal reminders | EPIC-06 | Must | Configurable; permission on demand; generic text |
+| US-28 | Measurement units | EPIC-06 | Should | Glucose, weight, water units; display-only conversion |
+
+\* Conditional on SPIKE-01 (HealthKit feasibility).
+
+---
+
+## 8. Main user workflows
+
+**W-1 First launch**
+
+1. The app shows the short statement about personal tracking and no medical advice (FR-56).
+2. The app optionally offers to connect Apple Health for glucose, with an explanation (FR-11). The user may skip.
+3. The user optionally sets nutrition and water targets and units (or does it later in Settings).
+4. The dashboard opens on today.
+
+**W-2 Log a meal from a saved meal**
+
+1. Dashboard → Add → Meal → choose saved meal.
+2. Adjust servings/quantities if needed → Save.
+3. The meal appears in the timeline, and the overview totals update.
+
+**W-3 Log a new meal manually**
+
+1. Dashboard → Add → Meal → set time and type.
+2. Add food items with quantities and nutrients → Save.
+3. Optionally choose "Save as saved meal".
+
+**W-4 Quick water log**
+
+1. Dashboard → Add → Water → tap a quick amount.
+2. The entry is saved, and the water total and progress update.
+
+**W-5 Review a past day**
+
+1. Dashboard → previous day / date picker.
+2. Review the timeline, the glucose graph ⚠ and the overview.
+3. Tap an item to see its details, and edit or delete if needed.
+
+**W-6 Glucose refresh ⚠**
+
+1. The app is opened or brought to the foreground; the app fetches new readings from Apple Health.
+2. Freshness information updates. On failure, a message is shown and existing data is kept.
+
+**W-7 Weekly/monthly review**
+
+1. Summaries tab → choose Week or Month → navigate between periods.
+2. Optionally tap a day to open its timeline (FR-47).
+
+**W-8 Configure reminders**
+
+1. Settings → Reminders → enable water and/or meal reminders and set times.
+2. iOS notification permission is requested the first time.
+
+---
+
+## 9. Data requirements
+
+### 9.1 Common fields (all manual records)
+
+| Field | Required | Notes |
+|---|---|---|
+| Unique ID | Yes | Generated by the app. |
+| Event date/time | Yes | The moment the event happened (start time for exercise and sleep). |
+| Time zone | Yes | The time zone in which the event was recorded, so days stay correct when travelling. |
+| Created at / updated at | Yes | For ordering and troubleshooting. |
+| Source | Yes | `manual` or `apple_health` — supports FR-05. |
+| Notes | No | Free text, maximum 500 characters *(proposed)*. |
+
+### 9.2 Record-specific data
+
+| Record | Fields |
+|---|---|
+| Glucose reading ⚠ | value, unit, timestamp, source name, source identifier (for de-duplication) |
+| Meal | meal type (optional), name (optional), food items |
+| Food item | name, quantity, quantity unit, kcal, protein g, carbs g, fat g, micronutrients (optional) |
+| Saved meal | name, food items (same structure) |
+| Insulin event | amount (units), insulin type/name (optional) |
+| Exercise | activity type, custom name (optional), duration (min), intensity (optional) |
+| Water | amount |
+| Sleep | start, end (duration derived) |
+| Weight | value |
+| Supplement | name, amount (optional), amount unit (optional) |
+| Saved supplement | name, usual amount and unit |
+| Nutrition targets | per nutrient (optional), effective-from date |
+| Water target | amount, effective-from date |
+| Reminder settings | type, enabled, times/interval, active hours |
+| User settings | units, Apple Health connection state, last glucose import time, first-launch acknowledgement |
+
+### 9.3 Units *(proposed defaults — OQ-10)*
+
+| Measure | Stored as | Display options |
+|---|---|---|
+| Glucose | mg/dL | mg/dL, mmol/L |
+| Weight | kg | kg, lb |
+| Water | ml | ml, fl oz |
+| Macronutrients | grams | grams |
+| Energy | kcal | kcal |
+| Micronutrients | mg (or µg/IU for vitamins, TBD) | as stored |
+| Insulin | units | units |
+| Food quantity | free unit chosen by user (g, ml, piece, cup, serving…) | as entered |
+
+### 9.4 Data volume (for planning)
+
+A CGM produces a reading about every 5 minutes, which is around 288 readings per day and around 105,000 per year ⚠. Manual records are expected to number tens per day.
+
+---
+
+## 10. Input validation and error handling
+
+### 10.1 Validation rules *(numeric limits are proposed plausibility bounds, to be confirmed)*
+
+| Field | Rule | Message example |
+|---|---|---|
+| Any required field | Must not be empty | "Please enter a name." |
+| Event date/time | Must not be in the future (small tolerance, e.g., 5 min) *(proposed)* | "Time can't be in the future." |
+| Numeric fields | Numbers only; decimals allowed; no negatives | "Enter a number of 0 or more." |
+| Insulin amount | > 0 and ≤ 100 units | "Enter an amount between 0 and 100 units." |
+| Food item kcal | 0 – 5,000 per item | — |
+| Macros per item | 0 – 1,000 g | — |
+| Water per entry | > 0 and ≤ 5,000 ml | — |
+| Exercise duration | 1 – 600 min | — |
+| Sleep | End after start; duration ≤ 24 h; must not overlap another sleep record *(proposed)* | "Wake time must be after sleep time." |
+| Weight | 20 – 400 kg (equivalent in lb) | — |
+| Targets | > 0 if set | — |
+| Text fields | Trimmed; names ≤ 100 characters; notes ≤ 500 characters | — |
+
+Validation messages shall appear next to the field. The Save button shall not succeed while errors remain. Validation shall never block a value just because it is medically unusual. The limits only catch typing mistakes, and the app does not judge whether a value is "healthy".
+
+### 10.2 Error handling
+
+| Situation | Required behaviour |
+|---|---|
+| Storage write fails | Error message; form stays open with data intact (FR-52). |
+| Storage read fails on launch | Error message with a retry option; the app must not overwrite or reset existing data. |
+| Apple Health unavailable / access not granted ⚠ | Neutral message (FR-18); the rest of the app works normally. |
+| Glucose import partially fails ⚠ | Keep successfully imported readings; show the last successful import time; allow retry. |
+| Notification permission denied | Reminder settings show that notifications are off, with instructions. |
+| Deleting a record | Confirmation dialog before deletion. |
+
+---
+
+## 11. Data persistence requirements
+
+- **NFR-linked:** see NFR-04 and NFR-05.
+- Everything listed in FR-51 shall persist.
+- Data shall be stored so that it survives app updates during development (re-installing a new build over an old one) *(inferred)*.
+- The storage technology is **not yet decided** (SPIKE-03). See `DESIGN.md` §9 for the provisional proposal.
+- **Backup and data loss** (e.g., a lost phone) are not addressed by the source documents. See OQ-6. Data export is a future extension.
+
+## 12. Notification and reminder requirements
+
+- Only **water** and **meal-logging** reminders (FR-48).
+- Local, on-device notifications. No server and no internet needed.
+- Permission is requested on first use (FR-49).
+- Generic text, with no health data on the lock screen (FR-50).
+- Reminders shall be rescheduled correctly after settings change, after the phone restarts and after time-zone changes *(inferred)*.
+- No glucose alerts of any kind.
+- **Platform constraint:** iOS limits how many local notifications one app can have scheduled at the same time (commonly cited as 64). Simple repeating reminders fit well within this. The design should use repeating schedules rather than pre-scheduling many individual notifications.
+
+## 13. External integrations
+
+### 13.1 Apple HealthKit ⚠
+
+| Aspect | Specification |
+|---|---|
+| Purpose | Read historical blood-glucose readings that Dexcom G6 shares to Apple Health. |
+| Data type | Blood glucose (HealthKit provides this type; whether Dexcom readings are accessible as expected must be verified). |
+| Access | Read-only, after explicit user authorisation. |
+| Known limitation | Dexcom documents a ~3-hour delay for Apple Health data. |
+| Privacy behaviour | iOS does not tell an app whether *read* permission was denied; it simply returns no data. The UI must therefore phrase "no data" messages neutrally (FR-18). |
+| Not used for | Writing data, real-time display, workouts, sleep, weight or any other type in the MVP. |
+| **Status** | **Unverified.** Must pass SPIKE-01 before EPIC-02 work begins. |
+
+**SPIKE-01 must answer:**
+
+1. Can the candidate platform add the HealthKit capability and the required usage descriptions?
+2. Can a build on the iPhone 16 Pro read Dexcom glucose samples?
+3. How much history is available?
+4. Is the delay as documented?
+5. Can Dexcom samples be identified by source?
+6. Does reading roughly 90 days of data perform acceptably?
+
+**If SPIKE-01 fails:** EPIC-02 stories and FR-11 – FR-23 and FR-45 are removed from the MVP or replaced by a fallback chosen by the owner (OQ-1). Success criterion 4 is then reported as "not feasible".
+
+### 13.2 Other platform services
+
+- **iOS local notifications:** for reminders.
+- No other external services, APIs or servers are required by this specification.
+
+---
+
+## 14. Non-functional requirements
+
+| ID | Category | Requirement | Verification |
+|---|---|---|---|
+| NFR-01 | Platform | The app shall run on iPhone 16 Pro with the current iOS version at the time of development. Other devices are not required. | Install and run on the device. |
+| NFR-02 | Offline | All manual logging, viewing and summaries shall work without an internet connection *(proposed)*. | Use in airplane mode. |
+| NFR-03 | Performance | Opening a day's timeline (including ~288 glucose readings ⚠ and ~30 manual records) shall take under 2 seconds on the test device *(proposed target)*. | Timed manual test. |
+| NFR-04 | Reliability | No saved record shall be lost through normal use, app close, force-quit, phone restart or installing a newer development build. | Persistence test script. |
+| NFR-05 | Data integrity | Totals and summaries shall always equal the sum of the stored records they cover. | Compare with hand-calculated test data. |
+| NFR-06 | Time handling | Each record shall keep the time zone it was recorded in. Day boundaries shall use local midnight. Daylight-saving transitions shall not shift or duplicate records. | Test across a DST change and a time-zone change. |
+| NFR-07 | Usability | A common entry (water quick-add, saved meal, saved supplement) shall be loggable in under 30 seconds *(proposed)*. | Timed manual test. |
+| NFR-08 | Accessibility | The app should support iOS Dynamic Type text sizes and VoiceOver labels, and shall not rely on colour alone to distinguish record types or imported data. | Manual check. |
+| NFR-09 | Privacy | Health data shall not leave the device in the MVP *(proposed — depends on storage decision)*. | Design review; no network calls carry health data. |
+| NFR-10 | Safety | No screen or notification shall contain dose recommendations, predictions, diagnoses or medical interpretation. | Review checklist before release. |
+| NFR-11 | Cost | The MVP should minimise recurring costs. Paid services need the owner's explicit approval. | Owner review. |
+| NFR-12 | Maintainability | Source code and documentation shall be kept in the GitHub repository and built incrementally in small, reviewable changes. | Repository history. |
+| NFR-13 | Language | The UI shall be in English *(proposed — OQ-16)*. | Review. |
+
+## 15. Privacy and security considerations
+
+- **Sensitive data:** glucose, insulin, weight, sleep and nutrition are personal health information.
+- **Minimum permissions:** HealthKit read-only for blood glucose only. Notification permission only when reminders are enabled.
+- **Data stays on the device** in the MVP *(proposed)*. No analytics, advertising or third-party tracking SDKs.
+- **Device protection:** rely on iOS data protection (data encrypted when the phone is locked). An in-app passcode/Face ID lock is **not** in the MVP (OQ-15).
+- **Lock screen:** notifications contain no health data (FR-50).
+- **Apple rules:** Apple's HealthKit and App Store guidelines restrict how health data may be used and stored. For example, it may not be used for advertising, and there are rules on storing health data in iCloud. The current wording must be checked before choosing any cloud storage or distribution route.
+- **Repository hygiene:** no real health data, Apple certificates, signing keys or API keys may be committed to GitHub. Test data shall be synthetic.
+- **Medical safety:** the app is a record-keeping tool (FR-35, FR-46, FR-56, NFR-10).
+
+## 16. Technical constraints and assumptions
+
+### 16.1 Confirmed
+
+| Item | Status |
+|---|---|
+| Target platform | iOS (iPhone) |
+| Test device | iPhone 16 Pro |
+| Development computer | Windows PC |
+| Source control | Git + GitHub (`ChristianBukai/integrated-health-tracker`) |
+| AI coding agent | OpenAI Codex (ChatGPT used for planning/explanations, per `project_context.md`) |
+| Glucose source | Dexcom G6 → Apple Health (proposed route; feasibility unverified) |
+
+### 16.2 Not decided
+
+- **Development framework:** FlutterFlow is a *candidate* only.
+- **Storage / database:** not selected.
+- **Distribution / installation method on iPhone:** not selected.
+- **Apple Developer account type:** not selected.
+
+### 16.3 Constraints
+
+- **iOS apps cannot be compiled on Windows.** Apple's build tools (Xcode) run only on macOS. Building from a Windows PC requires a cloud build service (FlutterFlow offers one, and other CI services exist) or access to a Mac. This must be resolved in SPIKE-02.
+- **HealthKit requires native configuration.** This means a special permission (an "entitlement") and permission text in the app's configuration, and it can only be tested on a physical iPhone. The simulator does not have the real Dexcom data.
+- **Installing on a personal iPhone requires code signing** with an Apple ID or Apple Developer Program membership. Some capabilities and distribution routes (e.g., TestFlight) require the paid programme. To be verified in SPIKE-02.
+- **3-hour Dexcom delay** to Apple Health (documented by Dexcom).
+
+### 16.4 Assumptions
+
+- A1. One user, one device. No sync between devices.
+- A2. The owner continues to use Dexcom G6 with Apple Health sharing enabled.
+- A3. The app is for personal use and not intended for App Store publication in the MVP *(to confirm, OQ-5)*.
+- A4. Nutrition values are entered by the user (from packaging or other sources). Their accuracy is the user's responsibility.
+
+## 17. Open questions and unresolved decisions
+
+| ID | Question | Provisional proposal | Blocks |
+|---|---|---|---|
+| OQ-1 | What happens if HealthKit glucose import is **not** feasible? | Owner decides: (a) drop glucose from the MVP, (b) manual glucose entry, or (c) file import (e.g., a Dexcom data export), with feasibility checked first. | EPIC-02 |
+| OQ-2 | Can FlutterFlow support the native HealthKit integration? | Answer in SPIKE-01/02 before committing. | All |
+| OQ-3 | How will the iOS app be built and installed from Windows? | Evaluate FlutterFlow's cloud build vs. a cloud CI service vs. Mac access. | All |
+| OQ-4 | Which Apple Developer account is needed? | Likely the paid Apple Developer Program; verify in SPIKE-02. | SPIKE-02 |
+| OQ-5 | Distribution: direct install, TestFlight or App Store? | Personal use via TestFlight or direct install; no App Store in MVP. | SPIKE-02 |
+| OQ-6 | Storage: local, cloud or both? What about backup if the phone is lost? | Local on-device storage; accept the backup risk for the MVP; data export as an early post-MVP feature. | SPIKE-03 |
+| OQ-7 | How far back should the initial glucose import go? | 90 days, adjusted after SPIKE-01 findings. | US-06 |
+| OQ-8 | How are duplicates prevented and deletions in Apple Health handled? | Use HealthKit's unique sample identifiers (see DESIGN.md §10). | US-06 |
+| OQ-9 | Which micronutrients (and which vitamins) are included? | Fibre, sodium, potassium, calcium, magnesium, iron; vitamins TBD by owner. | US-10, US-12 |
+| OQ-10 | Which units are default/supported? | See §9.3. Owner to confirm the glucose default (mg/dL vs mmol/L). | US-28 |
+| OQ-11 | "Saved food presets" (`project.md`) vs "saved meals" (`project_context.md`): one concept or two? | One concept: saved meals, which may contain a single food item. | US-11 |
+| OQ-12 | How should ~288 glucose readings/day appear in the timeline without overwhelming it? | Day graph at the top of the dashboard, aligned with the timeline; individual readings on tap, not as separate rows. | US-01, US-08 |
+| OQ-13 | Which day does an overnight sleep belong to? | The day of waking (end time). | US-17 |
+| OQ-14 | First day of the week for weekly summaries? | Monday. | US-22 |
+| OQ-15 | Is an in-app lock (Face ID/passcode) needed? | Not in MVP; rely on the iPhone lock. | — |
+| OQ-16 | UI language(s)? | English only. | — |
+| OQ-17 | Should the glucose graph show a user-defined reference range band? | Not in MVP, to avoid any implied interpretation; owner may decide otherwise. | US-08 |
+| OQ-18 | Should targets have history (dated) or a single current value? | Dated (FR-33) for accurate history; a single value is simpler if preferred. | US-12 |
+| OQ-19 | Product name: "Integrated Health Tracker" or "Integrated Health and Lifestyle Tracker"? | "Integrated Health Tracker" (used in most sources). | — |
+| OQ-20 | Edit/delete records (US-26) is not in the source documents. Confirm it is in the MVP. | Yes — needed for accurate totals and reliable history. | US-26 |
+
+## 18. MVP success criteria
+
+From `project.md`, each made testable:
+
+| # | Criterion | Test | Related |
+|---|---|---|---|
+| SC-1 | The dashboard displays a chronological daily timeline. | A test day with one record of each type displays in correct order. | FR-01 – FR-06 |
+| SC-2 | Meals, insulin events and lifestyle activities can be logged and reviewed. | Create, view, edit and delete each record type. | FR-24 – FR-43, FR-53, FR-54 |
+| SC-3 | Nutrition totals and target progress are calculated correctly. | Totals match a hand-calculated test day exactly. | FR-27, FR-32, NFR-05 |
+| SC-4 | Historical glucose readings can be imported and displayed — **if** the HealthKit check confirms access. | Readings for a sample day match Apple Health. | FR-11 – FR-23 |
+| SC-5 | Records remain after closing and reopening the app. | Force-quit and phone-restart test. | FR-51, NFR-04 |
+| SC-6 | Basic reminders work as configured. | Reminders arrive at configured times with the app closed. | FR-48 – FR-50 |
+| SC-7 | The app can be demonstrated on an iPhone. | Runs on the iPhone 16 Pro. | NFR-01 |
+
+Proposed additional criteria (from `INITIATIVE.md`): logging under 30 seconds (NFR-07), 14 consecutive days of real use, and a non-goals compliance review (NFR-10).
