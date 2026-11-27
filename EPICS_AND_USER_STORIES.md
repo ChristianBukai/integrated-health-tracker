@@ -10,7 +10,10 @@
 
 - **Epic** — a large functional area of the app (e.g., "Nutrition Tracking"). Each epic contributes to the initiative.
 - **User story** — one thing a user needs, written as *"As a [user], I want [capability], so that [benefit]."* Stories describe **what** and **why**, not how it is built.
-- **Acceptance criteria** — observable conditions that must be true for the story to be considered done. They are what you test against.
+- **Acceptance criteria** — observable conditions that must be true for the story to be considered done. They are what you test against: together they form the **test plan** for the final check.
+- **Task** — a concrete piece of developer work needed to deliver a story (e.g., "meal form screen", "store meals in the database"). Tasks are listed in section 7. They follow the proposed design in `DESIGN.md`, so they may change when the design is approved.
+
+The hierarchy is: **Initiative → Epic → User story → Tasks**.
 - **Priority (MoSCoW):**
   - **Must have** — the MVP is not complete without it.
   - **Should have** — important, but the MVP still works without it.
@@ -50,7 +53,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 | ID | Spike | Question to answer | Blocks |
 |---|---|---|---|
 | SPIKE-01 | **HealthKit glucose feasibility** | Can a test app built on the candidate platform, running on the iPhone 16 Pro, request permission for and read Dexcom G6 blood-glucose samples from Apple Health? How far back does the history go? Is the ~3-hour delay as documented? Can Dexcom readings be told apart from other sources? | US-05 – US-09, US-23 |
-| SPIKE-02 | **Platform and build pipeline** | Can the candidate platform (FlutterFlow) build, sign and install an iOS app with the HealthKit capability on the iPhone 16 Pro from a Windows PC? What Apple Developer account is needed? | All stories |
+| SPIKE-02 | **Platform and build pipeline (zero cost, no Mac)** | Can a Flutter app be built on GitHub Actions' free macOS runner, then signed with a free Apple ID and sideloaded from Windows onto the iPhone 16 Pro, **with the HealthKit capability still working**? Does app data survive the weekly reinstall? (Checklist: `DESIGN.md` §11.1.) | All stories |
 | SPIKE-03 | **Storage approach** | Which storage option meets the persistence, privacy and offline needs with the least complexity on the chosen platform? | US-25 and every logging story |
 
 **Outcome of each spike:** a short written result (works / works with limitations / does not work) committed to the repository, plus an update to `SPEC.md` and `DESIGN.md`.
@@ -132,7 +135,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 | **Objective** | Put historical glucose in the same daily context as lifestyle records **without** replacing Dexcom or attempting real-time monitoring. |
 | **User value** | The user can review glucose history next to meals, insulin and exercise for the same day. |
 | **Related stories** | US-05, US-06, US-07, US-08, US-09 |
-| **Status** | **Conditional.** Every story in this epic depends on SPIKE-01 (and SPIKE-02). If the spike fails, the owner must decide on a fallback (see Open Questions in `SPEC.md`). |
+| **Status** | **Conditional.** Every story in this epic depends on SPIKE-01 (and SPIKE-02). If the spike fails, the whole epic (and US-23) is **removed from the MVP**, with no fallback (owner decision 2026-11-27, SPEC OQ-1). |
 
 > **Known limitation:** Dexcom documents a **three-hour delay** for data shared to Apple Health. The newest reading in the app will usually be about three hours old or more. This is expected behaviour, not a bug.
 
@@ -234,7 +237,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 - **Epic:** EPIC-03
 - **Priority:** Must have
 - **Story:** As a user, I want to save meals I eat often and log them again quickly, so that I don't have to re-enter the same nutritional values.
-- **Description:** A saved meal may contain a single food item. This also covers the "saved food presets" in `project.md`, so one mechanism serves both *(proposed — see open questions)*.
+- **Description:** A saved meal may contain a single food item. This also covers the "saved food presets" in `project.md`, so one mechanism serves both *(decided, SPEC OQ-11)*.
 - **Acceptance criteria:**
   1. The user can save a logged meal, or create a new one, as a saved meal with a name.
   2. The user can log a saved meal in a few taps and adjust the quantities or number of servings before saving.
@@ -250,7 +253,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 - **Acceptance criteria:**
   1. The user can set, change or clear a daily target for calories, protein, carbohydrates, fat and each selected micronutrient.
   2. Every target is optional.
-  3. A changed target applies from the day it is changed. Past days keep the target that was in effect on that day *(proposed)*.
+  3. A changed target applies from the day it is changed. Past days keep the target that was in effect on that day *(decided, SPEC OQ-18)*.
   4. The app does not suggest or calculate target values.
 - **Dependencies:** none.
 
@@ -321,7 +324,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 - **Acceptance criteria:**
   1. The user records a sleep start and end date/time, and the app calculates the duration.
   2. The end time must be after the start time.
-  3. A sleep record belongs to the day on which the user woke up *(proposed — open question)*, and is shown on that day's timeline.
+  3. A sleep record belongs to the day on which the user woke up *(decided, SPEC OQ-13)*, and is shown on that day's timeline.
   4. Optional notes can be added.
 - **Dependencies:** US-01.
 
@@ -438,7 +441,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
   3. If saving fails, the user sees an error and the entered data is not silently lost (the form stays open).
 - **Dependencies:** SPIKE-03.
 
-#### US-26 — Edit or delete a record *(inferred)*
+#### US-26 — Edit or delete a record
 
 - **Epic:** EPIC-06
 - **Priority:** Must have
@@ -471,7 +474,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 - **Priority:** Should have
 - **Story:** As a user, I want to choose the units used for glucose, weight and water, so that values appear in the units I'm used to.
 - **Acceptance criteria:**
-  1. The user can choose the glucose unit (mg/dL or mmol/L), weight unit (kg or lb) and water unit (ml or fl oz).
+  1. The user can choose the glucose unit (mg/dL, the default, or mmol/L), weight unit (kg or lb) and water unit (ml or fl oz).
   2. Changing a unit converts how existing values are displayed, without changing or losing the stored data.
 - **Dependencies:** none. *(Default units are an open question.)*
 
@@ -540,3 +543,83 @@ Excluded on purpose, based on the non-goals in `project.md` and `project_context
 5. EPIC-02 glucose (if the spike succeeded).
 6. EPIC-05 summaries, then US-27 reminders and US-28 units.
 7. Should- and Could-have stories as time allows.
+
+---
+
+## 7. Tasks per user story
+
+These are written in the course format: *initiative → epic → user story → tasks*. Each task is small enough to be implemented and checked on its own. The AI agent implements **one task or story at a time**, not everything at once. Tasks for HealthKit-dependent stories (⚠) are only started if SPIKE-01 succeeds.
+
+Component names (Timeline service, repositories, etc.) refer to [`DESIGN.md`](DESIGN.md) §3.
+
+### Spikes
+
+| Task | Description |
+|---|---|
+| T-S2.1 | Install the Flutter SDK on Windows and create a hello-world app. |
+| T-S2.2 | GitHub Actions workflow that builds an unsigned iOS `.ipa`. |
+| T-S2.3 | Sideload the `.ipa` onto the iPhone with a separate free Apple ID. |
+| T-S2.4 | Add the HealthKit entitlement, rebuild and confirm the Health permission prompt appears. |
+| T-S1.1 | Read and show the last 24 h of Dexcom glucose readings on the iPhone. |
+| T-S1.2 | Read 90 days of readings; record count, timing and observed delay. |
+| T-S3.1 | Try a local database package: save, read, update and delete test records, including a transaction. |
+| T-S3.2 | Confirm stored test data survives a reinstall of the app. |
+| T-S0.1 | Write up each spike's result in the repository and update `SPEC.md` / `DESIGN.md`. |
+
+### EPIC-01 — Daily Dashboard and Timeline
+
+| Story | Tasks |
+|---|---|
+| US-01 View a day's timeline | T-01.1 Timeline service: collect one day's records of all types and sort them by time · T-01.2 Dashboard screen with the timeline list and a layout for each record type · T-01.3 Date navigation (previous/next day, date picker, back to today) · T-01.4 Empty-day view with an "add" shortcut |
+| US-02 Daily overview | T-02.1 Overview panel: nutrition and water against targets · T-02.2 Glucose status line ⚠ · T-02.3 Refresh the overview after any record is added, edited or deleted |
+| US-03 Add from dashboard | T-03.1 "Add" button and entry-type chooser · T-03.2 Default date/time rules for new entries |
+| US-04 Filter timeline | T-04.1 Type filter control and filtered timeline view |
+
+### EPIC-02 — Glucose History and Apple Health Integration ⚠
+
+| Story | Tasks |
+|---|---|
+| US-05 Allow glucose access | T-05.1 HealthKit entitlement and usage text in the iOS configuration · T-05.2 Explanation screen before the permission prompt · T-05.3 Apple Health connection status in Settings |
+| US-06 Import history | T-06.1 Glucose readings table with unique HealthKit ID · T-06.2 HealthKit adapter: read blood glucose for a date range · T-06.3 Initial 90-day import in batches |
+| US-07 Freshness and gaps | T-07.1 Refresh on app open, on return to foreground and on manual request (48 h overlap window) · T-07.2 Store and show sync status (last import, newest reading, 3-hour delay note) · T-07.3 Neutral "no glucose data" message |
+| US-08 Day glucose graph | T-08.1 Day chart with gaps shown as breaks · T-08.2 Tap to see one reading's value and time · T-08.3 Place the chart on the dashboard above the timeline |
+| US-09 Multi-day glucose | T-09.1 Week/month chart, simplified for drawing large amounts of data · T-09.2 Open a day from the chart |
+
+### EPIC-03 — Nutrition Tracking
+
+| Story | Tasks |
+|---|---|
+| US-10 Log a meal | T-10.1 Meal and meal-item tables · T-10.2 Meal form and food item form with validation · T-10.3 Meal totals with an "incomplete" marker for missing values |
+| US-11 Saved meals | T-11.1 Saved meal tables · T-11.2 "Use saved meal" picker with a servings multiplier (copies values) · T-11.3 "Save as saved meal" and a screen to rename, edit and delete saved meals |
+| US-12 Nutrition targets | T-12.1 Dated targets table and "target in effect on a date" lookup · T-12.2 Targets screen |
+| US-13 Review vs targets | T-13.1 Daily nutrition totals calculation · T-13.2 Nutrition review view (consumed / target / remaining or exceeded) |
+
+### EPIC-04 — Lifestyle and Health Logging
+
+| Story | Tasks |
+|---|---|
+| US-14 Insulin | T-14.1 Insulin events table · T-14.2 Insulin form (no suggested or pre-filled amounts) |
+| US-15 Exercise | T-15.1 Exercise sessions table · T-15.2 Exercise form |
+| US-16 Water + target | T-16.1 Water intake and water target tables · T-16.2 Water form with quick-add buttons · T-16.3 Water progress display |
+| US-17 Sleep | T-17.1 Sleep records table (assigned to the wake-up day) · T-17.2 Sleep form with start/end checks |
+| US-18 Weight | T-18.1 Weight table · T-18.2 Weight form and history list |
+| US-19 Weight chart | T-19.1 Weight chart for a chosen period |
+| US-20 Supplements | T-20.1 Supplement intake table · T-20.2 Supplement form |
+| US-21 Saved supplements | T-21.1 Saved supplements table and quick-log picker |
+
+### EPIC-05 — Progress Summaries and Reports
+
+| Story | Tasks |
+|---|---|
+| US-22 Week/month summaries | T-22.1 Summary service: averages, counts and "n of N days" coverage · T-22.2 Summaries screen with week/month switch and period navigation |
+| US-23 Glucose in summaries ⚠ | T-23.1 Glucose statistics (count, average, min, max, days with data) in the summary service · T-23.2 Show them on the summaries screen |
+| US-24 Open a day from a summary | T-24.1 Tapping a day opens the dashboard on that date |
+
+### EPIC-06 — Reminders, Settings and Data Persistence
+
+| Story | Tasks |
+|---|---|
+| US-25 Records persist | T-25.1 Set up the chosen local database with versioned structure changes (after SPIKE-03) · T-25.2 Forms close only after a successful save; show an error otherwise · T-25.3 Persistence test: force-quit, phone restart, reinstall |
+| US-26 Edit/delete | T-26.1 Entry detail view with Edit and Delete · T-26.2 Delete confirmation dialog · T-26.3 Imported glucose shown without Edit/Delete |
+| US-27 Reminders | T-27.1 Reminder settings screen · T-27.2 Ask for notification permission when a reminder is first enabled · T-27.3 Reminder service: schedule and reschedule local notifications |
+| US-28 Units | T-28.1 Units setting · T-28.2 Units formatter for displaying converted values |

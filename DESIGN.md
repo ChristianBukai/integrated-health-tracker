@@ -11,7 +11,9 @@
 | 🟡 **Proposed** | Recommended by this draft; needs owner approval and/or a spike. |
 | ❓ **Unverified** | Depends on something not yet tested (mostly HealthKit and the build platform). |
 
-Nothing in this document assumes that FlutterFlow, any particular database, or the HealthKit integration has been finalised or proven.
+Nothing in this document assumes that the framework, any particular database, the build/install route or the HealthKit integration has been finalised or proven.
+
+> **Change 2026-11-27:** the owner confirmed **zero cost**, **no App Store** and **no Mac**. FlutterFlow's free plan cannot download code or deploy, so it can't reach the iPhone; **plain Flutter** replaces it as the candidate. This conflicts with `project_context.md` §8, which still names FlutterFlow. That file has not been edited.
 
 ---
 
@@ -31,7 +33,10 @@ Guiding design principles (from `project_context.md`):
 |---|---|
 | iOS app for iPhone, tested on iPhone 16 Pro | ✅ Confirmed |
 | Glucose source: Dexcom G6 → Apple Health → app | ✅ Confirmed as intended route · ❓ Unverified |
-| Development platform: FlutterFlow | 🟡 Candidate only |
+| Zero cost: no paid services, plans or memberships | ✅ Confirmed (owner, 2026-11-27) |
+| No App Store, no TestFlight; personal sideloaded install only | ✅ Confirmed (owner, 2026-11-27) |
+| Development platform: **Flutter** (FlutterFlow ruled out: its free plan can't export or deploy) | 🟡 Proposed (SPIKE-02) |
+| Build in free cloud macOS (GitHub Actions) → sideload from Windows with a free Apple ID | 🟡 Proposed · ❓ Unverified (SPIKE-02) |
 | No backend server; all data on the device | 🟡 Proposed |
 | Local on-device database | 🟡 Proposed (SPIKE-03) |
 | Local notifications for reminders | 🟡 Proposed |
@@ -83,7 +88,7 @@ flowchart TB
 
 - **No server and no internet dependency** for core features (NFR-02, NFR-09).
 - **Adapters** wrap iOS-specific features. If HealthKit turns out to be infeasible, the HealthKit adapter and glucose sync service are removed or replaced without touching the rest of the app.
-- The layering is a *logical* structure. How it maps onto files and folders depends on the chosen platform (in FlutterFlow, for example, some logic lives in "custom code" and "actions").
+- The layering is a *logical* structure. How it maps onto files and folders depends on the chosen platform. In Flutter, for example, each layer would simply be a folder of Dart files (`screens/`, `services/`, `data/`, `platform/`).
 
 ---
 
@@ -101,6 +106,29 @@ flowchart TB
 | **Repositories** | The only code that reads and writes the database, with one repository per record group (meals, insulin, etc.). | FR-51, FR-52 |
 | **HealthKit adapter** ❓ | The thin wrapper around Apple's HealthKit: permission request, query and result mapping. | FR-11, FR-12 |
 | **Notifications adapter** | The thin wrapper around iOS local notifications and their permission. | FR-49 |
+
+### 3.1 Internal API (service operations) 🟡
+
+**Plain-language explanation:** the course asks the design to cover the **API**. An API is the list of operations one part of the software offers to another. This app has **no server**, so there is no web API. Its API is the set of operations the screens call on the services and repositories. Defining these before coding means each screen and each service can be built and tested separately. These are descriptions, not code.
+
+| Component | Operation | Input | Output | Used by |
+|---|---|---|---|---|
+| Timeline service | Get day | local date, optional type filter | records of that day, sorted by time | Dashboard (FR-01 – FR-06, FR-10) |
+| Nutrition calculator | Daily totals | local date | kcal, protein, carbs, fat, micronutrients, plus an "incomplete" flag for each | Dashboard overview, nutrition review (FR-27, FR-32) |
+| Targets service | Targets on date | local date | nutrition and water targets in effect that day | Overview, nutrition review (FR-33) |
+| Targets service | Set target | nutrient or water, amount (or none), effective-from date | saved target | Targets screen (FR-31, FR-38) |
+| Summary service | Summary | week or month, period start | averages, counts, "n of N days" coverage, glucose stats ⚠ | Summaries screen (FR-44 – FR-46) |
+| Glucose sync service ⚠ | Initial import | — | number of readings imported, or an error | First connection (FR-13) |
+| Glucose sync service ⚠ | Refresh | — | sync status: last success, newest reading, last error | App open / foreground / manual (FR-16, FR-17) |
+| Glucose sync service ⚠ | Readings in range | start and end date | readings for the graph | Glucose graphs (FR-19, FR-21) |
+| Reminder service | Apply settings | reminder settings | notifications rescheduled, or "permission denied" | Reminders screen (FR-48, FR-49) |
+| Repositories (one per record type) | Save / Update / Delete / List by date / Get by ID | a record or its ID; a local date | saved record or a clear error | All forms and views (FR-51 – FR-54) |
+| Saved-items repositories | List / Save / Rename / Delete | saved meal or supplement | the saved item | Pickers, library screens (FR-28 – FR-30, FR-43) |
+| Units formatter | To display / From input | value, measure, chosen unit | converted value and unit label | All screens showing glucose, weight or water (FR-55) |
+| HealthKit adapter ⚠ | Request read access / Read glucose in range | date range | raw samples (ID, value, time, source) | Glucose sync service only |
+| Notifications adapter | Request permission / Schedule / Cancel all of a kind | reminder definitions | permission state | Reminder service only |
+
+**Rules:** screens never touch the database or HealthKit directly. Every write goes through a repository, and every repository write is all-or-nothing.
 
 ---
 
@@ -201,7 +229,7 @@ If SPIKE-01 fails, the **Glucose** tab and the Apple Health settings entry are s
 | `AppSettings` (single row) | units, `onboarding_done`, `health_connected_prompted` |
 | `GlucoseSyncState` (single row) ❓ | `last_success_at`, `newest_reading_at`, `last_error?` |
 
-**Micronutrients as fixed optional columns (proposed):** the list is short and decided once (OQ-9), so plain columns (`fibre_g`, `sodium_mg`, …) are simplest to query and understand. The trade-off is that adding a nutrient later means a small database change. A flexible "nutrient name/value" table avoids that but makes every total calculation more complex. That is not worth it for the MVP.
+**Micronutrients as fixed optional columns (proposed):** the list is decided (OQ-9): fibre, sodium, potassium, calcium, magnesium, iron and vitamins A, C, D, E, K, B6, B12 and folate. That makes 14 optional columns (`fibre_g`, `sodium_mg`, `vitamin_d_ug`, …), which are simplest to query and understand. The trade-off is that adding a nutrient later means a small database change. A flexible "nutrient name/value" table avoids that but makes every total calculation more complex. That is not worth it for the MVP.
 
 **Canonical units:** values are always **stored** in one unit (mg/dL, kg, ml, g, kcal) and converted only for display (FR-55). This avoids mixed-unit totals.
 
@@ -347,8 +375,8 @@ See §10.
 
 | Option | How it works | Pros | Cons |
 |---|---|---|---|
-| **A. Local on-device database** (e.g., SQLite) | Data stored in a database file inside the app on the phone. | Private (data never leaves the phone); works offline; free; handles ~100k glucose readings/year easily; good at date-range queries. | No automatic backup or multi-device sync. On a visual builder, may need custom code. |
-| **B. Cloud database** (e.g., Firebase or Supabase, which FlutterFlow integrates with) | Data stored on a provider's servers. | Very well supported in FlutterFlow; built-in backup; future multi-device. | Health data leaves the device; needs a sign-in (conflicts with "no accounts" simplicity); possible costs; more privacy and compliance questions; Apple has rules on health data storage. |
+| **A. Local on-device database** (e.g., SQLite) | Data stored in a database file inside the app on the phone. | Private (data never leaves the phone); works offline; free; handles ~100k glucose readings/year easily; good at date-range queries. | No automatic backup or multi-device sync. |
+| **B. Cloud database** (e.g., Firebase or Supabase) | Data stored on a provider's servers. | Built-in backup; future multi-device. | Health data leaves the device; needs a sign-in (conflicts with "no accounts" simplicity); free tiers have limits and can change, which risks breaking the zero-cost rule (NFR-11); more privacy and compliance questions; Apple has rules on health data storage. |
 | **C. Simple key-value app state** | Small values saved as settings. | Easiest. | Not suitable for thousands of records, date queries or totals. Fine for *settings only*. |
 
 ### 9.2 Recommendation (provisional)
@@ -363,15 +391,15 @@ Reasons:
 - no recurring cost (NFR-11);
 - no account or login needed.
 
-**Accepted risk:** if the phone is lost or the app is deleted, data may be lost. Normal iPhone device backups *may* include app data, but this has not been verified and must not be relied on. Data export (a future extension) is the proposed mitigation (OQ-6).
+**Accepted risk:** if the phone is lost or the app is deleted, data may be lost. Normal iPhone device backups *may* include app data, but this has not been verified and must not be relied on. The owner has accepted this risk for the MVP (OQ-6, decided 2026-11-27). Data export (a future extension) is the planned mitigation.
 
 **SPIKE-03 must confirm:**
 
 1. Can the chosen platform create, read, update and delete records in a local database, including multi-row transactions?
-2. Does data survive installing a newer development build?
+2. Does data survive installing a newer build **and** the weekly re-sign/reinstall that free Apple ID signing requires (§11.1)?
 3. Is querying a day of ~300 glucose readings fast enough (NFR-03)?
 
-*(FlutterFlow has offered some SQLite support and allows custom code, but whether it covers full create/update/delete with transactions needs to be tested, not assumed.)*
+*(For Flutter, free open-source SQLite packages such as `sqflite` or `drift` are candidates to evaluate. Most of this spike can be tested on Windows before touching the iPhone.)*
 
 ---
 
@@ -398,8 +426,8 @@ flowchart LR
 | Topic | Proposed design | Why |
 |---|---|---|
 | **Permission** | Request **read** access for the blood-glucose type only. Request **no** write access. Show an explanation screen first (FR-11). | Minimum permissions; matches scope. |
-| **Platform bridge** | Use an existing, maintained plugin for the chosen framework (for Flutter/FlutterFlow, the community `health` package is a candidate to evaluate) rather than writing native Swift code. | "Reuse existing technologies". The spike must confirm the plugin reads blood glucose with sample identifiers and source names. |
-| **Native configuration** | The iOS app needs the HealthKit capability (entitlement) and a Health usage description in its configuration. | Required by Apple. **Whether FlutterFlow lets you set these, or requires exporting the code, is a key SPIKE-01/02 question.** |
+| **Platform bridge** | Use an existing, maintained plugin for the chosen framework (for Flutter, the free community `health` package is a candidate to evaluate) rather than writing native Swift code. | "Reuse existing technologies". The spike must confirm the plugin reads blood glucose with sample identifiers and source names. |
+| **Native configuration** | The iOS app needs the HealthKit capability (entitlement) and a Health usage description in its configuration. | Required by Apple. In a Flutter project these are text files (`ios/Runner/Info.plist` and an entitlements file) that can be edited on Windows. Apple lists HealthKit as allowed for free Apple IDs. **Whether the sideloading tool keeps the HealthKit entitlement when it re-signs the app is the key SPIKE-02 question.** |
 | **Initial import** | Query readings from *now − 90 days* to now (OQ-7) and save them in batches. | Bounded first load. |
 | **Refresh strategy** | On app open/foreground and manual refresh, re-query a **sliding window** from (newest stored reading − 48 h) to now, and insert any reading whose `healthkit_uuid` is not already stored. | Very simple to understand and test. The overlap safely catches readings that arrive late because of the 3-hour delay. Duplicates are impossible thanks to the unique identifier. |
 | **Alternative (later)** | HealthKit "anchored queries", which return only what changed since last time, including deletions. | More efficient, but more complex and dependent on plugin support. Only adopt if the sliding window proves too slow. |
@@ -445,8 +473,8 @@ sequenceDiagram
 
 ### 10.5 SPIKE-01 checklist
 
-1. Build a minimal app on the candidate platform with HealthKit enabled.
-2. Install it on the iPhone 16 Pro.
+1. Build a minimal Flutter app with HealthKit enabled, using the pipeline proven in SPIKE-02 (§11.1).
+2. Sideload it onto the iPhone 16 Pro.
 3. Request blood-glucose read permission.
 4. Read and display the last 24 h of readings with timestamps, values, source and UUID.
 5. Read 90 days and record how many readings come back and how long it takes.
@@ -463,14 +491,50 @@ sequenceDiagram
 | Apple HealthKit | Source of glucose history | ❓ Unverified | Read-only; requires native configuration. |
 | Dexcom G6 app | Writes readings to Apple Health | ✅ Existing (user-side) | ~3-hour delay; not integrated directly. |
 | iOS local notifications | Reminders | 🟡 Proposed | No server needed. |
-| Apple Developer account / code signing | Install on the iPhone | ❓ Type undecided (OQ-4) | Paid programme likely needed for TestFlight; to verify. |
-| iOS build service (cloud build or Mac) | Compile the iOS app from a Windows PC | ❓ Undecided (OQ-3) | Xcode only runs on macOS. |
-| FlutterFlow | Visual app builder | 🟡 Candidate | Must pass SPIKE-01/02/03. Subscription cost to be checked. |
+| Flutter SDK | App framework | 🟡 Proposed | Free and open source; runs on Windows. |
+| Free Apple ID | Code signing for personal install | ✅ Confirmed (no paid membership) | Prefer a separate Apple ID used only for signing. |
+| GitHub Actions (free macOS runner) | Compile the unsigned iOS app | 🟡 Proposed · ❓ Unverified | Xcode only runs on macOS. Limited free macOS minutes on private repos; check current terms. |
+| Sideloading tool on Windows (e.g., Sideloadly, AltStore/AltServer) | Sign with the free Apple ID and install on the iPhone | 🟡 Proposed · ❓ Unverified | Third-party software; 7-day expiry; whether it keeps HealthKit is unverified. |
+| ~~FlutterFlow~~ | ~~Visual app builder~~ | ❌ Ruled out | Free plan can't download code or deploy (zero-cost rule). |
 | Third-party plugins (e.g., health, database, notifications) | Access to iOS features | 🟡 To be chosen | Prefer well-maintained, widely used packages; record each choice and its reason. |
 | GitHub | Source control, documentation | ✅ Confirmed | No secrets or real health data committed. |
 | OpenAI Codex / ChatGPT | AI-assisted development | ✅ Confirmed (development tool only) | Not part of the running app. No real health data should be pasted into AI tools. |
 
 **No backend server, no cloud database and no analytics** are part of the proposed MVP design.
+
+### 11.1 Build and install pipeline (no Mac, zero cost) 🟡 ❓
+
+**Plain-language explanation:** an iPhone app has to be *compiled* (turned into an app file) on a Mac and *signed* (stamped with an Apple identity so the iPhone trusts it). Without a Mac, we rent one for free for a few minutes in the cloud to compile, then sign and install from Windows.
+
+```mermaid
+flowchart LR
+    PC["Windows PC<br/>write code, run tests,<br/>preview UI"] -->|git push| GH[GitHub repo]
+    GH -->|triggers| CI["GitHub Actions<br/>free macOS runner<br/>flutter build ios --no-codesign"]
+    CI -->|unsigned .ipa download| PC2[Windows PC]
+    PC2 -->|"sideloading tool +<br/>free Apple ID"| IP[iPhone 16 Pro<br/>Developer Mode on]
+    IP -.->|"every 7 days:<br/>re-sign + reinstall"| PC2
+```
+
+| Step | Where | Notes |
+|---|---|---|
+| Write code and test logic | Windows | Most of the app (forms, timeline, totals, storage) can be developed and tested on Windows (e.g., as a Windows desktop or web preview). HealthKit and notifications can only be tested on the iPhone. |
+| Compile | GitHub Actions macOS runner | Only when an iPhone build is needed, to stay inside the free minutes. |
+| Package | GitHub Actions | `Runner.app` is put in a `Payload` folder and zipped into an `.ipa`. |
+| Sign + install | Windows sideloading tool | Uses the free Apple ID. The owner enters the password; it is never stored in the repo or typed by an AI tool. |
+| Keep working | Weekly | Re-sign and reinstall before the 7-day expiry. Data must survive this (NFR-04). |
+
+**SPIKE-02 checklist:**
+
+1. Install the Flutter SDK on Windows and create a hello-world app.
+2. Add a GitHub Actions workflow that builds an unsigned `.ipa`.
+3. Create a separate free Apple ID for signing. Enable Developer Mode on the iPhone.
+4. Sideload the `.ipa` and confirm it opens.
+5. Add the HealthKit entitlement and Info.plist text, rebuild and sideload again. Check that the app can show the Health permission prompt. **This is the key test.**
+6. Save one test value, reinstall the same app over it and confirm the value survives.
+7. Record the macOS minutes one build uses.
+8. Write up the result: works / works with limitations / doesn't work.
+
+**If step 5 fails:** try a different sideloading tool. If none keeps HealthKit, glucose import is not possible under the zero-cost rule. Glucose is then dropped from the MVP (OQ-1, decided), and the rest of the app proceeds unchanged.
 
 ---
 
@@ -509,14 +573,17 @@ sequenceDiagram
 
 | ID | Risk | Impact | Likelihood | Mitigation |
 |---|---|---|---|---|
-| TR-1 | HealthKit glucose import is not feasible on the chosen platform | High (EPIC-02 lost) | Unknown | SPIKE-01 first; adapter isolation; owner decides fallback (OQ-1). |
-| TR-2 | FlutterFlow cannot set the HealthKit entitlement, or needs heavy custom code | High | Unknown | SPIKE-01/02; consider code export or another framework before feature work. |
-| TR-3 | Cannot build and sign iOS from Windows easily | High | Medium | SPIKE-02: cloud build vs CI vs Mac access. |
+| TR-1 | HealthKit glucose import is not feasible on the chosen platform | High (EPIC-02 lost) | Unknown | SPIKE-01 first; adapter isolation; if it fails, drop glucose from the MVP (OQ-1, decided). |
+| TR-2 | The sideloading tool drops the HealthKit entitlement when re-signing | High (EPIC-02 lost) | Unknown | SPIKE-02 step 5; try more than one tool; otherwise drop glucose (OQ-1). |
+| TR-3 | The no-Mac pipeline doesn't work, or free macOS minutes run out | High | Medium | SPIKE-02 first; build for iPhone only when needed; do most testing on Windows. |
+| TR-12 | 7-day expiry is forgotten and the app stops opening | Low (data should be kept) | High | Weekly calendar reminder; verify data survives reinstall (NFR-04). |
+| TR-13 | A third-party sideloading tool misuses the Apple ID | Medium | Low | Use a separate Apple ID only for signing; never the main account. |
+| TR-14 | A free tier changes terms (GitHub minutes, tool becomes paid) | Medium | Low–Medium | Keep the pipeline simple and swappable; recheck terms before relying on them. |
 | TR-4 | Data loss (phone lost, app deleted, failed migration) | High | Low–Medium | Transactions, migrations, no auto-reset; prioritise data export after MVP. |
-| TR-5 | Timeline cluttered by ~288 glucose readings/day | Medium | High if naive | Graph + tap-for-reading, not one row per reading (OQ-12). |
+| TR-5 | Timeline cluttered by ~288 glucose readings/day | Medium | High if naive | Graph + tap-for-reading, not one row per reading (OQ-12, decided). |
 | TR-6 | Time zone / DST bugs | Medium | Medium | UTC + tz + `local_date`; explicit tests (NFR-06). |
 | TR-7 | Scope creep (food DB, AI, auto-imports) | Medium | Medium | Non-goals list; MoSCoW priorities; owner sign-off for changes. |
-| TR-8 | Platform lock-in (visual builder) | Medium | Medium | Keep logic in clear services; keep docs in the repo; know the code-export path. |
+| TR-8 | Owner must read and maintain real code (no visual builder) | Medium | High | Codex writes code in small, explained steps; layered structure keeps each file simple. |
 | TR-9 | Chart performance with month views (~8,600 points) | Low–Medium | Medium | Downsample for display in week/month views (e.g., hourly averages for drawing only). |
 | TR-10 | Dexcom device/app changes (e.g., moving to a newer sensor) | Low | Medium | Design reads generic HealthKit blood glucose and is not Dexcom-specific beyond an optional source filter. |
 | TR-11 | Learning curve for the owner | Medium | High | Small increments; explanations; spikes as learning exercises. |

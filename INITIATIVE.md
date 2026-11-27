@@ -8,6 +8,12 @@
 
 ## INIT-01 — One personal timeline for glucose history and daily lifestyle
 
+> **Initiative in one sentence:** Review a whole day — glucose history, meals, insulin, exercise, water, sleep, weight and supplements — in **one** iPhone app instead of several.
+>
+> **Measurable target *(proposed — owner to fill in the blanks)*:** reduce the number of apps needed to review one day from **[current number, e.g. 3–4]** to **1**, with the owner logging in the app on **14 consecutive days**, by **[MVP deadline date]**.
+>
+> The baseline number of apps and the deadline are not stated in any source document, so they are left blank rather than invented.
+
 ### What an initiative is (and is not)
 
 An **initiative** is the single, high-level goal that all the work serves. It answers *"why are we building this, and how will we know it worked?"* It is deliberately **not** a list of features — features live in the epics and user stories that break this initiative down.
@@ -73,8 +79,8 @@ There is no commercial/business goal stated in the source documents; "value" her
 
 | ID | Dependency / risk | Why it matters |
 |---|---|---|
-| R-1 | **HealthKit feasibility is unverified.** | Glucose features depend on it. If it fails, the rest of the MVP still delivers value, but the glucose part needs a fallback decision. |
-| R-2 | **Development platform not finalised** (FlutterFlow is a candidate). | Must support HealthKit, iOS signing and testing on the iPhone 16 Pro from a Windows PC. |
+| R-1 | **HealthKit feasibility is unverified.** | Glucose features depend on it. If it fails, glucose is dropped from the MVP (owner decision 2026-11-27) and the rest of the MVP still delivers value. |
+| R-2 | **No Mac, zero cost, no App Store** *(owner decision 2026-11-27)*. Flutter replaces FlutterFlow as the candidate; the app must be built in a free cloud macOS service and sideloaded with a free Apple ID. | Unproven route. HealthKit must survive sideloading, and the app must be reinstalled every 7 days. |
 | R-3 | **Storage approach not decided.** | Data persistence is a core requirement. |
 
 These are investigated first, as technical "spikes", before building features that depend on them (see `EPICS_AND_USER_STORIES.md`).
