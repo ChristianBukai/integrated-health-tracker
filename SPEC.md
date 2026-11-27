@@ -82,7 +82,7 @@ The labels in brackets link each function to its user story in [`EPICS_AND_USER_
 |---|---|---|---|
 | 1 | **Owner** | Writes and approves this spec and its criteria, including the answered questions and what is out of scope. | ✅ Drafted with AI help; blocking questions answered and spec **approved by the owner on 2026-11-27**. |
 | 2 | Agent | Proposes `DESIGN.md` (data model, API, structure), with no code yet. | ✅ Draft exists. |
-| 3 | **Owner** | Reads and approves the design. This is the cheap moment to fix things: changing a sentence is easier than changing code. | ⏳ Next: owner reviews `DESIGN.md`. |
+| 3 | **Owner** | Reads and approves the design. This is the cheap moment to fix things: changing a sentence is easier than changing code. | ✅ Design approved by the owner on 2026-11-27. |
 | 4 | Agent | Implements according to spec and design, one function at a time (tasks in `EPICS_AND_USER_STORIES.md` §7). | ⏳ After SPIKE-02 and the approvals. |
 | 5 | **Owner** | Checks the result against the acceptance criteria. | — |
 

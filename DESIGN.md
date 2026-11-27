@@ -1,6 +1,6 @@
 # Software Design — Integrated Health Tracker
 
-> **Status:** DRAFT v0.1 for project-owner review.
+> **Status:** **v1.0, APPROVED by the project owner on 2026-11-27.** Items marked 🟡 Proposed or ❓ Unverified still depend on the spikes. Spike results will be recorded here.
 > **Purpose of this document:** describe **how** the application is expected to be structured to deliver what [`SPEC.md`](SPEC.md) requires. Requirement IDs (FR-xx, NFR-xx) and story IDs (US-xx) refer to `SPEC.md` and [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md).
 
 **Decision status markers**
