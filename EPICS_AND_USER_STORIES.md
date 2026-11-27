@@ -534,7 +534,9 @@ Excluded on purpose, based on the non-goals in `project.md` and `project_context
 
 \* Conditional on SPIKE-01.
 
-### Suggested build order *(proposed)*
+### Suggested build order
+
+> **Authoritative version:** [`DESIGN.md`](DESIGN.md) §18, where each step is one `/implement` run. The outline below is the same order in summary.
 
 1. SPIKE-02 → SPIKE-01 → SPIKE-03 (validate risks first).
 2. US-25 + one simple logging story (e.g., US-16 water) + US-01 → the first end-to-end slice: log something, see it on the timeline, and it persists.

@@ -613,6 +613,84 @@ These are **not** part of the MVP. They are listed so that today's design doesn'
 
 ---
 
+## 16. Project structure (files and modules) 🟡
+
+These are the files and folders the implementation pipeline works in. The Flutter app lives in `app/` so the documents stay at the repository root. The layers from §2 map onto folders:
+
+```
+app/                              Flutter project (created with `flutter create`)
+  pubspec.yaml                    dependencies (free, open-source packages only)
+  lib/
+    main.dart                     app start, tab navigation (§5)
+    strings.dart                  all UI text in one place (English)
+    screens/                      presentation layer (§4)
+      dashboard/  entry_forms/  entry_detail/  glucose/  summaries/  settings/  onboarding/
+    services/                     application logic layer (§3, §3.1)
+      timeline_service.dart  nutrition_calculator.dart  targets_service.dart
+      summary_service.dart  glucose_sync_service.dart  reminder_service.dart
+      units_formatter.dart  validation.dart (SPEC §10 rules)
+    data/                         data layer (§6, §9)
+      database.dart               schema + versioned migrations
+      models/                     one file per entity (§6.3)
+      repositories/               one repository per record group
+    platform/                     platform adapters
+      healthkit_adapter.dart  notifications_adapter.dart
+  test/                           mirrors lib/ (see §17)
+  ios/Runner/Info.plist           Health usage description (added in step 2)
+  ios/Runner/Runner.entitlements  HealthKit capability (added in step 2)
+.github/workflows/ios-build.yml   unsigned .ipa build on the free macOS runner (§11.1)
+docs/spikes/                      written spike results (SPIKE-01/02/03)
+```
+
+Packages not yet chosen: the local database package (`drift` or `sqflite`, decided in step 3) and the HealthKit plugin (`health`, confirmed or replaced in step 2). Each choice is recorded in this section when it is made.
+
+## 17. Test strategy and commands
+
+**What is tested, and where:**
+
+| Level | What | Where it runs |
+|---|---|---|
+| Unit tests | Services: timeline sorting, nutrition totals and "incomplete" flags, targets on a date, summaries and coverage, unit conversion, validation rules (SPEC §10) | Windows (`flutter test`) |
+| Repository tests | Save / update / delete / list by date against an in-memory database; migrations keep data | Windows (`flutter test`) |
+| Widget tests | Forms: required fields, validation messages, Save only on success | Windows (`flutter test`) |
+| Device checks (manual, by the owner) | HealthKit permission and reading glucose, notifications, data surviving a reinstall, the app running on the iPhone | iPhone 16 Pro, after sideloading |
+
+**Authoritative commands** (run from `app/`; agents use exactly these):
+
+| Purpose | Command |
+|---|---|
+| Install dependencies | `flutter pub get` |
+| Static checks | `flutter analyze` |
+| All automated tests | `flutter test` |
+| iOS build | Not possible on Windows. Push to GitHub; `.github/workflows/ios-build.yml` builds the unsigned `.ipa`. |
+
+The implementer and verifier MUST run `flutter analyze` and `flutter test` (once `app/` exists) before reporting. Steps with nothing to test yet (pure configuration) report that explicitly.
+
+**Acceptance criteria:** each story's acceptance criteria in `EPICS_AND_USER_STORIES.md` are the test plan. Criteria that need the phone (HealthKit, notifications, persistence after reinstall) are checked manually by the owner and recorded in the step's pull-request description. All tests use synthetic data only.
+
+## 18. Implementation order
+
+Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run implements only its step, treats earlier steps as present, and must leave `flutter analyze` and `flutter test` green. Steps marked **Owner** are done by a person, not an agent.
+
+| Step | Who | Content | Stories / tasks |
+|---|---|---|---|
+| 0 | **Owner** | Install Git for Windows and the Flutter SDK (both free) and check them with `flutter doctor`. Create a separate free Apple ID for signing. Enable Developer Mode on the iPhone. | T-S2.1 (install part) |
+| 1 | Agent → Owner | Flutter project in `app/` with the §16 folder layout, `strings.dart`, a placeholder dashboard and one passing test; GitHub Actions workflow that builds an unsigned `.ipa`. **Then the owner** downloads the `.ipa`, sideloads it and confirms it opens. | T-S2.1, T-S2.2, T-S2.3 |
+| 2 | Agent → Owner | HealthKit entitlement and usage text, plus a temporary test screen that requests read access and lists the last 24 h of glucose readings. **Then the owner** sideloads it and records the result in `docs/spikes/`. If HealthKit doesn't work, glucose is dropped (SPEC OQ-1) and steps 8 and the ⚠ parts of 9 are skipped. | T-S2.4, T-S1.1, T-S1.2 |
+| 3 | Agent | Choose the database package, then build `database.dart` with versioned migrations, the common record fields (§6.2) and the water repository with tests. Record the choice in §16. | T-S3.1, T-S3.2, T-25.1 |
+| 4 | Agent | Timeline service; dashboard with date navigation and empty state; add-entry chooser; water logging end to end; save-only-on-success. | US-01, US-03, US-16 (logging), US-25 |
+| 5 | Agent | Insulin, exercise, sleep, weight and supplement logging; entry detail with edit and delete. | US-14, US-15, US-17, US-18, US-20, US-26 |
+| 6 | Agent | Meals with food items and totals; saved meals. | US-10, US-11 |
+| 7 | Agent | Dated targets; daily overview; nutrition review; water target and progress. | US-12, US-13, US-02, US-16 (target) |
+| 8 | Agent ⚠ | Glucose import, refresh, sync status and day graph (only if step 2 passed). | US-05 – US-08 |
+| 9 | Agent | Weekly and monthly summaries (glucose stats only if step 2 passed). | US-22, US-23 ⚠ |
+| 10 | Agent | Reminders, units setting, first-launch disclaimer. | US-27, US-28, FR-56 |
+| 11 | Agent | Should/Could items: timeline filter, multi-day glucose ⚠, weight chart, saved supplements, open a day from a summary. | US-04, US-09, US-19, US-21, US-24 |
+
+After each step, the owner checks the result against the acceptance criteria (step 5 of the course workflow) before starting the next one.
+
+---
+
 ## Appendix — Requirement coverage check
 
 | SPEC area | Covered by design sections |
@@ -626,4 +704,5 @@ These are **not** part of the MVP. They are listed so that today's design doesn'
 | FR-51 – FR-54 Persistence, edit, delete | §9, §13 |
 | FR-55 Units | §3 Units formatter; §6.3 canonical units |
 | FR-56 Disclaimer | §4 Welcome, Settings |
+| Files and modules, test strategy, implementation order | §16, §17, §18 |
 | NFR-01 – NFR-13 | §2 (offline, privacy), §6.2 (time), §12, §13, §14 |
