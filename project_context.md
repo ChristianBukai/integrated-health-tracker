@@ -293,7 +293,15 @@ These limitations are intentional and should guide future implementation decisio
 
 # 8. TECHNICAL DIRECTION
 
-The technology stack has not been finalized.
+> **Update 2026-11-28:** this section records the original direction. The decisions made since then are authoritative and are in `SPEC.md` §16 and `DESIGN.md`:
+> - **Zero cost, no Mac, no App Store** (owner, 2026-11-27).
+> - **Flutter 3.47.9** replaces FlutterFlow, whose free plan cannot export code or deploy.
+> - **Storage:** local SQLite through `drift`.
+> - **Coding agent:** **Claude Code** with the `/implement` pipeline replaces OpenAI Codex.
+> - **Build and install:** builds run on GitHub Actions' free macOS runner and are sideloaded with a free Apple ID.
+> - The open questions in §9 are answered in `SPEC.md` §17.
+
+The technology stack has not been finalized *(original text; see the update above)*.
 
 Current candidates and tools:
 
@@ -424,6 +432,12 @@ Do not create new features simply because they seem useful.
 Do not make irreversible or destructive changes without explicit approval.
 
 # 13. CURRENT PROJECT STATUS
+
+> **Update 2026-11-28:**
+> - Planning is complete: `INITIATIVE.md`, `SPEC.md`, `DESIGN.md` and `EPICS_AND_USER_STORIES.md` are all approved.
+> - The framework (Flutter), the database (`drift`/SQLite) and the architecture are decided.
+> - Implementation starts with `DESIGN.md` §18 step 0, the owner's setup. See `docs/GETTING_STARTED.md`.
+> - The list below is the original status.
 
 The project has completed its initial documentation and repository setup.
 

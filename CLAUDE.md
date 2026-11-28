@@ -6,11 +6,12 @@ A personal iPhone app that puts Dexcom G6 glucose history (via Apple Health) and
 
 | Document | Role |
 |---|---|
-| `SPEC.md` | **What** to build. v1.0, approved by the owner. Functions 1.1–6.4, FR/NFR requirements, constraints, out of scope. |
-| `DESIGN.md` | **How** to build it. v1.0, approved. Architecture, data model, internal API, project structure, test commands, implementation order. |
-| `EPICS_AND_USER_STORIES.md` | User stories, acceptance criteria (= the test plan), tasks. |
+| `SPEC.md` | **What** to build. v1.1, approved by the owner. Functions 1.1–6.5, FR/NFR requirements, validation messages, constraints, out of scope. |
+| `DESIGN.md` | **How** to build it. v1.1, approved. Architecture, data model with column types (§6.4), calculation/time/unit rules (§6.5–6.7), pinned versions (§11.2), project structure (§16), tests and the criterion-to-test map (§17), implementation steps (§18). |
+| `EPICS_AND_USER_STORIES.md` | User stories US-01 – US-29, acceptance criteria `AC-xx.y` in Given/When/Then form (= the test plan), tasks. |
 | `INITIATIVE.md` | Why: goal and success criteria. |
-| `project.md`, `project_context.md` | Original background. Never modify `project.md`. Where `project_context.md` names FlutterFlow, it is superseded by SPEC §16 (Flutter, zero cost). |
+| `docs/MANUAL_CHECKS.md` | The owner's checklist for things only the iPhone can show (MC-01 – MC-18). |
+| `project.md`, `project_context.md` | Original background. **Never modify `project.md`**; where it names FlutterFlow, it is superseded by SPEC §16 (Flutter, zero cost). `project_context.md` was updated on 2026-11-28 to match. |
 
 Do not contradict these documents. If something is missing or conflicts, stop and ask the owner.
 
@@ -26,15 +27,30 @@ The owner is learning software development and AI-assisted development.
 
 - **Zero cost.** No paid services, plans, subscriptions or memberships. Free Apple ID only. No App Store, no TestFlight.
 - **No medical features.** Never suggest, calculate or pre-fill insulin doses. No glucose predictions, alerts, diagnoses or medical interpretations. Summaries are descriptive only.
-- **No real health data** in the repository, tests, fixtures or AI prompts. Use synthetic data.
+- **No real health data** in the repository, tests, fixtures or AI prompts. Use synthetic data. Spike write-ups contain counts and timings, never glucose values.
 - **No secrets** in the repository: no Apple ID, passwords, certificates, provisioning profiles or keys.
 - Keep the MVP scope: anything in SPEC "Out of scope" stays out.
+- **Pinned versions** (DESIGN §11.2): don't change a version or add a package that isn't listed. That is a design change for the owner.
+
+## Coding rules (for every agent step)
+
+- Commands, run from `app/`:
+  - `flutter pub get`
+  - `dart run build_runner build --delete-conflicting-outputs` (after table changes)
+  - `dart run drift_dev make-migrations` (after raising the schema version)
+  - `flutter analyze`
+  - `flutter test`
+  - Details are in DESIGN §17.2.
+- **Test names start with the acceptance-criterion ID** they check, e.g. `test('AC-10.5 meal total is the sum of its items', …)`. Every automated criterion in a step's scope must have one (DESIGN §17.3).
+- All user-visible text goes in `lib/strings.dart`. The forbidden-terms test (DESIGN §17.5) must stay green.
+- The database is never reset or recreated. Migrations only add (DESIGN §9.2).
+- Generated `*.g.dart` files and `pubspec.lock` are committed.
 
 ## Environment
 
-- **Windows PC, no Mac.** The shell is PowerShell. iOS builds happen only on GitHub Actions (free macOS runner). Installing on the iPhone (sideloading) and anything with an Apple ID is done by the owner, not by an agent.
-- **Flutter app** lives in `app/` (DESIGN.md §16). Test commands are in DESIGN.md §17.
-- **git is not on PATH.** Until Git for Windows is installed, use the copy that comes with GitHub Desktop:
+- **Windows PC, no Mac.** The shell is PowerShell. iOS builds happen only on GitHub Actions (free macOS runner, started manually). Installing on the iPhone (sideloading) and anything with an Apple ID is done by the owner, not by an agent.
+- **Flutter 3.47.9.** The app lives in `app/` (DESIGN §16).
+- **git may not be on PATH** until Git for Windows is installed. In that case, use the copy that comes with GitHub Desktop:
   ```powershell
   $git = (Get-ChildItem "$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd\git.exe" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
   & $git status

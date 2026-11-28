@@ -1,6 +1,14 @@
 # Functional Specification — Integrated Health Tracker
 
-> **Status:** **v1.0, APPROVED by the project owner on 2026-11-27.** Further changes should be agreed with the owner and noted here. The remaining open questions (§17) are low-impact and have provisional defaults.
+> **Status:** **v1.1.**
+> - v1.0 was approved by the project owner on 2026-11-27.
+> - v1.1 (2026-11-28, at the owner's request) changes:
+>   - storage and framework decided;
+>   - every *(proposed)* default adopted;
+>   - every validation message written out;
+>   - US-29 added for the disclaimer (FR-56);
+>   - coding agent updated to Claude Code.
+> - Further changes are agreed with the owner and noted here. No open question in §17 blocks implementation; each has an adopted default.
 > **Purpose of this document:** describe **what** the application must do, in enough detail to guide implementation and testing. **How** it is built is covered in [`DESIGN.md`](DESIGN.md).
 > **Sources of truth:** [`project.md`](project.md), [`project_context.md`](project_context.md). Related: [`INITIATIVE.md`](INITIATIVE.md), [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md).
 
@@ -9,7 +17,7 @@
 | Marker | Meaning |
 |---|---|
 | ⚠ | Depends on the unverified Apple HealthKit integration (SPIKE-01). |
-| *(proposed)* | Not stated in the source documents. A reasonable provisional choice that the owner should confirm. |
+| *(proposed)* | Not stated in the source documents. Since v1.1 it is an **adopted default**, which agents implement as written. The owner may change it; that is a spec change. |
 | *(inferred)* | Not stated explicitly, but needed for a stated requirement to work. |
 | **shall** | Mandatory requirement. |
 | **should** | Recommended; the MVP can be accepted without it. |
@@ -24,11 +32,11 @@ This short version is meant to be read by someone who has never heard of the pro
 |---|---|
 | **Problem** | Glucose, meals, insulin, exercise, water, sleep, weight and supplements are spread over several apps, so it's hard to review one day as a whole. |
 | **Users and roles** | One role only: the owner, a single person using the app on their own iPhone. There is no admin role, no accounts and no other users. |
-| **Functions** | The list 1.1 – 6.4 below. Each is one sentence, from the user's point of view. |
-| **Constraints** | iPhone app tested on an iPhone 16 Pro. Built with Flutter *(proposed)* on a Windows PC with no Mac. **Zero cost**: free tools only, free Apple ID, sideloaded install, no App Store. Data stays on the phone. Glucose comes only from Apple Health (Dexcom G6, about 3 h delayed) and is **unverified**. English UI *(proposed)*. |
+| **Functions** | The list 1.1 – 6.5 below. Each is one sentence, from the user's point of view. |
+| **Constraints** | iPhone app tested on an iPhone 16 Pro. Built with Flutter on a Windows PC with no Mac. **Zero cost**: free tools only, free Apple ID, sideloaded install, no App Store. Data stays on the phone, in a local SQLite database. Glucose comes only from Apple Health (Dexcom G6, about 3 h delayed) and is **unverified**. English UI. |
 | **Out of scope** | Real-time glucose and alerts, replacing Dexcom, insulin dose advice, diagnosis, predictions, AI recommendations, food photos, barcodes, food database, automatic import of other activities, multiple users, social features, workout planning, data export, cloud sync. These are deliberately left out of version 1. |
-| **Decided questions** *(owner, 2026-11-27)* | If HealthKit fails, glucose is dropped from the MVP (OQ-1). Data is stored only on the phone, and the risk of losing it is accepted (OQ-6). Micronutrients: fibre, sodium, potassium, calcium, magnesium, iron and the common vitamins A, C, D, E, K, B6, B12 and folate (OQ-9). Glucose is shown in mg/dL by default (OQ-10). One "saved meal" feature also covers saved foods (OQ-11). Glucose appears as a graph above the timeline, not one row per reading (OQ-12). Overnight sleep belongs to the wake-up day (OQ-13). Targets are dated, so past days keep their old targets (OQ-18). Edit and delete are in the MVP (OQ-20). |
-| **Open questions** | None block the design. Still open but low-impact: initial glucose import length (OQ-7, provisionally 90 days), week start (OQ-14, provisionally Monday), in-app lock (OQ-15), UI language (OQ-16, provisionally English), glucose reference band (OQ-17), product name (OQ-19). Full list in §17. |
+| **Decided questions** *(owner, 2026-11-27)* | If HealthKit fails, glucose is dropped from the MVP (OQ-1). Data is stored only on the phone, and the risk of losing it is accepted (OQ-6). Micronutrients: fibre, sodium, potassium, calcium, magnesium, iron and the common vitamins A, C, D, E, K, B6, B12 and folate (OQ-9). Glucose is shown in mg/dL by default (OQ-10). One "saved meal" feature also covers saved foods (OQ-11). Glucose appears as a graph above the timeline, not one row per reading (OQ-12). Overnight sleep belongs to the wake-up day (OQ-13). Targets are dated, so past days keep their old targets (OQ-18). Edit and delete are in the MVP (OQ-20). *(2026-11-28)* The local database is SQLite through `drift` (OQ-6, DESIGN §9). |
+| **Open questions** | None are open for implementation: each has an adopted default that agents follow. Defaults the owner may still change: initial glucose import of 90 days (OQ-7, may be adjusted after the HealthKit test), weeks start on Monday (OQ-14), no in-app lock (OQ-15), English only (OQ-16), no glucose reference band (OQ-17), name "Integrated Health Tracker" (OQ-19). One question can only be answered by testing: does the sideloaded build keep HealthKit (OQ-3, build step 2). Full list in §17. |
 
 ### Functions
 
@@ -73,18 +81,22 @@ The labels in brackets link each function to its user story in [`EPICS_AND_USER_
 - 6.2 I can edit or delete records I entered by mistake. (US-26)
 - 6.3 I can set simple reminders to drink water and to log meals. (US-27)
 - 6.4 I can choose the units for glucose, weight and water. (US-28, Should)
+- 6.5 I am told clearly that the app is a personal tracking tool, not medical advice. (US-29, Should)
 
-**Acceptance criteria:** every function has acceptance criteria in `EPICS_AND_USER_STORIES.md`. They are the test plan used to check the finished app (step 5 below).
+**Acceptance criteria:**
+- Every function has numbered acceptance criteria in `EPICS_AND_USER_STORIES.md` (`AC-<story>.<n>`, written as Given / When / Then).
+- DESIGN §17.3 maps each criterion to its automated test or manual check.
+- Together they are the test plan used to check the finished app (step 5 below).
 
 ### How this document is used (the course workflow)
 
 | Step | Who | What | Status |
 |---|---|---|---|
 | 1 | **Owner** | Writes and approves this spec and its criteria, including the answered questions and what is out of scope. | ✅ Drafted with AI help; blocking questions answered and spec **approved by the owner on 2026-11-27**. |
-| 2 | Agent | Proposes `DESIGN.md` (data model, API, structure), with no code yet. | ✅ Draft exists. |
-| 3 | **Owner** | Reads and approves the design. This is the cheap moment to fix things: changing a sentence is easier than changing code. | ✅ Design approved by the owner on 2026-11-27. |
-| 4 | Agent | Implements according to spec and design, one function at a time (tasks in `EPICS_AND_USER_STORIES.md` §7). | ⏳ After SPIKE-02 and the approvals. |
-| 5 | **Owner** | Checks the result against the acceptance criteria. | — |
+| 2 | Agent | Proposes `DESIGN.md` (data model, API, structure), with no code yet. | ✅ Done (v1.1 on 2026-11-28). |
+| 3 | **Owner** | Reads and approves the design. This is the cheap moment to fix things: changing a sentence is easier than changing code. | ✅ Design approved by the owner on 2026-11-27; v1.1 revised at the owner's request on 2026-11-28. |
+| 4 | Agent | Implements according to spec and design, one step per run: `/implement DESIGN.md <step>` (DESIGN §18). | ⏳ Next, after the owner's setup (DESIGN §18 step 0). |
+| 5 | **Owner** | Checks the result against the acceptance criteria and the manual checks (`docs/MANUAL_CHECKS.md`). | After each step. |
 
 ---
 
@@ -166,7 +178,7 @@ All requirements in this section are **conditional** on SPIKE-01 confirming feas
 |---|---|---|---|
 | FR-11 | Before requesting Health permission, the app shall show a plain-language explanation: it reads blood glucose only, why it does so, and that it is read-only. The user may skip this, and the rest of the app works without glucose data. | M | US-05 |
 | FR-12 | The app shall request **read-only** access to blood-glucose data and shall never write to Apple Health *(proposed)*. | M | US-05 |
-| FR-13 | After access is granted, the app shall import available readings for an initial history period *(length is an open question; provisional: 90 days)*. | M | US-06 |
+| FR-13 | After access is granted, the app shall import available readings for an initial history period of 90 days *(adopted default, OQ-7)*. | M | US-06 |
 | FR-14 | Each imported reading shall be stored with its value, unit, timestamp, source name and a stable source identifier. | M | US-06 |
 | FR-15 | Repeated imports shall never create duplicate readings. | M | US-06 |
 | FR-16 | The app shall check for new readings when it is opened or returns to the foreground, and when the user requests a manual refresh. | M | US-07 |
@@ -200,7 +212,7 @@ All requirements in this section are **conditional** on SPIKE-01 confirming feas
 | FR-34 | The user shall be able to log an insulin event: amount in units (> 0, decimals allowed), date/time, optional insulin type/name and optional notes. | M | US-14 |
 | FR-35 | The app shall never suggest, calculate, pre-fill or comment on insulin amounts. | M | US-14 |
 | FR-36 | The user shall be able to log exercise: activity type (gym/strength, cardio, walking, other), optional custom name, start date/time, duration in minutes, optional intensity (low/moderate/high) and optional notes. | M | US-15 |
-| FR-37 | The user shall be able to log water: an amount with time, via quick-add buttons (provisional defaults 250 ml and 500 ml) or a custom amount. | M | US-16 |
+| FR-37 | The user shall be able to log water: an amount with time, via quick-add buttons (250 ml and 500 ml) or a custom amount. | M | US-16 |
 | FR-38 | The user shall be able to set, change or clear a daily water target. The app shall show the day's total and progress toward it. | M | US-16 |
 | FR-39 | The user shall be able to log sleep with a start and end date/time. The app calculates duration. A sleep record belongs to the day of its **end** time *(decided, OQ-13)*. | M | US-17 |
 | FR-40 | The user shall be able to log body weight: a value in the chosen unit, date/time and optional notes. The user can view a list of past weights, newest first. | M | US-18 |
@@ -212,7 +224,7 @@ All requirements in this section are **conditional** on SPIKE-01 confirming feas
 
 | ID | Requirement | Pri. | Story |
 |---|---|---|---|
-| FR-44 | The app shall provide weekly summaries (provisional: Monday–Sunday, OQ-14) and calendar-month summaries, with navigation to the previous/next period. Each shows: average daily calories and macronutrients; average daily water; number of exercise sessions and total minutes; average sleep duration; first and last weight in the period; and number of supplement records. Averages count only days with data for that measure, and show "n of N days". | M | US-22 |
+| FR-44 | The app shall provide weekly summaries (Monday–Sunday, OQ-14) and calendar-month summaries, with navigation to the previous/next period. Each shows: average daily calories and macronutrients; average daily water; number of exercise sessions and total minutes; average sleep duration; first and last weight in the period; and number of supplement records. Averages count only days with data for that measure, and show "n of N days". | M | US-22 |
 | FR-45 | Summaries should include glucose statistics for the period: number of readings, average, minimum, maximum and number of days with readings ⚠. | S | US-23 |
 | FR-46 | Summaries shall be descriptive only, with no medical conclusions, scores, classifications or recommendations. | M | US-22, US-23 |
 | FR-47 | Selecting a day within a summary could open that day's timeline. | C | US-24 |
@@ -229,7 +241,7 @@ All requirements in this section are **conditional** on SPIKE-01 confirming feas
 | FR-53 | The user shall be able to edit any manual record. All totals, overviews and summaries shall reflect the change immediately. | M | US-26 |
 | FR-54 | The user shall be able to delete any manual record after confirmation. All totals, overviews and summaries shall reflect the change immediately. | M | US-26 |
 | FR-55 | The user should be able to choose units: glucose (mg/dL or mmol/L), weight (kg or lb) and water (ml or fl oz). Changing a unit changes only how values are displayed, never the stored data. | S | US-28 |
-| FR-56 | On first launch, and permanently in Settings, the app should show a short statement that it is a personal tracking tool, does not provide medical advice and does not replace the Dexcom app *(proposed; supports the non-goals, no direct user story)*. | S | — |
+| FR-56 | On first launch, and permanently in Settings, the app should show a short statement that it is a personal tracking tool, does not provide medical advice and does not replace the Dexcom app *(proposed; supports the non-goals)*. | S | US-29 |
 
 ---
 
@@ -244,7 +256,7 @@ All requirements in this section are **conditional** on SPIKE-01 confirming feas
 | Insulin | Amount (units), insulin type/name if given | Event time |
 | Exercise | Activity type/name, duration | Start time |
 | Water | Amount | Entry time |
-| Sleep | Start–end and duration | Wake (end) time *(proposed)* |
+| Sleep | Start–end and duration | Wake (end) time, on the wake-up day *(decided, OQ-13)* |
 | Weight | Value + unit | Measurement time |
 | Supplement | Name, amount if given | Entry time |
 
@@ -323,6 +335,7 @@ The authoritative, complete list of user stories with full acceptance criteria a
 | US-26 | Edit/delete records | EPIC-06 | Must | Edit; delete with confirmation; totals update |
 | US-27 | Water and meal reminders | EPIC-06 | Must | Configurable; permission on demand; generic text |
 | US-28 | Measurement units | EPIC-06 | Should | Glucose, weight, water units; display-only conversion |
+| US-29 | Not-medical-advice statement | EPIC-06 | Should | Welcome screen until acknowledged; About; no medical terms |
 
 \* Conditional on SPIKE-01 (HealthKit feasibility).
 
@@ -334,7 +347,7 @@ The authoritative, complete list of user stories with full acceptance criteria a
 
 1. The app shows the short statement about personal tracking and no medical advice (FR-56).
 2. The app optionally offers to connect Apple Health for glucose, with an explanation (FR-11). The user may skip.
-3. The user optionally sets nutrition and water targets and units (or does it later in Settings).
+3. Targets and units are set later, whenever the user wants, in Settings (defaults: no targets, mg/dL, kg, ml).
 4. The dashboard opens on today.
 
 **W-2 Log a meal from a saved meal**
@@ -410,7 +423,9 @@ The authoritative, complete list of user stories with full acceptance criteria a
 | Reminder settings | type, enabled, times/interval, active hours |
 | User settings | units, Apple Health connection state, last glucose import time, first-launch acknowledgement |
 
-### 9.3 Units *(glucose default decided, OQ-10; others proposed)*
+### 9.3 Units *(glucose default decided, OQ-10; the others adopted defaults)*
+
+Exact conversion factors and display rounding are in DESIGN §6.5.
 
 | Measure | Stored as | Display options |
 |---|---|---|
@@ -434,22 +449,35 @@ A CGM produces a reading about every 5 minutes, which is around 288 readings per
 
 ## 10. Input validation and error handling
 
-### 10.1 Validation rules *(numeric limits are proposed plausibility bounds, to be confirmed)*
+### 10.1 Validation rules *(the numeric limits are adopted plausibility bounds)*
 
-| Field | Rule | Message example |
+These messages are exact. They live in `lib/strings.dart`, and widget tests check them.
+
+| Field | Rule | Message |
 |---|---|---|
-| Any required field | Must not be empty | "Please enter a name." |
-| Event date/time | Must not be in the future (small tolerance, e.g., 5 min) *(proposed)* | "Time can't be in the future." |
-| Numeric fields | Numbers only; decimals allowed; no negatives | "Enter a number of 0 or more." |
+| Any required name field | Must not be empty after trimming | "Please enter a name." |
+| Other required fields (quantity, unit, amount, time) | Must not be empty | "This field is required." |
+| Event date/time (sleep: the end) | Not more than 5 minutes in the future | "Time can't be in the future." |
+| Event time on a day other than today | Must be set or confirmed by the user before saving | "Please confirm the time." |
+| Numeric fields | Numbers only (`.` or `,` as decimal separator); no negatives | "Enter a number of 0 or more." |
 | Insulin amount | > 0 and ≤ 100 units | "Enter an amount between 0 and 100 units." |
-| Food item kcal | 0 – 5,000 per item | — |
-| Macros per item | 0 – 1,000 g | — |
-| Water per entry | > 0 and ≤ 5,000 ml | — |
-| Exercise duration | 1 – 600 min | — |
-| Sleep | End after start; duration ≤ 24 h; must not overlap another sleep record *(proposed)* | "Wake time must be after sleep time." |
-| Weight | 20 – 400 kg (equivalent in lb) | — |
-| Targets | > 0 if set | — |
-| Text fields | Trimmed; names ≤ 100 characters; notes ≤ 500 characters | — |
+| Food item quantity | > 0 | "Enter a quantity greater than 0." |
+| Food item kcal | 0 – 5,000 per item | "Enter a value between 0 and 5,000 kcal." |
+| Macros per item | 0 – 1,000 g | "Enter a value between 0 and 1,000 g." |
+| Meal | At least one food item | "Add at least one food item." |
+| Servings (saved meal) | > 0 and ≤ 10 | "Enter servings between 0 and 10." |
+| Water per entry | > 0 and ≤ 5,000 ml (converted from fl oz if needed) | "Enter an amount between 0 and 5,000 ml." |
+| Exercise duration | 1 – 600 min | "Enter a duration between 1 and 600 minutes." |
+| Sleep | End after start | "Wake time must be after sleep time." |
+| Sleep | Duration ≤ 24 h | "Sleep can't be longer than 24 hours." |
+| Sleep | Must not overlap another sleep record | "This overlaps another sleep record." |
+| Weight | 20 – 400 kg (checked after converting from lb) | "Enter a weight between 20 and 400 kg." (in lb: "between 44.1 and 881.8 lb") |
+| Targets | > 0 if set; empty means "no target" | "Enter a number greater than 0." |
+| Water reminder hours | Start before end | "The start time must be before the end time." |
+| Meal reminder times | 1 – 6 times, no duplicates | "Add between 1 and 6 different times." |
+| Names | Trimmed; ≤ 100 characters | "Keep it under 100 characters." |
+| Units (quantity, supplement) | ≤ 20 characters | "Keep it under 20 characters." |
+| Notes | Trimmed; ≤ 500 characters | "Keep notes under 500 characters." |
 
 Validation messages shall appear next to the field. The Save button shall not succeed while errors remain. Validation shall never block a value just because it is medically unusual. The limits only catch typing mistakes, and the app does not judge whether a value is "healthy".
 
@@ -457,8 +485,9 @@ Validation messages shall appear next to the field. The Save button shall not su
 
 | Situation | Required behaviour |
 |---|---|
-| Storage write fails | Error message; form stays open with data intact (FR-52). |
-| Storage read fails on launch | Error message with a retry option; the app must not overwrite or reset existing data. |
+| Storage write fails | "Couldn't save. Please try again." The form stays open with its data intact (FR-52). |
+| Storage read fails on launch | "Couldn't open your data." with a **Try again** button. The app must not overwrite or reset existing data. |
+| Glucose import fails ⚠ | "Couldn't update glucose data. Your existing data is unchanged." |
 | Apple Health unavailable / access not granted ⚠ | Neutral message (FR-18); the rest of the app works normally. |
 | Glucose import partially fails ⚠ | Keep successfully imported readings; show the last successful import time; allow retry. |
 | Notification permission denied | Reminder settings show that notifications are off, with instructions. |
@@ -471,7 +500,7 @@ Validation messages shall appear next to the field. The Save button shall not su
 - **NFR-linked:** see NFR-04 and NFR-05.
 - Everything listed in FR-51 shall persist.
 - Data shall be stored so that it survives app updates during development (re-installing a new build over an old one) *(inferred)*.
-- The storage technology is **not yet decided** (SPIKE-03). See `DESIGN.md` §9 for the provisional proposal.
+- **Storage technology (decided 2026-11-28):** an on-device SQLite database through the free `drift` package (DESIGN §9). SPIKE-03 now only verifies it on Windows (build step 3) and on the iPhone (build step 5).
 - **Backup and data loss:** the owner accepts that data may be lost if the phone is lost or the app is deleted (OQ-6, decided 2026-11-27). Data export is a future extension and the recommended first improvement after the MVP.
 
 ## 12. Notification and reminder requirements
@@ -496,7 +525,7 @@ Validation messages shall appear next to the field. The Save button shall not su
 | Known limitation | Dexcom documents a ~3-hour delay for Apple Health data. |
 | Privacy behaviour | iOS does not tell an app whether *read* permission was denied; it simply returns no data. The UI must therefore phrase "no data" messages neutrally (FR-18). |
 | Not used for | Writing data, real-time display, workouts, sleep, weight or any other type in the MVP. |
-| **Status** | **Unverified.** Must pass SPIKE-01 before EPIC-02 work begins. |
+| **Status** | **Unverified.** Tested in DESIGN §18 step 2 (SPIKE-01 and SPIKE-02) before any EPIC-02 work begins. |
 
 **SPIKE-01 must answer:**
 
@@ -528,7 +557,7 @@ Validation messages shall appear next to the field. The Save button shall not su
 | NFR-06 | Time handling | Each record shall keep the time zone it was recorded in. Day boundaries shall use local midnight. Daylight-saving transitions shall not shift or duplicate records. | Test across a DST change and a time-zone change. |
 | NFR-07 | Usability | A common entry (water quick-add, saved meal, saved supplement) shall be loggable in under 30 seconds *(proposed)*. | Timed manual test. |
 | NFR-08 | Accessibility | The app should support iOS Dynamic Type text sizes and VoiceOver labels, and shall not rely on colour alone to distinguish record types or imported data. | Manual check. |
-| NFR-09 | Privacy | Health data shall not leave the device in the MVP *(proposed — depends on storage decision)*. | Design review; no network calls carry health data. |
+| NFR-09 | Privacy | Health data shall not leave the device in the MVP (local storage decided, OQ-6). | Design review; no network calls carry health data. |
 | NFR-10 | Safety | No screen or notification shall contain dose recommendations, predictions, diagnoses or medical interpretation. | Review checklist before release. |
 | NFR-11 | Cost | The MVP shall cost nothing to build, run and install: no paid services, subscriptions, memberships or plans *(owner decision 2026-11-27)*. | Owner review of every tool and service. |
 | NFR-12 | Maintainability | Source code and documentation shall be kept in the GitHub repository and built incrementally in small, reviewable changes. | Repository history. |
@@ -555,18 +584,19 @@ Validation messages shall appear next to the field. The Save button shall not su
 | Test device | iPhone 16 Pro |
 | Development computer | Windows PC |
 | Source control | Git + GitHub (`ChristianBukai/integrated-health-tracker`) |
-| AI coding agent | OpenAI Codex (ChatGPT used for planning/explanations, per `project_context.md`) |
+| AI coding agent | **Claude Code**, through the `/implement` pipeline (implementer → verifier, see `CLAUDE.md`). This replaced OpenAI Codex, named in the original `project_context.md` (owner, 2026-11-27). |
+| **Framework** | **Flutter 3.47.9** (free, open source). FlutterFlow is ruled out: its free plan cannot download code or deploy an app. Exact versions: DESIGN §11.2. |
+| **Storage** | Local SQLite database on the phone, through the free `drift` package (DESIGN §9). |
 | Glucose source | Dexcom G6 → Apple Health (proposed route; feasibility unverified) |
 | **Cost** | **Zero.** No paid services, subscriptions or memberships of any kind (owner decision, 2026-11-27). |
 | **Distribution** | **Personal device only.** No App Store and no TestFlight (owner decision, 2026-11-27). |
 | **Apple account** | Free Apple ID (no paid Apple Developer Program). |
 | **Hardware** | No Mac available. Only the Windows PC and the iPhone 16 Pro. |
 
-### 16.2 Not decided
+### 16.2 Chosen but not yet proven
 
-- **Development framework:** **Flutter** (free, open source) is the new *proposed* candidate. **FlutterFlow is ruled out**: its free plan cannot download code or deploy an app, so an app built there could never reach the iPhone without paying. ⚠ This **conflicts with `project_context.md`**, which names FlutterFlow as the candidate. That file has not been changed; the owner should update it.
-- **Storage / database:** not selected.
-- **Cloud build service and sideloading tool:** proposed in §16.3; to be proven in SPIKE-02.
+- **Cloud build service and sideloading tool:** GitHub Actions + Sideloadly (§16.3). To be proven in DESIGN §18 steps 1 and 2 (SPIKE-02).
+- `project.md` (which is never edited) still names FlutterFlow as the initial candidate. That is superseded by §16.1. `project_context.md` was updated on 2026-11-28 to match.
 
 ### 16.3 Constraints
 
@@ -592,27 +622,27 @@ Validation messages shall appear next to the field. The Save button shall not su
 
 ## 17. Open questions and unresolved decisions
 
-| ID | Question | Provisional proposal | Blocks |
+| ID | Question | Answer or adopted default | Blocks |
 |---|---|---|---|
 | OQ-1 | ~~What happens if HealthKit glucose import is not feasible?~~ | **Decided:** drop glucose from the MVP; no fallback. | — |
-| OQ-2 | ~~Can FlutterFlow support the native HealthKit integration?~~ | **Resolved:** FlutterFlow is ruled out by the zero-cost rule. New question: does a sideloaded Flutter build keep HealthKit working? (SPIKE-02) | All |
-| OQ-3 | How will the iOS app be built and installed from Windows? | **Proposed:** GitHub Actions free macOS build (unsigned) → sideload from Windows with a free Apple ID. To prove in SPIKE-02. | All |
+| OQ-2 | ~~Can FlutterFlow support the native HealthKit integration?~~ | **Resolved:** FlutterFlow is ruled out by the zero-cost rule. The follow-up question (does a sideloaded Flutter build keep HealthKit?) is part of OQ-3. | — |
+| OQ-3 | How will the iOS app be built and installed from Windows? Does the sideloaded build keep HealthKit? | **Chosen route:** GitHub Actions free macOS build (unsigned) → sideload from Windows with a free Apple ID. **Only testing can answer** whether it works: DESIGN §18 steps 1 and 2 (SPIKE-02). | All |
 | OQ-4 | ~~Which Apple Developer account is needed?~~ | **Resolved:** free Apple ID only; ideally a separate one used just for signing. | — |
 | OQ-5 | ~~Distribution: direct install, TestFlight or App Store?~~ | **Resolved:** sideloaded onto the owner's iPhone only. No App Store, no TestFlight. | — |
-| OQ-6 | ~~Storage: local, cloud or both? Backup?~~ | **Decided:** local on-device storage only; backup risk accepted; data export after the MVP. Which local database package is still chosen in SPIKE-03. | SPIKE-03 (package choice only) |
-| OQ-7 | How far back should the initial glucose import go? | 90 days, adjusted after SPIKE-01 findings. | US-06 |
-| OQ-8 | How are duplicates prevented and deletions in Apple Health handled? | Use HealthKit's unique sample identifiers (see DESIGN.md §10). | US-06 |
+| OQ-6 | ~~Storage: local, cloud or both? Backup?~~ | **Decided:** local on-device storage only; backup risk accepted; data export after the MVP. Package: SQLite through `drift` (decided 2026-11-28, DESIGN §9.2). | — |
+| OQ-7 | How far back should the initial glucose import go? | **Adopted default:** 90 days. It may be adjusted after the HealthKit test (step 2). | — |
+| OQ-8 | ~~How are duplicates prevented and deletions in Apple Health handled?~~ | **Decided (design):** a unique HealthKit sample identifier prevents duplicates. Deletions in Apple Health are not detected in the MVP (DESIGN §10.2). | — |
 | OQ-9 | ~~Which micronutrients?~~ | **Decided:** fibre, sodium, potassium, calcium, magnesium, iron + vitamins A, C, D, E, K, B6, B12, folate. | — |
 | OQ-10 | ~~Which units are default/supported?~~ | **Decided:** glucose default mg/dL. Other defaults as in §9.3 (proposed). | — |
 | OQ-11 | ~~Saved foods vs saved meals: one concept or two?~~ | **Decided:** one concept, saved meals, which may contain a single food. | — |
 | OQ-12 | ~~How do ~288 glucose readings/day appear in the timeline?~~ | **Decided:** day graph above the timeline; individual readings on tap. | — |
 | OQ-13 | ~~Which day does overnight sleep belong to?~~ | **Decided:** the wake-up day. | — |
-| OQ-14 | First day of the week for weekly summaries? | Monday. | US-22 |
-| OQ-15 | Is an in-app lock (Face ID/passcode) needed? | Not in MVP; rely on the iPhone lock. | — |
-| OQ-16 | UI language(s)? | English only. | — |
-| OQ-17 | Should the glucose graph show a user-defined reference range band? | Not in MVP, to avoid any implied interpretation; owner may decide otherwise. | US-08 |
+| OQ-14 | First day of the week for weekly summaries? | **Adopted default:** Monday. | — |
+| OQ-15 | Is an in-app lock (Face ID/passcode) needed? | **Adopted default:** not in the MVP; rely on the iPhone lock. | — |
+| OQ-16 | UI language(s)? | **Adopted default:** English only. | — |
+| OQ-17 | Should the glucose graph show a user-defined reference range band? | **Adopted default:** no, to avoid any implied interpretation (AC-08.5). The owner may decide otherwise later. | — |
 | OQ-18 | ~~Dated targets or a single current value?~~ | **Decided:** dated (FR-33). | — |
-| OQ-19 | Product name: "Integrated Health Tracker" or "Integrated Health and Lifestyle Tracker"? | "Integrated Health Tracker" (used in most sources). | — |
+| OQ-19 | Product name: "Integrated Health Tracker" or "Integrated Health and Lifestyle Tracker"? | **Adopted default:** "Integrated Health Tracker" (used in most sources). | — |
 | OQ-20 | ~~Is edit/delete of records in the MVP?~~ | **Decided:** yes. | — |
 
 ## 18. MVP success criteria

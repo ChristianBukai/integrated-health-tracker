@@ -45,8 +45,10 @@ You'll do this after every `/implement` step too.
 
 *Why:* Flutter is the free toolkit the app is written in. Claude needs it on your PC to run the automated tests.
 
-1. Go to **docs.flutter.dev** → *Get started* → *Install* → **Windows**, choose **iOS** as the target if asked, and follow the **manual install (download zip)** route.
-2. Download the Flutter SDK **zip** (stable channel).
+The project uses one exact Flutter version, **3.47.9**, so your PC, the cloud builds and the AI helpers all behave the same (`DESIGN.md` §11.2). Don't install a different one.
+
+1. Go to **docs.flutter.dev** and search for **"SDK archive"** (the page listing every Flutter release).
+2. Choose **Windows** → **Stable**, and download **3.47.9** (a `.zip` file).
 3. Extract it to **`C:\src\flutter`**. Create the `C:\src` folder first. Don't use `C:\Program Files`; Flutter needs a folder without special permissions.
 4. Add Flutter to your PATH, so Windows can find the `flutter` command:
    1. Press the Windows key and type **"Edit environment variables for your account"**, then open it.
@@ -57,6 +59,7 @@ You'll do this after every `/implement` step too.
    flutter --version
    flutter doctor
    ```
+   `flutter --version` must say **Flutter 3.47.9**.
 
 **Reading `flutter doctor`:** it lists ✓ and ✗ items. For this project:
 
@@ -66,8 +69,19 @@ You'll do this after every `/implement` step too.
 | Windows version | Fine either way |
 | Android toolchain | ✗ is **OK**: we don't build for Android |
 | Chrome | Optional (handy for previewing screens) |
-| Visual Studio | ✗ is **OK** for now |
+| Visual Studio | ✗ is **OK**. It's only needed for the optional PC preview below. |
 | Xcode | Won't appear on Windows. That's expected; iOS builds happen in the cloud (Part F). |
+
+### Optional: see the app on your PC
+
+If you want to look at the app on your PC before (or instead of) putting it on the phone, install **Visual Studio Community** (free, visualstudio.microsoft.com). In the installer, tick **"Desktop development with C++"**.
+
+After step 1 exists, you can run:
+```powershell
+cd app
+flutter run -d windows
+```
+Glucose and reminders won't work on the PC; everything else will.
 
 ---
 
@@ -106,9 +120,13 @@ You don't need to sign in to this Apple ID on your iPhone. It's only used by the
 
 ### F1. Download the build from GitHub
 
-1. On github.com, open the repository → **Actions** tab.
-2. Click the newest run of the iOS build workflow. Wait for the green tick; a build takes several minutes.
-3. Scroll down to **Artifacts** and download the file. It's a `.zip` containing an `.ipa`, the iPhone app file. Unzip it.
+Two workflows exist:
+- **Tests** runs by itself on every push. A green tick means the automated tests passed.
+- **iOS build** only runs when you start it, which saves free minutes.
+
+1. On github.com, open the repository → **Actions** tab → **iOS build** (left side) → **Run workflow** → **Run workflow**.
+2. Wait for the green tick. A build takes several minutes.
+3. Open the run, scroll down to **Artifacts** and download `ios-app`. It's a `.zip` containing an `.ipa`, the iPhone app file. Unzip it.
 
 The free plan includes a limited number of cloud-Mac minutes per month (roughly 10–20 builds). Only build for the phone when you actually want to test on it.
 
@@ -120,7 +138,7 @@ The free plan includes a limited number of cloud-Mac minutes per month (roughly 
 4. On the iPhone:
    1. Go to **Settings → General → VPN & Device Management**, tap the developer entry and choose **Trust**.
    2. Go to **Settings → Privacy & Security → Developer Mode**, turn it on and restart the phone when asked. This option only appears after a self-signed app has been installed.
-5. Open the app. If it starts, SPIKE-02's basic test passed 🎉
+5. Open the app. If it starts, SPIKE-02's basic test passed 🎉 Tick **MC-01** in [`docs/MANUAL_CHECKS.md`](MANUAL_CHECKS.md).
 
 ### F3. Every 7 days
 
@@ -133,11 +151,14 @@ Apps signed with a free Apple ID stop opening after 7 days. Reconnect the phone 
 For each step in `DESIGN.md` §18:
 
 1. Run `/implement DESIGN.md <step>`.
-2. Read the summary and do any manual steps it lists (usually: install the new build on the phone and try it).
-3. Check the result against the acceptance criteria of that step's stories in `EPICS_AND_USER_STORIES.md`.
-4. Commit and push.
+2. Read the summary. The verifier has already run the tests and checked that every criterion of the step has a test.
+3. If the step lists manual checks (MC-xx), install the new build on the phone and do them, using [`docs/MANUAL_CHECKS.md`](MANUAL_CHECKS.md).
+4. Try the result against the step's criteria (`AC-xx.y` in `EPICS_AND_USER_STORIES.md`; `DESIGN.md` §18 lists which ones belong to each step).
+5. Commit and push.
 
-Step 2 is the important one: it tests whether the app can read your Dexcom glucose from Apple Health. Write down what you see on the phone. The result decides whether glucose stays in the MVP.
+There are 28 steps (0–27), each small on purpose. You don't need to install on the phone after every step, only when the step lists manual checks (steps 1, 2, 5, 16, 17, 20, 22, 27), or whenever you want to.
+
+Step 2 is the important one: it tests whether the app can read your Dexcom glucose from Apple Health. Write down what you see on the phone (MC-02 – MC-04). The result decides whether glucose stays in the MVP.
 
 ## If you get stuck
 

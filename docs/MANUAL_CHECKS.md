@@ -1,0 +1,111 @@
+# Manual checks on the iPhone
+
+Some things can only be checked on the real phone: Apple Health, notifications, and whether data survives a restart or reinstall. The automated tests can't do these, so **you** do them, after the build steps named below (`DESIGN.md` §18). The IDs (MC-xx) match `DESIGN.md` §17.6.
+
+**How to use this file**
+- After the step, do the check and tick the box (`[ ]` → `[x]`). Write the date and a short note.
+- If something fails, write what you saw, then tell Claude. Paste the exact error text if there is one.
+- **Never write real glucose values here**, only counts, times and "matches / doesn't match". This file is in the repository.
+
+---
+
+## After step 1: the app reaches the phone
+
+- [ ] **MC-01:**
+  1. On GitHub, go to Actions → **iOS build** → **Run workflow**.
+  2. Download the `ios-app` artifact and unzip it.
+  3. Sideload the `.ipa` with Sideloadly.
+  4. Trust the developer on the phone, and turn on Developer Mode if asked.
+  - **Pass:** the app opens and shows its tabs.
+  - Date / note:
+  - macOS minutes the build used (shown on the Actions run page):
+
+## After step 2: HealthKit test (the big one)
+
+- [ ] **MC-02:** In the app, go to Settings → HealthKit test → **Request access**.
+  - **Pass:** the iOS sheet asks only to **read Blood Glucose**, with nothing to write.
+  - Date / note:
+- [ ] **MC-03:** Tap **Last 24 h**. Compare three readings (time and value) with the Apple Health app (Browse → Blood Glucose → Show All Data).
+  - **Pass:** they match. Write "match" or "no match" only, no values.
+  - Date / note:
+- [ ] **MC-04:** Tap **Read 90 days**. Write down:
+  - number of readings;
+  - seconds taken;
+  - source names shown;
+  - how old the newest reading is (about 3 hours is expected).
+  - Date / note:
+
+**Result:** works / works with limitations / doesn't work. Claude writes this up in `docs/spikes/SPIKE-01.md` from your notes. If it doesn't work, glucose is dropped (SPEC OQ-1).
+
+## After step 5: data survives
+
+- [ ] **MC-05:** Log a water entry.
+  1. Force-quit the app (swipe it away) and reopen it. The entry is still there.
+  2. Restart the phone and open the app. The entry is still there.
+  - Date / note:
+- [ ] **MC-06:** Build and sideload the newer build over the old one. The entries are still there. Repeat after the next 7-day re-sign.
+  - Date / note:
+- [ ] **MC-07:**
+  1. Log water at 08:00 today.
+  2. In Settings → General → Date & Time, switch "Set Automatically" off, pick another time zone (for example London) and open the app. The entry still shows **08:00** on the same day.
+  3. Switch "Set Automatically" back on.
+  - Date / note:
+
+## After steps 13 and 17: speed
+
+- [ ] **MC-13:** A day with about 30 entries (and, after step 17, a full day of glucose) opens in under 2 seconds.
+  - Date / note:
+
+## After step 16: Apple Health connection ⚠
+
+- [ ] **MC-08:**
+  1. Settings → Apple Health → Connect. An explanation appears first.
+  2. Tap **Continue**. The iOS sheet appears.
+  3. Separately, check that **Not now** skips the sheet without any problem.
+  - Date / note:
+
+## After step 17: glucose on the dashboard ⚠
+
+- [ ] **MC-09:** Pick one day. The graph's shape and times match the Apple Health app for that day.
+  - Date / note:
+- [ ] **MC-10:** Go to the home screen, wait a minute and return to the app. The "last updated" time changes.
+  - Date / note:
+
+## After step 20: reminders
+
+- [ ] **MC-11:**
+  1. Turn on water reminders, starting in the next few minutes, and set a meal reminder time.
+  2. Close the app.
+  - **Pass:** both notifications arrive. Their text is generic ("Time to drink some water" / "Time to log your meal") with no numbers or health data.
+  - Date / note:
+- [ ] **MC-12:**
+  1. On a fresh install, the notification question only appears when you turn on the first reminder.
+  2. Decline it.
+  - **Pass:** the Reminders screen then explains how to turn notifications on in iOS Settings.
+  - Date / note:
+
+## After step 22: speed of logging
+
+- [ ] **MC-14:** Time yourself. Each of these takes under 30 seconds from the dashboard: water quick-add, a saved meal, a saved supplement.
+  - Date / note:
+
+## Step 27: final acceptance
+
+- [ ] **MC-15:** Turn on airplane mode. Logging, viewing, editing and summaries all work; only the glucose refresh can't get new data.
+  - Date / note:
+- [ ] **MC-16:**
+  1. Settings → Accessibility → Display & Text Size → Larger Text: set it to the largest size. The app is still readable.
+  2. Turn on VoiceOver. It reads timeline items (type, time, amount).
+  - Date / note:
+- [ ] **MC-17:** Success criteria (SPEC §18):
+  - [ ] SC-1 The dashboard shows a chronological daily timeline.
+  - [ ] SC-2 Every record type can be created, viewed, edited and deleted.
+  - [ ] SC-3 The test day from DESIGN §17.4, typed in by hand, shows the expected totals.
+  - [ ] SC-4 Glucose readings for a sample day match Apple Health ⚠ (or "not feasible", if dropped after step 2).
+  - [ ] SC-5 Records survive a force-quit and a restart (MC-05, re-checked).
+  - [ ] SC-6 Reminders arrive as configured (MC-11).
+  - [ ] SC-7 The app runs on the iPhone 16 Pro.
+  - Date / note:
+- [ ] **MC-18:** Use the app for real on **14 consecutive days** (INITIATIVE success criterion 9).
+  - Start date:
+  - End date:

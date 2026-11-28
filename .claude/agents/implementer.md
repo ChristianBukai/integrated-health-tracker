@@ -21,7 +21,16 @@ Rules:
   no medical-advice features, synthetic test data only).
 - If a step needs the owner's hands (installing software, signing in
   with an Apple ID, testing on the iPhone), do not attempt it. List it
-  under "Open questions" as a manual step for the owner.
+  under "Open questions" as a manual step for the owner, naming the
+  manual checks (MC-xx) the design lists for the step.
+- For every automated acceptance criterion the design maps to this step
+  (DESIGN §17.3), write at least one test whose name starts with the
+  criterion ID, e.g. `test('AC-10.5 meal total is the sum of its items', …)`.
+- Use only the packages and versions the design pins (DESIGN §11.2). If
+  something cannot work without a different version or package, stop
+  and report it as a deviation instead of changing it.
+- After changing database tables, run the code-generation and
+  schema-snapshot commands from DESIGN §17.2 and commit their output.
 
 Finish with an Implementation Report in exactly this format:
 

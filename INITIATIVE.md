@@ -1,6 +1,10 @@
 # Initiative — Integrated Health Tracker
 
-> **Status:** DRAFT for project-owner review. Not yet approved as final requirements.
+> **Status:** **v1.1.**
+> - Accepted with `SPEC.md` on 2026-11-27.
+> - Updated 2026-11-28: R-2 and R-3 reflect the decisions since then.
+> - **Two blanks in the measurable target are still the owner's to fill in.**
+>
 > **Sources of truth:** [`project.md`](project.md) and [`project_context.md`](project_context.md). Where this document adds something not stated in those files, it is marked *(proposed)*.
 > **Related documents:** [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md) · [`SPEC.md`](SPEC.md) · [`DESIGN.md`](DESIGN.md)
 
@@ -80,10 +84,10 @@ There is no commercial/business goal stated in the source documents; "value" her
 | ID | Dependency / risk | Why it matters |
 |---|---|---|
 | R-1 | **HealthKit feasibility is unverified.** | Glucose features depend on it. If it fails, glucose is dropped from the MVP (owner decision 2026-11-27) and the rest of the MVP still delivers value. |
-| R-2 | **No Mac, zero cost, no App Store** *(owner decision 2026-11-27)*. Flutter replaces FlutterFlow as the candidate; the app must be built in a free cloud macOS service and sideloaded with a free Apple ID. | Unproven route. HealthKit must survive sideloading, and the app must be reinstalled every 7 days. |
-| R-3 | **Storage approach not decided.** | Data persistence is a core requirement. |
+| R-2 | **No Mac, zero cost, no App Store** *(owner decision 2026-11-27)*. The app is written in Flutter (FlutterFlow is ruled out), built in a free cloud macOS service and sideloaded with a free Apple ID. | Unproven route. HealthKit must survive sideloading, and the app must be reinstalled every 7 days. |
+| R-3 | **Data is stored only on the phone** (SQLite through `drift`, decided 2026-11-28). | Data persistence is a core requirement. There is no backup in the MVP, and the owner accepted the risk of loss (SPEC OQ-6). |
 
-These are investigated first, as technical "spikes", before building features that depend on them (see `EPICS_AND_USER_STORIES.md`).
+These are checked first, in the first build steps (DESIGN §18 steps 1–5), before building features that depend on them.
 
 ### Success criteria
 

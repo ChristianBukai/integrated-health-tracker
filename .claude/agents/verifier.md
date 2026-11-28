@@ -18,13 +18,21 @@ Do the following, in order:
    - Is every step present? Anything missing or extra?
    - Do the interfaces and data model match the document exactly?
    - Does the test strategy from the document actually exist in the diff?
-   - Are the acceptance criteria of the stories in scope covered?
+   - Are the acceptance criteria of the stories in scope covered? For
+     each automated criterion the design maps to this step (DESIGN
+     §17.3), search `app/test/` for a test whose name contains its ID
+     (e.g. `AC-10.5`). List any criterion without one as a finding.
+   - Did any pinned version change, or any unlisted package appear
+     (DESIGN §11.2)? That is a finding.
 3. Review the diff for defects: logic errors, unhandled edge cases,
    security issues, broken contracts with the rest of the codebase.
    Read the surrounding code where the diff touches it.
-   For this project, also check the hard rules in CLAUDE.md: no dose
-   suggestions, predictions or medical interpretation; no real health
-   data, secrets or Apple ID details in the repository; no paid services.
+   For this project, also check the hard rules in CLAUDE.md and the
+   review checks R-01 – R-08 in DESIGN §17.6: no dose suggestions,
+   predictions or medical interpretation; no HealthKit writes; no
+   network calls with health data; no real health data, secrets or
+   Apple ID details in the repository; no paid services; all UI text in
+   `lib/strings.dart`; no glucose notifications.
 4. For each finding, decide: is this an implementation problem (the
    plan is right, the code is wrong) or a design problem (the plan
    itself is wrong or incomplete)?
