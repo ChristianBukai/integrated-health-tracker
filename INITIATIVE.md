@@ -3,7 +3,7 @@
 > **Status:** **v1.1.**
 > - Accepted with `SPEC.md` on 2026-11-27.
 > - Updated 2026-11-28: R-2 and R-3 reflect the decisions since then.
-> - **Two blanks in the measurable target are still the owner's to fill in.**
+> - The measurable target was completed on 2026-11-28.
 >
 > **Sources of truth:** [`project.md`](project.md) and [`project_context.md`](project_context.md). Where this document adds something not stated in those files, it is marked *(proposed)*.
 > **Related documents:** [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md) · [`SPEC.md`](SPEC.md) · [`DESIGN.md`](DESIGN.md)
@@ -14,9 +14,12 @@
 
 > **Initiative in one sentence:** Review a whole day — glucose history, meals, insulin, exercise, water, sleep, weight and supplements — in **one** iPhone app instead of several.
 >
-> **Measurable target *(proposed — owner to fill in the blanks)*:** reduce the number of apps needed to review one day from **[current number, e.g. 3–4]** to **1**, with the owner logging in the app on **14 consecutive days**, by **[MVP deadline date]**.
+> **Measurable target:** reduce the number of apps needed to review one day from **4** to **1**, with the owner logging in the app on **14 consecutive days**, by **31 March 2027**.
 >
-> The baseline number of apps and the deadline are not stated in any source document, so they are left blank rather than invented.
+> *How the numbers were chosen (2026-11-28; the owner asked Claude to set them, and may adjust them):*
+> - **4 apps today:** the source documents name four places a day is currently spread over: the Dexcom app (glucose), a nutrition app, a fitness app, and other tools or notes (water, sleep, weight, insulin, supplements).
+> - **31 March 2027:** the build has 28 small steps (DESIGN §18). At about two steps a week, the app is complete by mid-March 2027, which leaves the 14 days of real use to finish by the end of March.
+> - **Check:** on 31 March 2027, the owner can review a whole day using only this app, and has 14 consecutive days with at least one entry (MC-18 in `docs/MANUAL_CHECKS.md`).
 
 ### What an initiative is (and is not)
 
