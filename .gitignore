@@ -1,0 +1,6 @@
+# Never commit signing material, built apps or environment files (DESIGN.md §12).
+*.p12
+*.cer
+*.mobileprovision
+*.ipa
+.env*
