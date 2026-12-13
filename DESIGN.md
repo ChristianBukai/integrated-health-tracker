@@ -9,6 +9,7 @@
 >   - calculation, time and unit rules are exact;
 >   - every acceptance criterion is mapped to a test (§17.3);
 >   - the build is split into small, one-run steps (§18).
+> - Amended on 2026-12-13 with the owner's approval: the iOS build ad-hoc signs the app so that the HealthKit entitlement is inside it (§11.1).
 > - Items still marked ❓ depend on the spikes, and their results will be recorded here.
 >
 > **Purpose:** describe **how** the app is built to deliver what [`SPEC.md`](SPEC.md) requires. IDs refer to `SPEC.md` (FR-xx, NFR-xx) and [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md) (US-xx, AC-xx.y).
@@ -764,7 +765,7 @@ sequenceDiagram
 | iOS local notifications | Reminders | 🟡 Proposed | No server needed. |
 | Flutter SDK | App framework | ✅ Decided | Free and open source; runs on Windows. |
 | Free Apple ID (a separate one) | Code signing for personal install | ✅ Decided | Never the main Apple ID. |
-| GitHub Actions | `tests.yml` runs the tests on every push (Linux); `ios-build.yml` compiles the unsigned iOS app on request (macOS) | ✅ Chosen · ❓ Unverified (step 1) | Free minutes on private repos: 2,000 per month, macOS counted ×10. Build for the iPhone only when needed. |
+| GitHub Actions | `tests.yml` runs the tests on every push (Linux); `ios-build.yml` compiles the iOS app, ad-hoc signed only, on request (macOS) | ✅ Chosen · ❓ Unverified (step 1) | Free minutes on private repos: 2,000 per month, macOS counted ×10. Build for the iPhone only when needed. |
 | Sideloading tool on Windows (Sideloadly; AltStore/AltServer as alternative) | Sign with the free Apple ID and install on the iPhone | ✅ Chosen · ❓ Unverified (steps 1–2) | Third-party software; 7-day expiry; whether it keeps HealthKit is the step-2 question. |
 | ~~FlutterFlow~~ | ~~Visual app builder~~ | ❌ Ruled out | Its free plan can't download code or deploy (zero-cost rule). |
 | Packages from pub.dev | Database, HealthKit, notifications, charts, IDs | ✅ Pinned (§11.2) | Free, open source, widely used. |
@@ -784,8 +785,8 @@ sequenceDiagram
 flowchart LR
     PC["Windows PC<br/>write code, run tests,<br/>optional Windows preview"] -->|push| GH[GitHub repo]
     GH -->|every push| T["tests.yml (Linux)<br/>analyze + test"]
-    GH -->|"Run workflow (manual)"| CI["ios-build.yml (macOS)<br/>flutter build ios --no-codesign"]
-    CI -->|unsigned .ipa download| PC2[Windows PC]
+    GH -->|"Run workflow (manual)"| CI["ios-build.yml (macOS)<br/>flutter build ios --no-codesign<br/>+ ad-hoc sign with entitlements"]
+    CI -->|.ipa download| PC2[Windows PC]
     PC2 -->|"Sideloadly +<br/>separate free Apple ID"| IP[iPhone 16 Pro<br/>Developer Mode on]
     IP -.->|"every 7 days:<br/>re-sign + reinstall"| PC2
 ```
@@ -805,10 +806,14 @@ flowchart LR
   1. checkout;
   2. Flutter (pinned);
   3. in `app/`: `flutter pub get`, then `flutter build ios --release --no-codesign`;
-  4. copy `build/ios/iphoneos/Runner.app` into a `Payload/` folder and zip it as `integrated-health-tracker.ipa`;
-  5. `actions/upload-artifact`, name `ios-app`, kept for 7 days;
-  6. print the Xcode version used, for the record.
+  4. **ad-hoc sign** the app (`codesign --sign -`): first the code under `Runner.app/Frameworks`, then `Runner.app` with `--entitlements ios/Runner/Runner.entitlements`;
+  5. print the entitlements found in the built app, and **fail** if `com.apple.developer.healthkit` is not among them;
+  6. copy `build/ios/iphoneos/Runner.app` into a `Payload/` folder and zip it as `integrated-health-tracker.ipa`;
+  7. `actions/upload-artifact`, name `ios-app`, kept for 7 days;
+  8. print the Xcode version used, for the record.
 - **Never** add certificates, provisioning profiles, Apple ID details or secrets to either workflow.
+
+**Why the ad-hoc signature** (added 2026-12-13, found while verifying step 2): an app's entitlements are stored inside its code signature. A `--no-codesign` build is expected to have none, so the sideloading tool would not know the app needs HealthKit. An ad-hoc signature needs no certificate, Apple ID or secret and costs nothing; the sideloading tool replaces it with the real one. ❓ That the sideloading tool then keeps HealthKit is still unverified (MC-02).
 
 | Step | Where | Notes |
 |---|---|---|
@@ -829,6 +834,7 @@ flowchart LR
 7. Write up the result in `docs/spikes/SPIKE-02.md`: works / works with limitations / doesn't work.
 
 **If check 5 fails:**
+- **First rule out a missing entitlement.** In the Actions run that built the installed `.ipa`, the entitlement check must be green and show `com.apple.developer.healthkit`. If it does not, fix the build and repeat check 5; this says nothing about HealthKit yet.
 - Try AltStore/AltServer instead of Sideloadly.
 - If neither keeps HealthKit, glucose import is impossible under the zero-cost rule. Glucose is then dropped (OQ-1, decided): steps 15, 16, 17, 19 and 23 and every ⚠ criterion are removed, and the rest proceeds unchanged.
 
@@ -1014,7 +1020,7 @@ app/                                   Flutter project [1]
   ios/Runner/Runner.entitlements       HealthKit capability [2]
   windows/                             Windows preview (from flutter create) [1]
 .github/workflows/tests.yml            analyze + test on every push [1]
-.github/workflows/ios-build.yml        unsigned .ipa on request [1]
+.github/workflows/ios-build.yml        ad-hoc-signed .ipa on request [1]
 docs/spikes/                           SPIKE-01.md, SPIKE-02.md, SPIKE-03.md [2, 3, 5]
 docs/MANUAL_CHECKS.md                  the owner's iPhone checklist (§17.6)
 ```

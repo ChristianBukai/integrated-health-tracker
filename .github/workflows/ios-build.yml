@@ -1,8 +1,11 @@
-# Compiles an UNSIGNED iOS app on request (DESIGN.md §11.1).
+# Compiles an iOS app on request, without any signing identity (DESIGN.md §11.1).
 # Started only by hand ("Run workflow"), because macOS minutes are limited.
 #
+# The app is only "ad-hoc" signed (identity "-"), so that the HealthKit
+# entitlement is stored inside it. That needs no certificate or account.
+#
 # Never add certificates, provisioning profiles, Apple ID details or secrets
-# here. Signing happens on the owner's PC with the sideloading tool.
+# here. Real signing happens on the owner's PC with the sideloading tool.
 name: iOS build
 
 on:
@@ -25,6 +28,21 @@ jobs:
           flutter-version: 3.47.9
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
+      - name: Ad-hoc sign so the HealthKit entitlement is inside the app
+        run: |
+          APP=build/ios/iphoneos/Runner.app
+          # Code inside the app has to be signed before the app itself.
+          for item in "$APP"/Frameworks/*.framework "$APP"/Frameworks/*.dylib; do
+            [ -e "$item" ] || continue
+            codesign --force --sign - "$item"
+          done
+          codesign --force --sign - --entitlements ios/Runner/Runner.entitlements "$APP"
+      - name: Check the HealthKit entitlement is in the app
+        run: |
+          codesign -d --entitlements - --xml build/ios/iphoneos/Runner.app > built-entitlements.plist
+          cat built-entitlements.plist
+          echo
+          grep -q "com.apple.developer.healthkit" built-entitlements.plist
       - name: Package the app as an .ipa
         run: |
           mkdir Payload

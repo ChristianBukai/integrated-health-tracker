@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../strings.dart';
+import '../glucose/healthkit_probe_screen.dart';
 
-/// The Settings tab. A placeholder for now; later build steps add its entries.
+/// The Settings tab. Later build steps add its entries.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -10,14 +11,32 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text(Strings.tabSettings)),
-      body: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            Strings.settingsPlaceholder,
-            textAlign: TextAlign.center,
+      body: Column(
+        children: [
+          // Temporary (DESIGN §18 step 2); step 16 removes it.
+          ListTile(
+            leading: const Icon(Icons.monitor_heart_outlined),
+            title: const Text(Strings.probeTitle),
+            subtitle: const Text(Strings.probeSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const HealthKitProbeScreen(),
+              ),
+            ),
           ),
-        ),
+          const Expanded(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  Strings.settingsPlaceholder,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
