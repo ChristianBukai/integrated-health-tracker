@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
+import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
+
+import '../../test_support/test_database.dart';
+
+void main() {
+  late AppDatabase database;
+  late SettingsRepository repository;
+
+  setUp(() {
+    database = inMemoryDatabase();
+    repository = SettingsRepository(database);
+  });
+
+  test('a new database has the default settings', () async {
+    final settings = await repository.get();
+
+    expect(settings.glucoseUnit, 'mg_dl');
+    expect(settings.weightUnit, 'kg');
+    expect(settings.waterUnit, 'ml');
+    expect(settings.disclaimerAccepted, isFalse);
+    expect(settings.healthConnectAttempted, isFalse);
+    expect(settings.notificationsRequested, isFalse);
+  });
+
+  test('update changes only what is given, in the one row', () async {
+    await repository.update(weightUnit: 'lb', disclaimerAccepted: true);
+    final settings = await repository.update(glucoseUnit: 'mmol_l');
+
+    expect(settings.glucoseUnit, 'mmol_l');
+    expect(settings.weightUnit, 'lb');
+    expect(settings.waterUnit, 'ml');
+    expect(settings.disclaimerAccepted, isTrue);
+    expect(settings.healthConnectAttempted, isFalse);
+    expect(await database.select(database.appSettings).get(), [settings]);
+  });
+
+  test('update with nothing given changes nothing', () async {
+    final before = await repository.get();
+
+    expect(await repository.update(), before);
+  });
+
+  test('watch sends the settings again after a change', () async {
+    final expectation = expectLater(
+      repository.watch().map((settings) => settings.waterUnit),
+      emitsInOrder(['ml', 'fl_oz']),
+    );
+    await pumpEventQueue();
+
+    await repository.update(waterUnit: 'fl_oz');
+
+    await expectation;
+  });
+
+  test('an unknown unit throws SaveFailed and changes nothing', () async {
+    final before = await repository.get();
+
+    for (final write in [
+      () => repository.update(glucoseUnit: 'g_l'),
+      () => repository.update(weightUnit: 'stone'),
+      () => repository.update(waterUnit: 'cup', disclaimerAccepted: true),
+    ]) {
+      await expectLater(write(), throwsA(isA<SaveFailed>()));
+    }
+
+    expect(await repository.get(), before);
+  });
+}

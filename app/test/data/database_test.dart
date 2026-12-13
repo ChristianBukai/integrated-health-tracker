@@ -1,0 +1,179 @@
+import 'package:drift/drift.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
+
+import '../test_support/fixed_clock.dart';
+import '../test_support/test_database.dart';
+
+void main() {
+  final eight = DateTime.utc(2026, 3, 10, 8);
+
+  /// A row written straight to the table, without the repository.
+  WaterIntakesCompanion waterRow(String id, {int amountMl = 250}) =>
+      WaterIntakesCompanion.insert(
+        id: id,
+        occurredAtUtc: eight.millisecondsSinceEpoch,
+        utcOffsetMin: 0,
+        timeZone: 'Europe/London',
+        localDate: '2026-03-10',
+        createdAtUtc: eight.millisecondsSinceEpoch,
+        updatedAtUtc: eight.millisecondsSinceEpoch,
+        source: 'manual',
+        amountMl: amountMl,
+      );
+
+  /// "name type" of every column, with "?" for columns that may be empty.
+  Future<List<String>> columnsOf(AppDatabase database, String table) async {
+    final rows = await database.customSelect('PRAGMA table_info($table)').get();
+    return [
+      for (final row in rows)
+        '${row.read<String>('name')} ${row.read<String>('type')}'
+            '${row.read<int>('notnull') == 1 ? '' : '?'}',
+    ];
+  }
+
+  group('schema version 1', () {
+    test(
+      'has the water and settings tables with the designed columns',
+      () async {
+        final database = inMemoryDatabase();
+
+        expect(database.schemaVersion, 1);
+        expect(await columnsOf(database, 'water_intakes'), [
+          'id TEXT',
+          'occurred_at_utc INTEGER',
+          'utc_offset_min INTEGER',
+          'time_zone TEXT',
+          'local_date TEXT',
+          'created_at_utc INTEGER',
+          'updated_at_utc INTEGER',
+          'source TEXT',
+          'notes TEXT?',
+          'amount_ml INTEGER',
+        ]);
+        expect(await columnsOf(database, 'app_settings'), [
+          'id INTEGER',
+          'glucose_unit TEXT',
+          'weight_unit TEXT',
+          'water_unit TEXT',
+          'disclaimer_accepted INTEGER',
+          'health_connect_attempted INTEGER',
+          'notifications_requested INTEGER',
+        ]);
+      },
+    );
+
+    test('indexes local_date and switches foreign keys on', () async {
+      final database = inMemoryDatabase();
+
+      final indexed = await database
+          .customSelect('PRAGMA index_info(water_intakes_local_date)')
+          .getSingle();
+      final foreignKeys = await database
+          .customSelect('PRAGMA foreign_keys')
+          .getSingle();
+
+      expect(indexed.read<String>('name'), 'local_date');
+      expect(foreignKeys.read<int>('foreign_keys'), 1);
+    });
+
+    test('refuses an unknown source and a second settings row', () async {
+      final database = inMemoryDatabase();
+
+      await expectLater(
+        database
+            .into(database.waterIntakes)
+            .insert(waterRow('a').copyWith(source: const Value('guess'))),
+        throwsA(anything),
+      );
+      await expectLater(
+        database
+            .into(database.appSettings)
+            .insert(const AppSettingsCompanion(id: Value(2))),
+        throwsA(anything),
+      );
+
+      expect(await database.select(database.waterIntakes).get(), isEmpty);
+      expect(await database.select(database.appSettings).get(), hasLength(1));
+    });
+  });
+
+  group('T-S3.1 in a Windows test', () {
+    test('T-S3.1 records can be saved, read, updated and deleted', () async {
+      final database = inMemoryDatabase();
+      final table = database.waterIntakes;
+
+      await database.into(table).insert(waterRow('a'));
+      expect((await database.select(table).getSingle()).amountMl, 250);
+
+      await database
+          .update(table)
+          .write(const WaterIntakesCompanion(amountMl: Value(500)));
+      expect((await database.select(table).getSingle()).amountMl, 500);
+
+      await database.delete(table).go();
+      expect(await database.select(table).get(), isEmpty);
+    });
+
+    test('T-S3.1 a failed transaction is rolled back completely', () async {
+      final database = inMemoryDatabase();
+      final table = database.waterIntakes;
+      await database.into(table).insert(waterRow('kept'));
+
+      await expectLater(
+        database.transaction(() async {
+          await database.into(table).insert(waterRow('first'));
+          await database
+              .update(table)
+              .write(const WaterIntakesCompanion(amountMl: Value(999)));
+          // Refused by the database: the same ID again.
+          await database.into(table).insert(waterRow('first'));
+        }),
+        throwsA(anything),
+      );
+
+      final rows = await database.select(table).get();
+      expect(rows.map((row) => (row.id, row.amountMl)), [('kept', 250)]);
+    });
+  });
+
+  group('close and reopen a database file', () {
+    test('AC-25.1 water entries are all present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = WaterRepository(first, FixedClock());
+      await repository.save(enteredTime: eight, amountMl: 250, notes: 'glass');
+      await repository.save(enteredTime: eight, amountMl: 500);
+      final before = await first.select(first.waterIntakes).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(before, hasLength(2));
+      expect(await second.select(second.waterIntakes).get(), before);
+    });
+
+    test('AC-25.1 settings are present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final before = await SettingsRepository(first).update(
+        glucoseUnit: 'mmol_l',
+        weightUnit: 'lb',
+        waterUnit: 'fl_oz',
+        disclaimerAccepted: true,
+        healthConnectAttempted: true,
+        notificationsRequested: true,
+      );
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      // Still the one row: reopening does not add the defaults again.
+      expect(await second.select(second.appSettings).get(), [before]);
+    });
+  });
+}

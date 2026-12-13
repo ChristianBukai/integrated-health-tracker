@@ -1,0 +1,11 @@
+# Settings for drift's code generation (DESIGN.md §9.2, §16).
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Read by `dart run drift_dev make-migrations`.
+          databases:
+            app_database: lib/data/database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/
