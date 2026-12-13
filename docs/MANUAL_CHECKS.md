@@ -18,24 +18,24 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
   4. Trust the developer on the phone, and turn on Developer Mode if asked.
   - **Pass:** the app opens and shows its tabs.
   - Date / note: 2026-12-13. **Pass.** The app opens on the iPhone 16 Pro and shows the three tabs (Today, Summaries, Settings). Build from 2026-11-30. Sideloadly v0.80 found the phone over USB after "Trust This Computer"; iTunes was not needed. Trusted the developer and turned on Developer Mode (phone restarted).
-  - macOS minutes the build used (shown on the Actions run page): not recorded yet
+  - macOS minutes the build used (shown on the Actions run page): 4 min 53 s (run #1), 4 min 14 s (run #2)
 
 ## After step 2: HealthKit test (the big one)
 
-- [ ] **MC-02:** In the app, go to Settings → HealthKit test → **Request access**.
+- [x] **MC-02:** In the app, go to Settings → HealthKit test → **Request access**.
   - **Pass:** the iOS sheet asks only to **read Blood Glucose**, with nothing to write.
-  - Date / note:
-- [ ] **MC-03:** Tap **Last 24 h**. Compare three readings (time and value) with the Apple Health app (Browse → Blood Glucose → Show All Data).
+  - Date / note: 2026-12-13. **Pass**, installed with Impactor (Sideloadly removed the HealthKit entitlement). Only Blood Glucose was asked for.
+- [x] **MC-03:** Tap **Last 24 h**. Compare three readings (time and value) with the Apple Health app (Browse → Blood Glucose → Show All Data).
   - **Pass:** they match. Write "match" or "no match" only, no values.
-  - Date / note:
+  - Date / note: 2026-12-13. **Match.**
 - [ ] **MC-04:** Tap **Read 90 days**. Write down:
   - number of readings;
   - seconds taken;
   - source names shown;
   - how old the newest reading is (about 3 hours is expected).
-  - Date / note:
+  - Date / note: 2026-12-13. 24,537 readings in about 0.8 – 1 s. Newest reading about 1 hour old. Source names: *still to note* (shown in the "Last 24 h" list).
 
-**Result:** works / works with limitations / doesn't work. Claude writes this up in `docs/spikes/SPIKE-01.md` from your notes. If it doesn't work, glucose is dropped (SPEC OQ-1).
+**Result:** works with limitations (2026-12-13). Claude writes this up in `docs/spikes/SPIKE-01.md` from your notes. If it doesn't work, glucose is dropped (SPEC OQ-1).
 
 ## After step 5: data survives
 

@@ -132,9 +132,9 @@ The free plan includes a limited number of cloud-Mac minutes per month (roughly 
 
 ### F2. Install it with a sideloading tool
 
-1. Install a free sideloading tool for Windows, for example **Sideloadly** (sideloadly.io). Follow its install instructions. They may tell you to install Apple's own iTunes / Apple Devices software first.
+1. Install **Impactor 2.7.3** (`Impactor-windows-x86_64-setup.exe` from github.com/claration/impactor/releases). It needs Apple's iTunes. It appears as **PlumeImpactor** in the Start menu. Don't use Sideloadly: it removes the HealthKit permission ([SPIKE-02](spikes/SPIKE-02.md)).
 2. Connect the iPhone to the PC with a USB cable. On the phone, tap **Trust This Computer**.
-3. In Sideloadly, drag in the `.ipa`, enter the **separate Apple ID** from Part D, and press **Start**. Type the password yourself.
+3. In Impactor, add the **separate Apple ID** from Part D under settings (type the password yourself), choose the `.ipa`, leave the options as they are and press **Install**. If it asks to reset your certificate, continue only if this account has no other sideloaded apps.
 4. On the iPhone:
    1. Go to **Settings → General → VPN & Device Management**, tap the developer entry and choose **Trust**.
    2. Go to **Settings → Privacy & Security → Developer Mode**, turn it on and restart the phone when asked. This option only appears after a self-signed app has been installed.
@@ -142,7 +142,7 @@ The free plan includes a limited number of cloud-Mac minutes per month (roughly 
 
 ### F3. Every 7 days
 
-Apps signed with a free Apple ID stop opening after 7 days. Reconnect the phone and sign and install the same `.ipa` again in Sideloadly. Your data in the app should survive this; we'll test that in step 3. Set a weekly reminder.
+Apps signed with a free Apple ID stop opening after 7 days. Reconnect the phone and sign and install the same `.ipa` again in Impactor. Your data in the app should survive this; we'll test that in step 3. Set a weekly reminder.
 
 ---
 

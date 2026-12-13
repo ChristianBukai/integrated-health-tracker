@@ -678,7 +678,7 @@ See §10.3.
 
 ## 10. HealthKit integration ❓ (UNVERIFIED)
 
-> Nothing in this section has been tested. It describes the intended design, which step 2 (SPIKE-01/02) must confirm or change.
+> Step 2 (2026-12-13) confirmed permission and reading on the iPhone: see [`docs/spikes/SPIKE-01.md`](docs/spikes/SPIKE-01.md). The observed delay was about **1 hour**, not the ~3 hours assumed below. The sync design itself (§10.2, §10.3) is not built or tested yet.
 
 ### 10.1 Data path
 
@@ -766,7 +766,7 @@ sequenceDiagram
 | Flutter SDK | App framework | ✅ Decided | Free and open source; runs on Windows. |
 | Free Apple ID (a separate one) | Code signing for personal install | ✅ Decided | Never the main Apple ID. |
 | GitHub Actions | `tests.yml` runs the tests on every push (Linux); `ios-build.yml` compiles the iOS app, ad-hoc signed only, on request (macOS) | ✅ Chosen · ❓ Unverified (step 1) | Free minutes on private repos: 2,000 per month, macOS counted ×10. Build for the iPhone only when needed. |
-| Sideloading tool on Windows (Sideloadly; AltStore/AltServer as alternative) | Sign with the free Apple ID and install on the iPhone | ✅ Chosen · ❓ Unverified (steps 1–2) | Third-party software; 7-day expiry; whether it keeps HealthKit is the step-2 question. |
+| Sideloading tool on Windows (**Impactor**, §11.1) | Sign with the free Apple ID and install on the iPhone | ✅ Chosen · ✅ Verified (step 2) | Third-party software; 7-day expiry; keeps HealthKit (Sideloadly did not). Archived, so no more fixes. |
 | ~~FlutterFlow~~ | ~~Visual app builder~~ | ❌ Ruled out | Its free plan can't download code or deploy (zero-cost rule). |
 | Packages from pub.dev | Database, HealthKit, notifications, charts, IDs | ✅ Pinned (§11.2) | Free, open source, widely used. |
 | GitHub | Source control, documentation | ✅ Decided | No secrets or real health data committed. |
@@ -787,7 +787,7 @@ flowchart LR
     GH -->|every push| T["tests.yml (Linux)<br/>analyze + test"]
     GH -->|"Run workflow (manual)"| CI["ios-build.yml (macOS)<br/>flutter build ios --no-codesign<br/>+ ad-hoc sign with entitlements"]
     CI -->|.ipa download| PC2[Windows PC]
-    PC2 -->|"Sideloadly +<br/>separate free Apple ID"| IP[iPhone 16 Pro<br/>Developer Mode on]
+    PC2 -->|"Impactor +<br/>separate free Apple ID"| IP[iPhone 16 Pro<br/>Developer Mode on]
     IP -.->|"every 7 days:<br/>re-sign + reinstall"| PC2
 ```
 
@@ -820,7 +820,7 @@ flowchart LR
 | Write code and test logic | Windows | Everything except HealthKit, notifications and real-device behaviour is tested here (`flutter test`). Optional preview: `flutter run -d windows`, which needs Visual Studio Community (free). |
 | Compile | GitHub Actions macOS runner | Only when an iPhone build is needed. |
 | Package | GitHub Actions | `Runner.app` → `Payload/` → `.ipa`. |
-| Sign + install | Windows, Sideloadly | The owner types the separate Apple ID's password into Sideloadly. It is never stored in the repo or typed by an AI tool. |
+| Sign + install | Windows, Impactor | The owner types the separate Apple ID's password into Impactor. It is never stored in the repo or typed by an AI tool. |
 | Keep working | Weekly | Re-sign and reinstall before the 7-day expiry. Data must survive this (NFR-04, MC-06). |
 
 **SPIKE-02 checklist** (steps 1 and 2):
@@ -835,8 +835,9 @@ flowchart LR
 
 **If check 5 fails:**
 - **First rule out a missing entitlement.** In the Actions run that built the installed `.ipa`, the entitlement check must be green and show `com.apple.developer.healthkit`. If it does not, fix the build and repeat check 5; this says nothing about HealthKit yet.
-- Try AltStore/AltServer instead of Sideloadly.
-- If neither keeps HealthKit, glucose import is impossible under the zero-cost rule. Glucose is then dropped (OQ-1, decided): steps 15, 16, 17, 19 and 23 and every ⚠ criterion are removed, and the rest proceeds unchanged.
+- **Try Impactor instead of Sideloadly** (decided by the owner on 2026-12-13). Sideloadly v0.80 installed build #2 without the HealthKit entitlement although the `.ipa` contained it. Apple's capability table allows HealthKit for a free account, and Impactor's source code asks Apple for the capabilities the app carries. ✅ **Impactor passed check 5** on 2026-12-13 and is now the install tool. Note: Impactor's repository was archived on 2026-12-04, so it gets no more fixes.
+- Then AltStore/AltServer (its AltSign signing code, as read on 2026-12-13, does not list HealthKit, so it is unlikely to help).
+- If none keeps HealthKit, glucose import is impossible under the zero-cost rule. Glucose is then dropped (OQ-1, decided): steps 15, 16, 17, 19 and 23 and every ⚠ criterion are removed, and the rest proceeds unchanged.
 
 ### 11.2 Pinned versions ✅ (2026-11-28)
 
@@ -858,6 +859,7 @@ flowchart LR
 | GitHub Actions | `actions/checkout@v7.0.1`, `subosito/flutter-action@v2.23.0`, `actions/upload-artifact@v7.0.2` | |
 | Git for Windows | Current installer at setup time | Not part of the build. |
 | Sideloadly | Current version at setup time | Not part of the build. Updates are free. |
+| Impactor | **2.7.3** (`claration/impactor`, last release) | Not part of the build. Free and open source (MIT). Needs iTunes on Windows. Added 2026-12-13 for the HealthKit test (§11.1). |
 
 **Packages** (added in the step that first needs them)
 
@@ -916,7 +918,7 @@ No other packages may be added without changing this table.
 | ID | Risk | Impact | Likelihood | Mitigation |
 |---|---|---|---|---|
 | TR-1 | HealthKit glucose import is not feasible | High (EPIC-02 lost) | Unknown | Tested in step 2; adapter isolation; if it fails, drop glucose (OQ-1). |
-| TR-2 | The sideloading tool drops the HealthKit entitlement | High (EPIC-02 lost) | Unknown | Step 2 check; try a second tool; otherwise drop glucose. |
+| TR-2 | The sideloading tool drops the HealthKit entitlement | High (EPIC-02 lost) | Happened with Sideloadly; solved with Impactor | Install with Impactor (§11.1). It is archived: if it stops working, another tool that keeps HealthKit is needed. |
 | TR-3 | The no-Mac pipeline doesn't work, or free macOS minutes run out | High | Medium | Proven in step 1; iOS builds only on request; tests run on cheap Linux minutes. |
 | TR-4 | Data loss (phone lost, app deleted, failed migration) | High | Low–Medium | Transactions, add-only migrations with generated tests, no reset path; data export after the MVP. |
 | TR-5 | Timeline cluttered by ~288 glucose readings per day | Medium | High if naive | Graph above the timeline, tap for a reading (OQ-12). |
