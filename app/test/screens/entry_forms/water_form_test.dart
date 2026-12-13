@@ -23,13 +23,17 @@ void main() {
   const failedMessage = "Couldn't save. Please try again.";
 
   Future<void> press(WidgetTester tester, Finder finder) async {
+    // The bottom of the form is below the edge of the test screen.
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
 
   final addButton = find.byType(FloatingActionButton);
   final saveButton = find.widgetWithText(FilledButton, Strings.save);
-  final amountField = find.byType(TextField);
+  final amountField = find.widgetWithText(TextField, Strings.waterOtherAmount);
+  final notesField = find.widgetWithText(TextField, Strings.notesLabel);
 
   Finder quickButton(String amount) =>
       find.widgetWithText(FilledButton, amount);
@@ -321,6 +325,67 @@ void main() {
     expect(find.text('This field is required.'), findsNothing);
   });
 
+  testWidgets('SPEC 9.1 notes are saved with a typed amount, trimmed', (
+    tester,
+  ) async {
+    final services = testServices();
+    await startForm(tester, services);
+
+    await tester.enterText(amountField, '330');
+    await tester.enterText(notesField, '  After a walk  ');
+    await press(tester, saveButton);
+
+    expect((await stored(services)).single.notes, 'After a walk');
+  });
+
+  testWidgets('SPEC 9.1 notes typed before a quick amount are saved with it', (
+    tester,
+  ) async {
+    final services = testServices();
+    await startForm(tester, services);
+
+    await tester.enterText(notesField, 'With lunch');
+    await press(tester, quickButton('250 ml'));
+
+    final entry = (await stored(services)).single;
+    expect(entry.amountMl, 250);
+    expect(entry.notes, 'With lunch');
+  });
+
+  testWidgets('SPEC 9.1 notes are optional: blank text is stored as none', (
+    tester,
+  ) async {
+    final services = testServices();
+    await startForm(tester, services);
+
+    await tester.enterText(notesField, '   ');
+    await press(tester, quickButton('250 ml'));
+
+    expect((await stored(services)).single.notes, isNull);
+  });
+
+  testWidgets('SPEC 10.1 notes over 500 characters are refused, also for a '
+      'quick amount', (tester) async {
+    const message = 'Keep notes under 500 characters.';
+    final services = testServices();
+    await startForm(tester, services);
+
+    await tester.enterText(notesField, 'n' * 501);
+    await press(tester, quickButton('250 ml'));
+    expect(find.text(message), findsOneWidget);
+    await tester.enterText(amountField, '330');
+    await press(tester, saveButton);
+    expect(find.text(message), findsOneWidget);
+    expect(await stored(services), isEmpty);
+    expect(find.byType(WaterForm), findsOneWidget);
+
+    await tester.enterText(notesField, 'n' * 500);
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+    await press(tester, saveButton);
+    expect((await stored(services)).single.notes, 'n' * 500);
+  });
+
   testWidgets('AC-25.4 the form closes and confirms only after the database '
       'reports success', (tester) async {
     late FakeWaterRepository water;
@@ -365,6 +430,7 @@ void main() {
 
       await pickTime(tester, '07', '30');
       await tester.enterText(amountField, '330');
+      await tester.enterText(notesField, 'After a walk');
       await press(tester, saveButton);
 
       expect(find.text(failedMessage), findsOneWidget);
@@ -372,6 +438,7 @@ void main() {
       expect(inForm(yesterday), findsOneWidget);
       expect(inForm('07:30'), findsOneWidget);
       expect(inForm('330'), findsOneWidget);
+      expect(inForm('After a walk'), findsOneWidget);
       expect(find.text(Strings.saved), findsNothing);
       expect(await stored(services), isEmpty);
 

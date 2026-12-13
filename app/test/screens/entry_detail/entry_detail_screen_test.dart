@@ -1,0 +1,502 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/screens/dashboard/timeline_item_tile.dart';
+import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
+import 'package:integrated_health_tracker/screens/entry_detail/entry_detail_screen.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
+import 'package:integrated_health_tracker/services_scope.dart';
+import 'package:integrated_health_tracker/strings.dart';
+
+import '../../test_support/fake_water_repository.dart';
+import '../../test_support/fixed_clock.dart';
+import '../../test_support/test_app.dart';
+
+void main() {
+  // The clock shows 18:00 on Tuesday 10 March 2026 in Bratislava.
+  const today = 'Tue, 10 Mar 2026';
+  const yesterday = 'Mon, 9 Mar 2026';
+
+  Future<void> press(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<WaterIntake> drink(
+    AppServices services, {
+    int day = 10,
+    int hour = 8,
+    int amountMl = 250,
+    String? notes,
+  }) => services.water.save(
+    enteredTime: DateTime.utc(2026, 3, day, hour),
+    amountMl: amountMl,
+    notes: notes,
+  );
+
+  /// Opens the app and taps the only item of today.
+  Future<void> openDetail(WidgetTester tester, AppServices services) async {
+    await pumpApp(tester, services);
+    await press(tester, find.byType(TimelineItemTile));
+  }
+
+  final editButton = find.widgetWithText(FilledButton, Strings.edit);
+  final deleteButton = find.widgetWithText(OutlinedButton, Strings.delete);
+  final saveButton = find.widgetWithText(FilledButton, Strings.save);
+  final amountField = find.widgetWithText(TextField, Strings.amountLabel);
+  final notesField = find.widgetWithText(TextField, Strings.notesLabel);
+
+  Finder inDetail(String text) => find.descendant(
+    of: find.byType(EntryDetailScreen),
+    matching: find.text(text),
+  );
+
+  Finder inForm(String text) =>
+      find.descendant(of: find.byType(WaterForm), matching: find.text(text));
+
+  Future<List<WaterIntake>> stored(AppServices services) =>
+      services.database.select(services.database.waterIntakes).get();
+
+  Future<void> back(WidgetTester tester) =>
+      press(tester, find.byType(BackButton));
+
+  /// Picks a time in the time picker, by typing it.
+  Future<void> pickTime(WidgetTester tester, String hour, String minute) async {
+    await press(tester, find.byIcon(Icons.schedule));
+    await press(tester, find.byIcon(Icons.keyboard_outlined));
+    final fields = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(fields.first, hour);
+    await tester.enterText(fields.last, minute);
+    await press(tester, find.text('OK'));
+  }
+
+  group('what is shown', () {
+    testWidgets('AC-01.7 the detail view shows the record and its notes', (
+      tester,
+    ) async {
+      final services = testServices();
+      await drink(services, amountMl: 1500, notes: 'After a walk');
+
+      await openDetail(tester, services);
+
+      // The title comes last: the app bar is built after the body.
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Date',
+        today,
+        'Time',
+        '08:00',
+        'Amount',
+        '1,500 ml',
+        'Notes',
+        'After a walk',
+        'Edit',
+        'Delete',
+        'Water',
+      ]);
+    });
+
+    testWidgets('SPEC 9.1 a record without notes shows no notes line', (
+      tester,
+    ) async {
+      final services = testServices();
+      await drink(services);
+
+      await openDetail(tester, services);
+
+      expect(find.text('Amount'), findsOneWidget);
+      expect(find.text('Notes'), findsNothing);
+    });
+  });
+
+  group('edit', () {
+    testWidgets(
+      'AC-26.1 Edit opens the form filled with the record\'s values',
+      (tester) async {
+        final services = testServices();
+        await drink(services, amountMl: 1500, notes: 'After a walk');
+        await openDetail(tester, services);
+
+        await press(tester, editButton);
+
+        expect(inForm(today), findsOneWidget);
+        expect(inForm('08:00'), findsOneWidget);
+        expect(inForm('1500'), findsOneWidget);
+        expect(inForm('After a walk'), findsOneWidget);
+        // Quick amounts add a new entry, so they are not offered here.
+        expect(find.text(Strings.waterQuickAdd), findsNothing);
+        expect(find.widgetWithText(FilledButton, '250 ml'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'AC-26.1 a changed amount and note are shown in the detail view '
+      'and on the timeline',
+      (tester) async {
+        final services = testServices();
+        final entry = await drink(services, notes: 'Glass');
+        await openDetail(tester, services);
+        await press(tester, editButton);
+
+        await tester.enterText(amountField, '330');
+        await tester.enterText(notesField, 'Bottle');
+        await press(tester, saveButton);
+
+        expect(find.byType(WaterForm), findsNothing);
+        expect(find.text(Strings.saved), findsOneWidget);
+        expect(inDetail('330 ml'), findsOneWidget);
+        expect(inDetail('Bottle'), findsOneWidget);
+        expect(inDetail('250 ml'), findsNothing);
+
+        await back(tester);
+        expect(textsIn<TimelineList>(tester), ['Water', '330 ml', '08:00']);
+        // Changed, not added a second time.
+        expect((await stored(services)).single.id, entry.id);
+      },
+    );
+
+    testWidgets('AC-26.1 a changed time moves the entry on the timeline', (
+      tester,
+    ) async {
+      final services = testServices();
+      await drink(services, hour: 8, amountMl: 250);
+      await drink(services, hour: 12, amountMl: 500);
+      await pumpApp(tester, services);
+      await press(tester, find.text('250 ml'));
+      await press(tester, editButton);
+
+      await pickTime(tester, '13', '30');
+      await press(tester, saveButton);
+      expect(inDetail('13:30'), findsOneWidget);
+      await back(tester);
+
+      expect(textsIn<TimelineList>(tester), [
+        'Water',
+        '500 ml',
+        '12:00',
+        'Water',
+        '250 ml',
+        '13:30',
+      ]);
+    });
+
+    testWidgets('AC-26.1 a changed date moves the entry to that day', (
+      tester,
+    ) async {
+      final services = testServices();
+      await drink(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      await press(tester, find.byIcon(Icons.calendar_today_outlined).last);
+      await press(tester, find.text('9'));
+      await press(tester, find.text('OK'));
+      await press(tester, saveButton);
+
+      expect(inDetail(yesterday), findsOneWidget);
+      expect((await stored(services)).single.localDate, '2026-03-09');
+
+      await back(tester);
+      expect(find.text(Strings.nothingLogged), findsOneWidget);
+      await press(tester, find.byTooltip(Strings.previousDay));
+      expect(textsIn<TimelineList>(tester), ['Water', '250 ml', '08:00']);
+    });
+
+    testWidgets('AC-26.1 an entry of a past day can be changed without '
+        'confirming its time again', (tester) async {
+      final services = testServices();
+      await drink(services, day: 9);
+      await pumpApp(tester, services);
+      await press(tester, find.byTooltip(Strings.previousDay));
+      await press(tester, find.byType(TimelineItemTile));
+      await press(tester, editButton);
+
+      await tester.enterText(amountField, '330');
+      await press(tester, saveButton);
+
+      expect(find.byType(WaterForm), findsNothing);
+      expect((await stored(services)).single.amountMl, 330);
+    });
+
+    testWidgets(
+      'AC-26.1 after travelling, a time left as it was is kept and is '
+      'not refused as being in the future',
+      (tester) async {
+        final clock = FixedClock();
+        final services = testServices(clock: clock);
+        // 18:00, which is now, in Bratislava.
+        final saved = await drink(services, hour: 18);
+        await openDetail(tester, services);
+        // In London it is only 17:00.
+        clock.zone = TestZone.london;
+        await press(tester, editButton);
+
+        await tester.enterText(amountField, '330');
+        await press(tester, saveButton);
+
+        expect(find.byType(WaterForm), findsNothing);
+        final updated = (await stored(services)).single;
+        expect(updated.amountMl, 330);
+        expect(updated.occurredAtUtc, saved.occurredAtUtc);
+        expect(updated.utcOffsetMin, saved.utcOffsetMin);
+        expect(updated.timeZone, 'Europe/Bratislava');
+        expect(inDetail('18:00'), findsOneWidget);
+      },
+    );
+
+    testWidgets('AC-26.1 a time changed to the future is refused', (
+      tester,
+    ) async {
+      final services = testServices();
+      final saved = await drink(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      await pickTime(tester, '19', '00');
+      await press(tester, saveButton);
+
+      expect(find.text(Strings.timeInFuture), findsOneWidget);
+      expect(find.byType(WaterForm), findsOneWidget);
+      expect(await stored(services), [saved]);
+    });
+
+    testWidgets('AC-26.1 an amount outside the limits is refused', (
+      tester,
+    ) async {
+      final services = testServices();
+      final saved = await drink(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      await tester.enterText(amountField, '5001');
+      await press(tester, saveButton);
+
+      expect(find.text(Strings.waterOutOfRange), findsOneWidget);
+      expect(await stored(services), [saved]);
+    });
+
+    testWidgets('AC-26.1 saving without changes keeps the values', (
+      tester,
+    ) async {
+      final services = testServices();
+      final saved = await drink(services, amountMl: 1500, notes: 'Jug');
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      await press(tester, saveButton);
+
+      final after = (await stored(services)).single;
+      expect(after.amountMl, 1500);
+      expect(after.notes, 'Jug');
+      expect(after.occurredAtUtc, saved.occurredAtUtc);
+    });
+
+    testWidgets('AC-26.1 a cleared note is removed', (tester) async {
+      final services = testServices();
+      await drink(services, notes: 'Glass');
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      await tester.enterText(notesField, '');
+      await press(tester, saveButton);
+
+      expect((await stored(services)).single.notes, isNull);
+      expect(inDetail(Strings.notesLabel), findsNothing);
+    });
+
+    testWidgets('AC-26.1 leaving the form changes nothing', (tester) async {
+      final services = testServices();
+      final saved = await drink(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      await tester.enterText(amountField, '330');
+      await back(tester);
+
+      expect(inDetail('250 ml'), findsOneWidget);
+      expect(await stored(services), [saved]);
+    });
+
+    testWidgets('AC-25.5 a failed change keeps the form open with everything '
+        'typed, and can be tried again', (tester) async {
+      late FakeWaterRepository water;
+      final services = testServices(
+        water: (database, clock) =>
+            water = FakeWaterRepository(database, clock),
+      );
+      final saved = await drink(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+      water.failing = true;
+
+      await tester.enterText(amountField, '330');
+      await tester.enterText(notesField, 'Bottle');
+      await press(tester, saveButton);
+
+      expect(find.text(Strings.saveFailed), findsOneWidget);
+      expect(inForm('330'), findsOneWidget);
+      expect(inForm('Bottle'), findsOneWidget);
+      expect(find.text(Strings.saved), findsNothing);
+      expect(await stored(services), [saved]);
+
+      water.failing = false;
+      await press(tester, saveButton);
+
+      expect(find.byType(WaterForm), findsNothing);
+      expect(inDetail('330 ml'), findsOneWidget);
+    });
+  });
+
+  group('delete', () {
+    /// A button of the confirmation dialog.
+    Finder dialogButton(String text) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, text),
+    );
+
+    testWidgets('AC-26.2 Delete asks first, and nothing is deleted yet', (
+      tester,
+    ) async {
+      final services = testServices();
+      final saved = await drink(services);
+      await openDetail(tester, services);
+
+      await press(tester, deleteButton);
+
+      expect(textsIn<AlertDialog>(tester), [
+        'Delete this entry?',
+        "This can't be undone.",
+        'Cancel',
+        'Delete',
+      ]);
+      expect(await stored(services), [saved]);
+    });
+
+    testWidgets('AC-26.2 "Delete" in the dialog removes the record and returns '
+        'to the timeline', (tester) async {
+      final services = testServices();
+      await drink(services, hour: 8, amountMl: 250);
+      final kept = await drink(services, hour: 12, amountMl: 500);
+      await pumpApp(tester, services);
+      await press(tester, find.text('250 ml'));
+      await press(tester, deleteButton);
+
+      await press(tester, dialogButton(Strings.delete));
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(EntryDetailScreen), findsNothing);
+      expect(textsIn<TimelineList>(tester), ['Water', '500 ml', '12:00']);
+      expect(await stored(services), [kept]);
+    });
+
+    testWidgets('AC-26.2 "Cancel" keeps the record unchanged', (tester) async {
+      final services = testServices();
+      final saved = await drink(services, notes: 'Glass');
+      await openDetail(tester, services);
+      await press(tester, deleteButton);
+
+      await press(tester, dialogButton(Strings.cancel));
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(inDetail('250 ml'), findsOneWidget);
+      expect(await stored(services), [saved]);
+    });
+
+    testWidgets('AC-26.2 closing the dialog by tapping outside it keeps the '
+        'record', (tester) async {
+      final services = testServices();
+      final saved = await drink(services);
+      await openDetail(tester, services);
+      await press(tester, deleteButton);
+
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(EntryDetailScreen), findsOneWidget);
+      expect(await stored(services), [saved]);
+    });
+
+    testWidgets('AC-26.2 the screen stays until the database has deleted the '
+        'record', (tester) async {
+      late FakeWaterRepository water;
+      final services = testServices(
+        water: (database, clock) =>
+            water = FakeWaterRepository(database, clock),
+      );
+      await drink(services);
+      await openDetail(tester, services);
+      water.hold = Completer<void>();
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      // The database has not answered yet. No button and no "back" works.
+      await press(tester, deleteButton);
+      await press(tester, editButton);
+      await back(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(WaterForm), findsNothing);
+      expect(find.byType(EntryDetailScreen), findsOneWidget);
+      expect(water.deleteCalls, 1);
+
+      water.hold!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EntryDetailScreen), findsNothing);
+      expect(find.text(Strings.nothingLogged), findsOneWidget);
+    });
+
+    testWidgets('AC-26.2 a failed delete keeps the record, says so and can '
+        'be tried again', (tester) async {
+      late FakeWaterRepository water;
+      final services = testServices(
+        water: (database, clock) =>
+            water = FakeWaterRepository(database, clock),
+      );
+      final saved = await drink(services);
+      await openDetail(tester, services);
+      water.failing = true;
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      // Written out, so that a changed wording is noticed (SPEC §10.2).
+      expect(find.text("Couldn't delete. Please try again."), findsOneWidget);
+      expect(find.text(Strings.saveFailed), findsNothing);
+      expect(inDetail('250 ml'), findsOneWidget);
+      expect(await stored(services), [saved]);
+
+      water.failing = false;
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      expect(find.byType(EntryDetailScreen), findsNothing);
+      expect(await stored(services), isEmpty);
+    });
+  });
+
+  testWidgets('the detail view and its dialog fit an iPhone 16 Pro with large '
+      'text', (tester) async {
+    // 393 x 852 points at 3 pixels per point, text twice the normal size.
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final services = testServices();
+    await drink(services, notes: 'A longer note. ' * 30);
+
+    // Anything that does not fit fails the test by itself.
+    await openDetail(tester, services);
+    await press(tester, deleteButton);
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+  });
+}

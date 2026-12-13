@@ -1,0 +1,192 @@
+import 'package:flutter/material.dart';
+
+import '../../data/repositories/repository_support.dart';
+import '../../models/timeline_item.dart';
+import '../../services_scope.dart';
+import '../../strings.dart';
+import '../entry_forms/water_form.dart';
+
+/// One record with everything stored about it (FR-09). From here it can be
+/// changed (FR-53) or, after a confirmation, deleted (FR-54).
+class EntryDetailScreen extends StatefulWidget {
+  const EntryDetailScreen({super.key, required this.item});
+
+  /// The record as it was when it was tapped. The screen follows later changes.
+  final TimelineItem item;
+
+  @override
+  State<EntryDetailScreen> createState() => _EntryDetailScreenState();
+}
+
+class _EntryDetailScreenState extends State<EntryDetailScreen> {
+  late AppServices _services;
+
+  /// The record as stored now. Kept, so that a redraw does not query again.
+  Stream<TimelineItem?>? _stored;
+
+  /// The last version of the record there was.
+  late TimelineItem _item = widget.item;
+
+  bool _deleting = false;
+  bool _deleteFailed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _services = ServicesScope.of(context);
+    _stored ??= _watch(widget.item);
+  }
+
+  Stream<TimelineItem?> _watch(TimelineItem item) => switch (item) {
+    WaterItem() =>
+      _services.water
+          .watchById(item.id)
+          .map((entry) => entry == null ? null : WaterItem(entry)),
+  };
+
+  /// Opens the record's form, filled with its values (FR-53).
+  void _edit(TimelineItem item) {
+    Navigator.of(context).push(
+      MaterialPageRoute<String>(
+        builder: (context) => switch (item) {
+          WaterItem(:final entry) => WaterForm.edit(entry: entry),
+        },
+      ),
+    );
+  }
+
+  /// Deletes the record, but only after "Delete" in the dialog. Closing the
+  /// dialog in any other way keeps it (AC-26.2).
+  Future<void> _delete(TimelineItem item) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        // Scrolls if large text does not fit.
+        scrollable: true,
+        title: const Text(Strings.deleteConfirmTitle),
+        content: const Text(Strings.deleteConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text(Strings.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(Strings.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _deleting = true;
+      _deleteFailed = false;
+    });
+    try {
+      await switch (item) {
+        WaterItem() => _services.water.delete(item.id),
+      };
+    } on SaveFailed {
+      if (mounted) {
+        setState(() {
+          _deleting = false;
+          _deleteFailed = true;
+        });
+      }
+      return;
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<TimelineItem?>(
+      stream: _stored,
+      builder: (context, snapshot) {
+        // Once the record is gone, the last version stays on screen while the
+        // screen closes.
+        final item = _item = snapshot.data ?? _item;
+        final (title, fields, notes) = switch (item) {
+          WaterItem(:final entry) => (
+            Strings.typeWater,
+            [(Strings.amountLabel, Strings.waterAmount(entry.amountMl))],
+            entry.notes,
+          ),
+        };
+        // Stays open while deleting, so that it can show a failure.
+        return PopScope(
+          canPop: !_deleting,
+          child: Scaffold(
+            appBar: AppBar(title: Text(title)),
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Field(Strings.dateLabel, Strings.day(item.time)),
+                    _Field(Strings.timeLabel, Strings.timeOfDay(item.time)),
+                    for (final (label, value) in fields) _Field(label, value),
+                    if (notes != null) _Field(Strings.notesLabel, notes),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: _deleting ? null : () => _edit(item),
+                            icon: const Icon(Icons.edit_outlined),
+                            label: const Text(Strings.edit),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _deleting ? null : () => _delete(item),
+                            icon: const Icon(Icons.delete_outline),
+                            label: const Text(Strings.delete),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_deleteFailed) _failedMessage(context),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// The record is kept, and the user is told (SPEC §10.2).
+  Widget _failedMessage(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    // Read out by VoiceOver as soon as it appears.
+    child: Semantics(
+      liveRegion: true,
+      child: Text(
+        Strings.deleteFailed,
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+    ),
+  );
+}
+
+/// A name and its value, read by VoiceOver as one.
+class _Field extends StatelessWidget {
+  const _Field(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: ListTile(
+        title: Text(label, style: theme.labelLarge),
+        subtitle: Text(value, style: theme.bodyLarge),
+      ),
+    );
+  }
+}

@@ -433,7 +433,7 @@ Values are **stored** in one canonical unit and converted only for display and i
    - then by `created_at_utc`;
    - then by `id`.
 5. **Editing** a record's date or time recalculates all four time columns.
-6. **Future check:** a record (for sleep, its end) more than 5 minutes after the current time is rejected with "Time can't be in the future." (SPEC §10.1, AC-03.6).
+6. **Future check:** a record (for sleep, its end) more than 5 minutes after the current time is rejected with "Time can't be in the future." (SPEC §10.1, AC-03.6). When editing, a date and time left unchanged (to the minute) is not checked again and counts as already confirmed (SPEC §10.1).
 7. **"Today"** is the device's current local date.
 8. **Weeks** run Monday – Sunday (SPEC OQ-14). **Months** are calendar months. Both use `local_date`.
 9. **Glucose readings** ⚠ get `utc_offset_min`, `time_zone` and `local_date` from the device's time zone at import time (trade-off in §14).

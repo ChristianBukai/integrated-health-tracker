@@ -59,7 +59,7 @@ class WaterRepository {
     () => _db.transaction(() async {
       final stored = await getById(id);
       if (stored == null) throw StateError('No water entry to update.');
-      final unchanged = _sameMinute(
+      final unchanged = isSameMinute(
         enteredTime,
         wallTimeOf(stored.occurredAtUtc, stored.utcOffsetMin),
       );
@@ -91,6 +91,11 @@ class WaterRepository {
   Future<WaterIntake?> getById(String id) =>
       (_db.select(_db.waterIntakes)..where(_hasId(id))).getSingleOrNull();
 
+  /// The entry [id], or null once there is none. A new value arrives after
+  /// every change.
+  Stream<WaterIntake?> watchById(String id) =>
+      (_db.select(_db.waterIntakes)..where(_hasId(id))).watchSingleOrNull();
+
   /// The entries of one `local_date`, oldest first (DESIGN §6.6, rule 4).
   /// A new list arrives after every change.
   Stream<List<WaterIntake>> watchByDate(String localDate) =>
@@ -105,11 +110,4 @@ class WaterRepository {
 
   Expression<bool> Function($WaterIntakesTable) _hasId(String id) =>
       (row) => row.id.equals(id);
-
-  static bool _sameMinute(DateTime a, DateTime b) =>
-      a.year == b.year &&
-      a.month == b.month &&
-      a.day == b.day &&
-      a.hour == b.hour &&
-      a.minute == b.minute;
 }

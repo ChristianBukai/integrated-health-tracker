@@ -69,6 +69,15 @@ DateTime wallTimeOf(int occurredAtUtc, int utcOffsetMin) =>
       isUtc: true,
     );
 
+/// Whether two wall times show the same date and time of day, to the minute.
+/// An edit that leaves this unchanged keeps the stored time columns.
+bool isSameMinute(DateTime a, DateTime b) =>
+    a.year == b.year &&
+    a.month == b.month &&
+    a.day == b.day &&
+    a.hour == b.hour &&
+    a.minute == b.minute;
+
 /// The `local_date` text, `YYYY-MM-DD`, of a wall time.
 String localDateOf(DateTime wallTime) {
   String pad(int number, int width) => number.toString().padLeft(width, '0');

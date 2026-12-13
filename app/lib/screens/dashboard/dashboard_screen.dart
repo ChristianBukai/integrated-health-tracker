@@ -4,6 +4,7 @@ import '../../models/timeline_item.dart';
 import '../../services/record_time.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
+import '../entry_detail/entry_detail_screen.dart';
 import '../entry_forms/add_entry_chooser.dart';
 import '../entry_forms/water_form.dart';
 import 'date_header.dart';
@@ -63,6 +64,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() => _show(DateTime.utc(saved.year, saved.month, saved.day)));
   }
 
+  /// Shows everything about one item (FR-09).
+  void _open(TimelineItem item) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => EntryDetailScreen(item: item),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final day = _day!;
@@ -93,7 +103,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   final items = snapshot.data;
                   // Nothing yet: the first result takes only a moment.
                   if (items == null) return const SizedBox.shrink();
-                  return TimelineList(items: items, onAdd: _add);
+                  return TimelineList(items: items, onAdd: _add, onOpen: _open);
                 },
               ),
             ),

@@ -6,9 +6,12 @@ import '../../strings.dart';
 /// One line of the timeline: the record type, the local time and the key
 /// information of SPEC §6.1.
 class TimelineItemTile extends StatelessWidget {
-  const TimelineItemTile(this.item, {super.key});
+  const TimelineItemTile(this.item, {super.key, this.onTap});
 
   final TimelineItem item;
+
+  /// Opens the record's detail view.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +26,7 @@ class TimelineItemTile extends StatelessWidget {
     // Read by VoiceOver as one item.
     return MergeSemantics(
       child: ListTile(
+        onTap: onTap,
         leading: Icon(icon),
         title: Text(type),
         subtitle: Text(details),

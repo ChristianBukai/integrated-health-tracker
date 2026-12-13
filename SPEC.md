@@ -479,6 +479,10 @@ These messages are exact. They live in `lib/strings.dart`, and widget tests chec
 | Units (quantity, supplement) | ≤ 20 characters | "Keep it under 20 characters." |
 | Notes | Trimmed; ≤ 500 characters | "Keep notes under 500 characters." |
 
+**When editing a saved record** *(owner decision 2026-12-13)*:
+- Its saved time counts as already confirmed, so changing only the date to another day does not ask "Please confirm the time."
+- A date and time left unchanged is not checked against the future, so the record can still be corrected after travelling to an earlier time zone. A changed time is checked as usual.
+
 Validation messages shall appear next to the field. The Save button shall not succeed while errors remain. Validation shall never block a value just because it is medically unusual. The limits only catch typing mistakes, and the app does not judge whether a value is "healthy".
 
 ### 10.2 Error handling
@@ -491,7 +495,8 @@ Validation messages shall appear next to the field. The Save button shall not su
 | Apple Health unavailable / access not granted ⚠ | Neutral message (FR-18); the rest of the app works normally. |
 | Glucose import partially fails ⚠ | Keep successfully imported readings; show the last successful import time; allow retry. |
 | Notification permission denied | Reminder settings show that notifications are off, with instructions. |
-| Deleting a record | Confirmation dialog before deletion. |
+| Deleting a record | Confirmation dialog before deletion: "Delete this entry?" / "This can't be undone." |
+| Deleting a record fails | "Couldn't delete. Please try again." The record is kept. |
 
 ---
 

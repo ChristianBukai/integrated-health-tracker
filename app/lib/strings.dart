@@ -47,6 +47,16 @@ abstract final class Strings {
   static const waterQuickAdd = 'Quick add';
   static const waterOtherAmount = 'Other amount';
   static const unitMl = 'ml';
+  static const notesLabel = 'Notes';
+
+  // Looking at one record, changing it and deleting it.
+  static const amountLabel = 'Amount';
+  static const edit = 'Edit';
+  static const delete = 'Delete';
+  static const cancel = 'Cancel';
+  static const deleteConfirmTitle = 'Delete this entry?';
+  static const deleteConfirmMessage = "This can't be undone.";
+  static const deleteFailed = "Couldn't delete. Please try again.";
 
   // Validation messages, exactly as in SPEC §10.1.
   static const nameRequired = 'Please enter a name.';

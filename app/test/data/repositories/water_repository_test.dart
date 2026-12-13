@@ -71,7 +71,7 @@ void main() {
   });
 
   test(
-    'update with the same time keeps the time columns after travel',
+    'AC-26.1 update with the same time keeps the time columns after travel',
     () async {
       final saved = await repository.save(
         enteredTime: DateTime.utc(2026, 3, 10, 8, 0, 42),
@@ -101,24 +101,27 @@ void main() {
     },
   );
 
-  test('update with a new time recalculates all four time columns', () async {
-    final saved = await repository.save(enteredTime: eight, amountMl: 250);
-    clock.zone = TestZone.london;
+  test(
+    'AC-26.1 update with a new time recalculates all four time columns',
+    () async {
+      final saved = await repository.save(enteredTime: eight, amountMl: 250);
+      clock.zone = TestZone.london;
 
-    final updated = await repository.update(
-      saved.id,
-      enteredTime: DateTime.utc(2026, 3, 9, 21, 30),
-      amountMl: 250,
-    );
+      final updated = await repository.update(
+        saved.id,
+        enteredTime: DateTime.utc(2026, 3, 9, 21, 30),
+        amountMl: 250,
+      );
 
-    expect(
-      updated.occurredAtUtc,
-      DateTime.utc(2026, 3, 9, 21, 30).millisecondsSinceEpoch,
-    );
-    expect(updated.utcOffsetMin, 0);
-    expect(updated.timeZone, 'Europe/London');
-    expect(updated.localDate, '2026-03-09');
-  });
+      expect(
+        updated.occurredAtUtc,
+        DateTime.utc(2026, 3, 9, 21, 30).millisecondsSinceEpoch,
+      );
+      expect(updated.utcOffsetMin, 0);
+      expect(updated.timeZone, 'Europe/London');
+      expect(updated.localDate, '2026-03-09');
+    },
+  );
 
   test('delete removes only that entry, and may be repeated', () async {
     final gone = await repository.save(enteredTime: eight, amountMl: 250);
@@ -157,6 +160,22 @@ void main() {
     await repository.update(early.id, enteredTime: eight, amountMl: 330);
     await pumpEventQueue();
     await repository.delete(late.id);
+
+    await expectation;
+  });
+
+  test('watchById follows one entry until it is gone', () async {
+    final saved = await repository.save(enteredTime: eight, amountMl: 250);
+    await repository.save(enteredTime: eight, amountMl: 500);
+    final expectation = expectLater(
+      repository.watchById(saved.id).map((row) => row?.amountMl),
+      emitsInOrder([250, 330, null]),
+    );
+    await pumpEventQueue();
+
+    await repository.update(saved.id, enteredTime: eight, amountMl: 330);
+    await pumpEventQueue();
+    await repository.delete(saved.id);
 
     await expectation;
   });

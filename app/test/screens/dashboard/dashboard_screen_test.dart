@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/screens/dashboard/dashboard_screen.dart';
 import 'package:integrated_health_tracker/screens/dashboard/date_header.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
+import 'package:integrated_health_tracker/screens/entry_detail/entry_detail_screen.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
@@ -226,6 +227,29 @@ void main() {
 
     expectDay(monday, '250 ml');
   });
+
+  testWidgets(
+    'AC-01.7 tapping a timeline item opens that item\'s detail view',
+    (tester) async {
+      final services = testServices();
+      await drink(services, 10, 7, 200);
+      await drink(services, 10, 12, 500);
+      await pumpApp(tester, services);
+
+      await press(tester, find.text('500 ml'));
+
+      expect(find.byType(EntryDetailScreen), findsOneWidget);
+      expect(
+        textsIn<EntryDetailScreen>(tester),
+        containsAllInOrder(['12:00', '500 ml']),
+      );
+      expect(textsIn<EntryDetailScreen>(tester), isNot(contains('200 ml')));
+
+      await press(tester, find.byType(BackButton));
+      expect(find.byType(EntryDetailScreen), findsNothing);
+      expect(find.text(today), findsOneWidget);
+    },
+  );
 
   testWidgets('a day with no records says "Nothing logged"', (tester) async {
     final services = testServices();
