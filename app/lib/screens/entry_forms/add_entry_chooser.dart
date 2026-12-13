@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+
+import '../../models/timeline_item.dart';
+import '../../strings.dart';
+
+/// Asks which kind of record to add (FR-08). The answer is null if the user
+/// closes the chooser without picking one.
+Future<TimelineItemType?> showAddEntryChooser(BuildContext context) =>
+    showModalBottomSheet<TimelineItemType>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => const AddEntryChooser(),
+    );
+
+/// The list of record types, one line each. Every type added to
+/// [TimelineItemType] appears here.
+class AddEntryChooser extends StatelessWidget {
+  const AddEntryChooser({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      // Scrolls if the list is taller than the sheet.
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          for (final type in TimelineItemType.values) _tile(context, type),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(BuildContext context, TimelineItemType type) {
+    final (icon, label) = switch (type) {
+      TimelineItemType.water => (Icons.water_drop_outlined, Strings.typeWater),
+    };
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      onTap: () => Navigator.of(context).pop(type),
+    );
+  }
+}

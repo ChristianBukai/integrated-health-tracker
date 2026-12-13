@@ -32,25 +32,33 @@ class RecordTime {
 /// entered date and time, also in the hours that daylight saving skips or
 /// repeats.
 Future<RecordTime> recordTimeFor(DateTime entered, Clock clock) async {
-  final wall = DateTime.utc(
-    entered.year,
-    entered.month,
-    entered.day,
-    entered.hour,
-    entered.minute,
-    entered.second,
-    entered.millisecond,
-  );
-  final offsetMin = clock.offsetAt(wall).inMinutes;
+  final wall = _wallOnly(entered);
   return RecordTime(
-    occurredAtUtc:
-        wall.millisecondsSinceEpoch -
-        offsetMin * Duration.millisecondsPerMinute,
-    utcOffsetMin: offsetMin,
+    occurredAtUtc: momentOf(wall, clock),
+    utcOffsetMin: clock.offsetAt(wall).inMinutes,
     timeZone: await clock.timeZone(),
     localDate: localDateOf(wall),
   );
 }
+
+/// The moment the wall time [entered] stands for in the device's time zone, in
+/// milliseconds since 1970 UTC: the `occurred_at_utc` it would be saved with.
+int momentOf(DateTime entered, Clock clock) {
+  final wall = _wallOnly(entered);
+  return wall.millisecondsSinceEpoch -
+      clock.offsetAt(wall).inMinutes * Duration.millisecondsPerMinute;
+}
+
+/// The date and time of [entered] alone, held as if they were UTC.
+DateTime _wallOnly(DateTime entered) => DateTime.utc(
+  entered.year,
+  entered.month,
+  entered.day,
+  entered.hour,
+  entered.minute,
+  entered.second,
+  entered.millisecond,
+);
 
 /// The wall time of a stored record, as it was entered (DESIGN §6.6, rule 2).
 ///

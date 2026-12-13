@@ -4,12 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/app.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 
 import 'fixed_clock.dart';
 
 /// Services for widget tests: a fresh in-memory database and a fixed clock.
-AppServices testServices({FixedClock? clock}) {
+///
+/// [water] replaces the water repository with a fake one.
+AppServices testServices({
+  FixedClock? clock,
+  WaterRepository Function(AppDatabase database, FixedClock clock)? water,
+}) {
   // Without the option, drift leaves a timer behind when a screen stops
   // listening, and `testWidgets` fails the test for it.
   final database = AppDatabase(
@@ -19,7 +25,12 @@ AppServices testServices({FixedClock? clock}) {
     ),
   );
   addTearDown(database.close);
-  return AppServices(database: database, clock: clock ?? FixedClock());
+  final usedClock = clock ?? FixedClock();
+  return AppServices(
+    database: database,
+    clock: usedClock,
+    water: water?.call(database, usedClock),
+  );
 }
 
 /// Starts the whole app on [services] and waits for the first screen.

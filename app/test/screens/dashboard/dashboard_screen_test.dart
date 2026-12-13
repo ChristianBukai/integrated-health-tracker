@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/screens/dashboard/dashboard_screen.dart';
 import 'package:integrated_health_tracker/screens/dashboard/date_header.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
@@ -135,6 +137,94 @@ void main() {
     await press(tester, find.text('Cancel'));
 
     expectDay(today, '250 ml');
+  });
+
+  /// Adds water through the chooser, from the button [add].
+  Future<void> openWaterForm(WidgetTester tester, Finder add) async {
+    await press(tester, add);
+    // The timeline behind the chooser says "Water" too.
+    await press(
+      tester,
+      find.descendant(
+        of: find.byType(AddEntryChooser),
+        matching: find.text(Strings.typeWater),
+      ),
+    );
+  }
+
+  testWidgets('AC-01.6 an empty day says "Nothing logged" and has a button '
+      'that opens the chooser', (tester) async {
+    await pumpApp(tester, testServices());
+
+    expect(find.text(Strings.nothingLogged), findsOneWidget);
+    await press(
+      tester,
+      find.descendant(
+        of: find.byType(TimelineList),
+        matching: find.text(Strings.add),
+      ),
+    );
+
+    expect(find.byType(AddEntryChooser), findsOneWidget);
+    expect(find.widgetWithText(ListTile, Strings.typeWater), findsOneWidget);
+  });
+
+  testWidgets('AC-01.6 a day with records has no such button in the list', (
+    tester,
+  ) async {
+    await pumpApp(tester, await threeDays());
+
+    expect(find.text(Strings.nothingLogged), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(TimelineList),
+        matching: find.text(Strings.add),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'AC-03.4 a saved entry is on the dashboard, at its place in time',
+    (tester) async {
+      final services = testServices();
+      await drink(services, 10, 7, 200);
+      await drink(services, 10, 19, 300);
+      await pumpApp(tester, services);
+
+      await openWaterForm(tester, find.byType(FloatingActionButton));
+      await press(tester, find.widgetWithText(FilledButton, '500 ml'));
+
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(textsIn<TimelineList>(tester), [
+        'Water',
+        '200 ml',
+        '07:00',
+        'Water',
+        '500 ml',
+        '18:00',
+        'Water',
+        '300 ml',
+        '19:00',
+      ]);
+    },
+  );
+
+  testWidgets('AC-03.4 an entry given another date is shown on that day', (
+    tester,
+  ) async {
+    await pumpApp(tester, testServices());
+    await openWaterForm(tester, find.byType(FloatingActionButton));
+
+    // Change the form's date to yesterday, and confirm the time.
+    await press(tester, find.byIcon(Icons.calendar_today_outlined).last);
+    await press(tester, find.text('9'));
+    await press(tester, find.text('OK'));
+    await press(tester, find.byIcon(Icons.schedule));
+    await press(tester, find.text('OK'));
+    await press(tester, find.widgetWithText(FilledButton, '250 ml'));
+
+    expectDay(monday, '250 ml');
   });
 
   testWidgets('a day with no records says "Nothing logged"', (tester) async {

@@ -14,7 +14,11 @@ class AppServices {
     required this.database,
     this.clock = const SystemClock(),
     HealthKitAdapter? healthKit,
+    this._water,
   }) : healthKit = healthKit ?? HealthKitAdapter();
+
+  /// A repository a test passes in, for example one that fails to save.
+  final WaterRepository? _water;
 
   /// Opens the database and builds the services around it.
   ///
@@ -50,7 +54,7 @@ class AppServices {
   final HealthKitAdapter healthKit;
 
   late final SettingsRepository settings = SettingsRepository(database);
-  late final WaterRepository water = WaterRepository(database, clock);
+  late final WaterRepository water = _water ?? WaterRepository(database, clock);
   late final TimelineService timeline = TimelineService(water);
 }
 

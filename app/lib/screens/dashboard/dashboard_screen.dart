@@ -4,6 +4,8 @@ import '../../models/timeline_item.dart';
 import '../../services/record_time.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
+import '../entry_forms/add_entry_chooser.dart';
+import '../entry_forms/water_form.dart';
 import 'date_header.dart';
 import 'timeline_list.dart';
 
@@ -42,10 +44,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _items = _services.timeline.watchDay(localDateOf(day));
   }
 
+  /// Lets the user choose a record type and fill in its form, for the day
+  /// shown (FR-08).
+  Future<void> _add() async {
+    final day = _day!;
+    final type = await showAddEntryChooser(context);
+    if (type == null || !mounted) return;
+    final savedDate = await Navigator.of(context).push(
+      MaterialPageRoute<String>(
+        builder: (context) => switch (type) {
+          TimelineItemType.water => WaterForm(day: day),
+        },
+      ),
+    );
+    if (savedDate == null || !mounted) return;
+    // The form may have been given another date: show the day the entry is on.
+    final saved = DateTime.parse(savedDate);
+    setState(() => _show(DateTime.utc(saved.year, saved.month, saved.day)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final day = _day!;
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _add,
+        icon: const Icon(Icons.add),
+        label: const Text(Strings.add),
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -67,7 +93,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   final items = snapshot.data;
                   // Nothing yet: the first result takes only a moment.
                   if (items == null) return const SizedBox.shrink();
-                  return TimelineList(items: items);
+                  return TimelineList(items: items, onAdd: _add);
                 },
               ),
             ),

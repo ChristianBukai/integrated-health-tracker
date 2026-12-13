@@ -37,6 +37,45 @@ abstract final class Strings {
   static String waterAmount(int ml) =>
       '${NumberFormat.decimalPattern('en_US').format(ml)} ml';
 
+  // Adding an entry: the button, the forms and saving them.
+  static const add = 'Add';
+  static const save = 'Save';
+  static const saved = 'Saved';
+  static const saveFailed = "Couldn't save. Please try again.";
+  static const dateLabel = 'Date';
+  static const timeLabel = 'Time';
+  static const waterQuickAdd = 'Quick add';
+  static const waterOtherAmount = 'Other amount';
+  static const unitMl = 'ml';
+
+  // Validation messages, exactly as in SPEC §10.1.
+  static const nameRequired = 'Please enter a name.';
+  static const fieldRequired = 'This field is required.';
+  static const timeInFuture = "Time can't be in the future.";
+  static const timeNotConfirmed = 'Please confirm the time.';
+  static const numberNotZeroOrMore = 'Enter a number of 0 or more.';
+  static const insulinOutOfRange = 'Enter an amount between 0 and 100 units.';
+  static const quantityNotPositive = 'Enter a quantity greater than 0.';
+  static const kcalOutOfRange = 'Enter a value between 0 and 5,000 kcal.';
+  static const macroOutOfRange = 'Enter a value between 0 and 1,000 g.';
+  static const mealWithoutItems = 'Add at least one food item.';
+  static const servingsOutOfRange = 'Enter servings between 0 and 10.';
+  static const waterOutOfRange = 'Enter an amount between 0 and 5,000 ml.';
+  static const durationOutOfRange =
+      'Enter a duration between 1 and 600 minutes.';
+  static const wakeNotAfterSleep = 'Wake time must be after sleep time.';
+  static const sleepTooLong = "Sleep can't be longer than 24 hours.";
+  static const sleepOverlaps = 'This overlaps another sleep record.';
+  static const weightOutOfRangeKg = 'Enter a weight between 20 and 400 kg.';
+  static const weightOutOfRangeLb = 'Enter a weight between 44.1 and 881.8 lb.';
+  static const targetNotPositive = 'Enter a number greater than 0.';
+  static const startNotBeforeEnd =
+      'The start time must be before the end time.';
+  static const mealTimesInvalid = 'Add between 1 and 6 different times.';
+  static const nameTooLong = 'Keep it under 100 characters.';
+  static const unitTooLong = 'Keep it under 20 characters.';
+  static const notesTooLong = 'Keep notes under 500 characters.';
+
   // Placeholder screens, replaced by later build steps.
   static const summariesPlaceholder =
       'Weekly and monthly summaries will appear here.';

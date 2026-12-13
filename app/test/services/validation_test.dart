@@ -1,0 +1,260 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/services/validation.dart';
+
+import '../test_support/fixed_clock.dart';
+
+void main() {
+  // The messages are written out here, not taken from Strings, so that a
+  // changed wording is noticed (SPEC §10.1: "These messages are exact").
+
+  group('time', () {
+    // 18:00 on Tuesday 10 March 2026 in Bratislava (17:00 UTC).
+    final clock = FixedClock();
+
+    test('AC-03.6 a time more than 5 minutes ahead is refused', () {
+      const message = "Time can't be in the future.";
+
+      expect(
+        Validation.notInFuture(DateTime.utc(2026, 3, 10, 18, 6), clock),
+        message,
+      );
+      expect(
+        Validation.notInFuture(DateTime.utc(2026, 3, 10, 18, 5, 0, 1), clock),
+        message,
+      );
+      expect(Validation.notInFuture(DateTime.utc(2026, 3, 11), clock), message);
+    });
+
+    test('AC-03.6 up to 5 minutes ahead, now and the past are accepted', () {
+      for (final time in [
+        DateTime.utc(2026, 3, 10, 18, 5),
+        DateTime.utc(2026, 3, 10, 18),
+        DateTime.utc(2026, 3, 9, 23, 59),
+      ]) {
+        expect(Validation.notInFuture(time, clock), isNull, reason: '$time');
+      }
+    });
+
+    test('AC-03.6 the check uses the moment, across a daylight-saving '
+        'change', () {
+      // 03:30 on 29 March 2026, just after the clocks skipped an hour.
+      final summer = FixedClock(nowUtc: DateTime.utc(2026, 3, 29, 1, 30));
+
+      // 01:59 is only 31 minutes ago, although it looks 91 minutes ago.
+      expect(
+        Validation.notInFuture(DateTime.utc(2026, 3, 29, 1, 59), summer),
+        isNull,
+      );
+      expect(
+        Validation.notInFuture(DateTime.utc(2026, 3, 29, 3, 36), summer),
+        isNotNull,
+      );
+    });
+
+    test('SPEC 10.1 the time on another day has to be confirmed', () {
+      final yesterday = DateTime.utc(2026, 3, 9, 18);
+
+      expect(
+        Validation.eventTime(yesterday, confirmed: false, clock: clock),
+        'Please confirm the time.',
+      );
+      expect(
+        Validation.eventTime(yesterday, confirmed: true, clock: clock),
+        isNull,
+      );
+      expect(
+        Validation.eventTime(
+          DateTime.utc(2026, 3, 10, 8),
+          confirmed: false,
+          clock: clock,
+        ),
+        isNull,
+      );
+    });
+
+    test('AC-03.6 a future time says so, confirmed or not', () {
+      for (final confirmed in [true, false]) {
+        expect(
+          Validation.eventTime(
+            DateTime.utc(2026, 3, 11, 8),
+            confirmed: confirmed,
+            clock: clock,
+          ),
+          "Time can't be in the future.",
+        );
+      }
+    });
+  });
+
+  group('water', () {
+    const outOfRange = 'Enter an amount between 0 and 5,000 ml.';
+
+    test('AC-16.2 amounts above 0 and up to 5,000 ml are accepted', () {
+      for (final text in ['1', '250', '330', '5000', ' 500 ', '0,6', '250.5']) {
+        expect(Validation.waterAmount(text), isNull, reason: text);
+      }
+    });
+
+    test('AC-16.2 amounts outside that range are refused', () {
+      for (final text in ['0', '-1', '-250', '5000.5', '5001', '999999']) {
+        expect(Validation.waterAmount(text), outOfRange, reason: text);
+      }
+    });
+
+    test('AC-16.2 an amount that would be stored as 0 ml is refused', () {
+      expect(Validation.waterAmount('0.4'), outOfRange);
+    });
+
+    test('AC-16.2 an empty field or text that is no number is refused', () {
+      expect(Validation.waterAmount(''), 'This field is required.');
+      expect(Validation.waterAmount('   '), 'This field is required.');
+      expect(Validation.waterAmount(null), 'This field is required.');
+      for (final text in ['abc', '1.2.3', '2e3', '.', '1 000']) {
+        expect(
+          Validation.waterAmount(text),
+          'Enter a number of 0 or more.',
+          reason: text,
+        );
+      }
+    });
+  });
+
+  test('SPEC 10.1 "." and "," both separate the decimals', () {
+    expect(Validation.parseNumber('4.5'), 4.5);
+    expect(Validation.parseNumber('4,5'), 4.5);
+    expect(Validation.parseNumber(',5'), 0.5);
+    expect(Validation.parseNumber('5.'), 5);
+    expect(Validation.parseNumber('Infinity'), isNull);
+    expect(Validation.parseNumber('NaN'), isNull);
+  });
+
+  test('SPEC 10.1 required fields', () {
+    expect(Validation.requiredValue(null), 'This field is required.');
+    expect(Validation.requiredValue(' '), 'This field is required.');
+    expect(Validation.requiredValue(DateTime.utc(2026)), isNull);
+  });
+
+  test('SPEC 10.1 names, units and notes', () {
+    expect(Validation.requiredName('  '), 'Please enter a name.');
+    expect(Validation.requiredName('Oats'), isNull);
+    expect(Validation.optionalName(''), isNull);
+    expect(Validation.requiredName(' ${'a' * 100} '), isNull);
+    expect(Validation.requiredName('a' * 101), 'Keep it under 100 characters.');
+    expect(Validation.optionalName('😀' * 100), isNull);
+
+    expect(Validation.requiredUnit(''), 'This field is required.');
+    expect(Validation.optionalUnit(''), isNull);
+    expect(Validation.requiredUnit('a' * 20), isNull);
+    expect(Validation.optionalUnit('a' * 21), 'Keep it under 20 characters.');
+
+    expect(Validation.notes('a' * 500), isNull);
+    expect(Validation.notes('a' * 501), 'Keep notes under 500 characters.');
+  });
+
+  test('SPEC 10.1 insulin amount', () {
+    const message = 'Enter an amount between 0 and 100 units.';
+    for (final text in ['', '0', '-1', '100.1']) {
+      expect(Validation.insulinUnits(text), message, reason: text);
+    }
+    expect(Validation.insulinUnits('4,5'), isNull);
+    expect(Validation.insulinUnits('100'), isNull);
+  });
+
+  test('SPEC 10.1 exercise duration', () {
+    const message = 'Enter a duration between 1 and 600 minutes.';
+    for (final text in ['0', '-5', '601', '30.5']) {
+      expect(Validation.exerciseMinutes(text), message, reason: text);
+    }
+    expect(Validation.exerciseMinutes('1'), isNull);
+    expect(Validation.exerciseMinutes('600'), isNull);
+    expect(Validation.exerciseMinutes(''), 'This field is required.');
+  });
+
+  test('SPEC 10.1 food items and meals', () {
+    expect(Validation.foodQuantity('0'), 'Enter a quantity greater than 0.');
+    expect(Validation.foodQuantity(''), 'This field is required.');
+    expect(Validation.foodQuantity('0.5'), isNull);
+
+    expect(Validation.kcal(''), isNull);
+    expect(Validation.kcal('0'), isNull);
+    expect(Validation.kcal('5000'), isNull);
+    expect(Validation.kcal('5001'), 'Enter a value between 0 and 5,000 kcal.');
+    expect(Validation.kcal('-1'), 'Enter a number of 0 or more.');
+
+    expect(Validation.macroGrams('1000'), isNull);
+    expect(
+      Validation.macroGrams('1000.1'),
+      'Enter a value between 0 and 1,000 g.',
+    );
+
+    expect(Validation.optionalAmount('99999'), isNull);
+    expect(Validation.optionalAmount('-1'), 'Enter a number of 0 or more.');
+    expect(Validation.optionalAmount('x'), 'Enter a number of 0 or more.');
+
+    expect(Validation.mealItemCount(0), 'Add at least one food item.');
+    expect(Validation.mealItemCount(1), isNull);
+
+    const servings = 'Enter servings between 0 and 10.';
+    expect(Validation.servings('0'), servings);
+    expect(Validation.servings('10.5'), servings);
+    expect(Validation.servings('1,5'), isNull);
+    expect(Validation.servings('10'), isNull);
+  });
+
+  test('SPEC 10.1 sleep', () {
+    const hour = Duration.millisecondsPerHour;
+
+    expect(
+      Validation.sleepSpan(hour, hour),
+      'Wake time must be after sleep time.',
+    );
+    expect(Validation.sleepSpan(0, 24 * hour), isNull);
+    expect(
+      Validation.sleepSpan(0, 24 * hour + 1),
+      "Sleep can't be longer than 24 hours.",
+    );
+
+    final others = [(startUtc: 10 * hour, endUtc: 18 * hour)];
+    const overlap = 'This overlaps another sleep record.';
+    expect(Validation.sleepOverlap(9 * hour, 11 * hour, others), overlap);
+    expect(Validation.sleepOverlap(11 * hour, 12 * hour, others), overlap);
+    expect(Validation.sleepOverlap(9 * hour, 19 * hour, others), overlap);
+    expect(Validation.sleepOverlap(2 * hour, 10 * hour, others), isNull);
+    expect(Validation.sleepOverlap(18 * hour, 20 * hour, others), isNull);
+  });
+
+  test('SPEC 10.1 weight, with the message of the unit typed', () {
+    expect(Validation.weight('20'), isNull);
+    expect(Validation.weight('400'), isNull);
+    expect(Validation.weight('19.9'), 'Enter a weight between 20 and 400 kg.');
+    expect(
+      Validation.weightKg(401, enteredInPounds: true),
+      'Enter a weight between 44.1 and 881.8 lb.',
+    );
+  });
+
+  test('SPEC 10.1 targets: empty means no target', () {
+    expect(Validation.target(''), isNull);
+    expect(Validation.target('2000'), isNull);
+    for (final text in ['0', '-1', 'x']) {
+      expect(
+        Validation.target(text),
+        'Enter a number greater than 0.',
+        reason: text,
+      );
+    }
+  });
+
+  test('SPEC 10.1 reminder times', () {
+    const hours = 'The start time must be before the end time.';
+    expect(Validation.reminderHours(480, 1200), isNull);
+    expect(Validation.reminderHours(480, 480), hours);
+    expect(Validation.reminderHours(1200, 480), hours);
+
+    const times = 'Add between 1 and 6 different times.';
+    expect(Validation.mealReminderTimes([]), times);
+    expect(Validation.mealReminderTimes([480, 480]), times);
+    expect(Validation.mealReminderTimes([1, 2, 3, 4, 5, 6, 7]), times);
+    expect(Validation.mealReminderTimes([480, 720, 1140]), isNull);
+  });
+}
