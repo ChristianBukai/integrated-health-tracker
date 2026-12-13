@@ -4,6 +4,8 @@ import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
+import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 
 /// Lets a test hold back a fake repository's writes or make them fail.
 mixin ControlledWrites {
@@ -116,6 +118,94 @@ class FakeExerciseRepository extends ExerciseRepository with ControlledWrites {
       durationMin: durationMin,
       customName: customName,
       intensity: intensity,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleteCalls++;
+    await beforeWrite();
+    return super.delete(id);
+  }
+}
+
+/// The real sleep repository, with [ControlledWrites].
+class FakeSleepRepository extends SleepRepository with ControlledWrites {
+  FakeSleepRepository(super.database, super.clock);
+
+  @override
+  Future<SleepRecord> save({
+    required DateTime enteredStart,
+    required DateTime enteredEnd,
+    String? notes,
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.save(
+      enteredStart: enteredStart,
+      enteredEnd: enteredEnd,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<SleepRecord> update(
+    String id, {
+    required DateTime enteredStart,
+    required DateTime enteredEnd,
+    String? notes,
+  }) async {
+    updateCalls++;
+    await beforeWrite();
+    return super.update(
+      id,
+      enteredStart: enteredStart,
+      enteredEnd: enteredEnd,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleteCalls++;
+    await beforeWrite();
+    return super.delete(id);
+  }
+}
+
+/// The real weight repository, with [ControlledWrites].
+class FakeWeightRepository extends WeightRepository with ControlledWrites {
+  FakeWeightRepository(super.database, super.clock);
+
+  @override
+  Future<WeightMeasurement> save({
+    required DateTime enteredTime,
+    required double weightKg,
+    String? notes,
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.save(
+      enteredTime: enteredTime,
+      weightKg: weightKg,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<WeightMeasurement> update(
+    String id, {
+    required DateTime enteredTime,
+    required double weightKg,
+    String? notes,
+  }) async {
+    updateCalls++;
+    await beforeWrite();
+    return super.update(
+      id,
+      enteredTime: enteredTime,
+      weightKg: weightKg,
       notes: notes,
     );
   }

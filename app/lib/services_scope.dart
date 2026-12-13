@@ -4,7 +4,9 @@ import 'data/database.dart';
 import 'data/repositories/exercise_repository.dart';
 import 'data/repositories/insulin_repository.dart';
 import 'data/repositories/settings_repository.dart';
+import 'data/repositories/sleep_repository.dart';
 import 'data/repositories/water_repository.dart';
+import 'data/repositories/weight_repository.dart';
 import 'platform/healthkit_adapter.dart';
 import 'services/clock.dart';
 import 'services/timeline_service.dart';
@@ -19,12 +21,16 @@ class AppServices {
     this._water,
     this._insulin,
     this._exercise,
+    this._sleep,
+    this._weight,
   }) : healthKit = healthKit ?? HealthKitAdapter();
 
   /// Repositories a test passes in, for example ones that fail to save.
   final WaterRepository? _water;
   final InsulinRepository? _insulin;
   final ExerciseRepository? _exercise;
+  final SleepRepository? _sleep;
+  final WeightRepository? _weight;
 
   /// Opens the database and builds the services around it.
   ///
@@ -65,10 +71,15 @@ class AppServices {
       _insulin ?? InsulinRepository(database, clock);
   late final ExerciseRepository exercise =
       _exercise ?? ExerciseRepository(database, clock);
+  late final SleepRepository sleep = _sleep ?? SleepRepository(database, clock);
+  late final WeightRepository weight =
+      _weight ?? WeightRepository(database, clock);
   late final TimelineService timeline = TimelineService(
     water,
     insulin,
     exercise,
+    sleep,
+    weight,
   );
 }
 

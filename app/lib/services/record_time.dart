@@ -69,6 +69,11 @@ DateTime wallTimeOf(int occurredAtUtc, int utcOffsetMin) =>
       isUtc: true,
     );
 
+/// The whole minutes from one moment to another, both in milliseconds since
+/// 1970 UTC: how long a sleep lasted, whatever the clocks did in between.
+int minutesBetween(int startUtc, int endUtc) =>
+    (endUtc - startUtc) ~/ Duration.millisecondsPerMinute;
+
 /// Whether two wall times show the same date and time of day, to the minute.
 /// An edit that leaves this unchanged keeps the stored time columns.
 bool isSameMinute(DateTime a, DateTime b) =>

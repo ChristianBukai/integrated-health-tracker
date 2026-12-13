@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/models/timeline_item.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_item_tile.dart';
+import 'package:integrated_health_tracker/services_scope.dart';
 
 import '../../test_support/fixed_clock.dart';
 import '../../test_support/test_app.dart';
@@ -112,6 +113,59 @@ void main() {
 
     expect(find.text('Test activity · 1 h 30 min'), findsOneWidget);
     expect(find.textContaining('Other'), findsNothing);
+  });
+
+  Future<SleepItem> slept(DateTime start, DateTime end) async => SleepItem(
+    await testServices().sleep.save(enteredStart: start, enteredEnd: end),
+  );
+
+  testWidgets('AC-01.4 a sleep shows its type, start, end, duration and wake '
+      'time', (tester) async {
+    await showTile(
+      tester,
+      await slept(
+        DateTime.utc(2026, 3, 9, 23, 15),
+        DateTime.utc(2026, 3, 10, 7, 4),
+      ),
+    );
+
+    expect(find.text('Sleep'), findsOneWidget);
+    expect(find.text('23:15 – 07:04 · 7 h 49 min'), findsOneWidget);
+    // At its end.
+    expect(find.text('07:04'), findsOneWidget);
+    expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
+  });
+
+  Future<WeightItem> weighed(double weightKg, [AppServices? services]) async =>
+      WeightItem(
+        await (services ?? testServices()).weight.save(
+          enteredTime: DateTime.utc(2026, 3, 10, 7),
+          weightKg: weightKg,
+        ),
+      );
+
+  testWidgets('AC-01.4 AC-18.3 a weight shows its type, local time, value and '
+      'unit', (tester) async {
+    await showTile(tester, await weighed(80));
+
+    expect(find.text('Weight'), findsOneWidget);
+    expect(find.text('07:00'), findsOneWidget);
+    expect(find.text('80.0 kg'), findsOneWidget);
+    expect(find.byIcon(Icons.monitor_weight_outlined), findsOneWidget);
+  });
+
+  testWidgets('AC-18.3 a weight is shown with one decimal, a half going up', (
+    tester,
+  ) async {
+    final services = testServices();
+    for (final (stored, shown) in [
+      (79.25, '79.3 kg'),
+      (80.05, '80.1 kg'),
+      (80.01, '80.0 kg'),
+    ]) {
+      await showTile(tester, await weighed(stored, services));
+      expect(find.text(shown), findsOneWidget, reason: '$stored');
+    }
   });
 
   testWidgets('the longest names fit an iPhone 16 Pro with large text', (

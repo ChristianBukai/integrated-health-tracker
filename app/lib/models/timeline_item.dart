@@ -3,7 +3,7 @@ import '../services/record_time.dart';
 
 /// The record types a timeline can show, in the order the add-entry chooser
 /// offers them. Later build steps add theirs.
-enum TimelineItemType { insulin, exercise, water }
+enum TimelineItemType { insulin, exercise, water, sleep, weight }
 
 /// One record on a day's timeline, whatever its type (DESIGN §3).
 ///
@@ -18,7 +18,7 @@ sealed class TimelineItem {
   String get id;
 
   /// Where the item sits in the day, in milliseconds since 1970 UTC
-  /// (DESIGN §6.6, rule 4). Sleep will use its end here.
+  /// (DESIGN §6.6, rule 4). Sleep uses its end here.
   int get sortTimeUtc;
 
   /// When the record was created; decides between equal times.
@@ -92,4 +92,55 @@ final class WaterItem extends TimelineItem {
 
   @override
   DateTime get time => wallTimeOf(entry.occurredAtUtc, entry.utcOffsetMin);
+}
+
+/// A sleep, at its end: it belongs to the wake-up day.
+final class SleepItem extends TimelineItem {
+  const SleepItem(this.record);
+
+  final SleepRecord record;
+
+  @override
+  TimelineItemType get type => TimelineItemType.sleep;
+
+  @override
+  String get id => record.id;
+
+  @override
+  int get sortTimeUtc => record.endUtc;
+
+  @override
+  int get createdAtUtc => record.createdAtUtc;
+
+  /// The wake-up time.
+  @override
+  DateTime get time => wallTimeOf(record.endUtc, record.endUtcOffsetMin);
+
+  /// When the sleep began, as entered.
+  DateTime get start => wallTimeOf(record.occurredAtUtc, record.utcOffsetMin);
+
+  int get durationMin => minutesBetween(record.occurredAtUtc, record.endUtc);
+}
+
+/// A weight the user measured.
+final class WeightItem extends TimelineItem {
+  const WeightItem(this.measurement);
+
+  final WeightMeasurement measurement;
+
+  @override
+  TimelineItemType get type => TimelineItemType.weight;
+
+  @override
+  String get id => measurement.id;
+
+  @override
+  int get sortTimeUtc => measurement.occurredAtUtc;
+
+  @override
+  int get createdAtUtc => measurement.createdAtUtc;
+
+  @override
+  DateTime get time =>
+      wallTimeOf(measurement.occurredAtUtc, measurement.utcOffsetMin);
 }

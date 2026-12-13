@@ -39,6 +39,19 @@ class TimelineItemTile extends StatelessWidget {
         Strings.typeWater,
         Strings.waterAmount(entry.amountMl),
       ),
+      final SleepItem sleep => (
+        Icons.bedtime_outlined,
+        Strings.typeSleep,
+        Strings.details([
+          Strings.sleepTimes(sleep.start, sleep.time),
+          Strings.duration(sleep.durationMin),
+        ]),
+      ),
+      WeightItem(:final measurement) => (
+        Icons.monitor_weight_outlined,
+        Strings.typeWeight,
+        Strings.weight(measurement.weightKg),
+      ),
     };
     // Read by VoiceOver as one item.
     return MergeSemantics(

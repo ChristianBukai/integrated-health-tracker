@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 import 'package:integrated_health_tracker/models/timeline_item.dart';
 import 'package:integrated_health_tracker/services/timeline_service.dart';
 import 'package:integrated_health_tracker/strings.dart';
@@ -17,6 +19,8 @@ void main() {
   late WaterRepository water;
   late InsulinRepository insulin;
   late ExerciseRepository exercise;
+  late SleepRepository sleep;
+  late WeightRepository weight;
   late TimelineService timeline;
 
   setUp(() {
@@ -25,7 +29,9 @@ void main() {
     water = WaterRepository(database, clock);
     insulin = InsulinRepository(database, clock);
     exercise = ExerciseRepository(database, clock);
-    timeline = TimelineService(water, insulin, exercise);
+    sleep = SleepRepository(database, clock);
+    weight = WeightRepository(database, clock);
+    timeline = TimelineService(water, insulin, exercise, sleep, weight);
   });
 
   /// Saves an entry at a wall time. The amount tells entries apart.
@@ -221,6 +227,46 @@ void main() {
       expect(await timeline.watchDay('2026-03-10').first, hasLength(1));
     },
   );
+
+  test('AC-17.3 a sleep from 23:00 on 3 March to 07:00 on 4 March is on 4 '
+      'March, at its end time, and not on 3 March', () async {
+    // Entries before and after the wake-up time, and one before the start.
+    await drink(DateTime.utc(2026, 3, 4, 8));
+    await drink(DateTime.utc(2026, 3, 4, 6, 30));
+    await drink(DateTime.utc(2026, 3, 3, 12));
+    await sleep.save(
+      enteredStart: DateTime.utc(2026, 3, 3, 23),
+      enteredEnd: DateTime.utc(2026, 3, 4, 7),
+    );
+
+    final wakeDay = await timeline.watchDay('2026-03-04').first;
+
+    expect(
+      [for (final item in wakeDay) item.type],
+      [TimelineItemType.water, TimelineItemType.sleep, TimelineItemType.water],
+    );
+    expect(await timesOn('2026-03-04'), ['06:30', '07:00', '08:00']);
+    expect(await timesOn('2026-03-03'), ['12:00']);
+  });
+
+  test('AC-01.2 sleep and weight take their place among the others', () async {
+    await weight.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 7, 10),
+      weightKg: 80,
+    );
+    await drink(DateTime.utc(2026, 3, 10, 6));
+    await sleep.save(
+      enteredStart: DateTime.utc(2026, 3, 9, 23),
+      enteredEnd: DateTime.utc(2026, 3, 10, 7),
+    );
+
+    final items = await timeline.watchDay('2026-03-10').first;
+
+    expect(
+      [for (final item in items) item.type],
+      [TimelineItemType.water, TimelineItemType.sleep, TimelineItemType.weight],
+    );
+  });
 
   group('merging the streams of several record types', () {
     test('waits for all of them, then follows each', () async {

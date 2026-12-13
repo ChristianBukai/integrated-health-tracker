@@ -38,6 +38,11 @@ class AddEntryChooser extends StatelessWidget {
       ),
       TimelineItemType.exercise => (Icons.fitness_center, Strings.typeExercise),
       TimelineItemType.water => (Icons.water_drop_outlined, Strings.typeWater),
+      TimelineItemType.sleep => (Icons.bedtime_outlined, Strings.typeSleep),
+      TimelineItemType.weight => (
+        Icons.monitor_weight_outlined,
+        Strings.typeWeight,
+      ),
     };
     return ListTile(
       leading: Icon(icon),

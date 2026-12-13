@@ -14,15 +14,16 @@ mixin FormSave<T extends StatefulWidget> on State<T> {
   bool get saving => _saving;
 
   /// Runs [write]. If it succeeds, the form closes and hands back what [write]
-  /// returned: the `local_date` of the saved record.
-  Future<void> saveAndClose(Future<String> Function() write) async {
+  /// returned: the `local_date` of the saved record. If it returns null, it has
+  /// saved nothing and shown why, and the form stays open.
+  Future<void> saveAndClose(Future<String?> Function() write) async {
     // A second tap while the first is being saved must not save twice.
     if (_saving) return;
     setState(() {
       _saving = true;
       _saveFailed = false;
     });
-    final String localDate;
+    final String? localDate;
     try {
       localDate = await write();
     } on SaveFailed {
@@ -35,6 +36,10 @@ mixin FormSave<T extends StatefulWidget> on State<T> {
       return;
     }
     if (!mounted) return;
+    if (localDate == null) {
+      setState(() => _saving = false);
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop(localDate);
     messenger.showSnackBar(

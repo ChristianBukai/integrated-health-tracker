@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../strings.dart';
 import '../glucose/healthkit_probe_screen.dart';
+import 'weight_history_screen.dart';
 
 /// The Settings tab. Later build steps add its entries.
 class SettingsScreen extends StatelessWidget {
@@ -13,6 +14,16 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text(Strings.tabSettings)),
       body: Column(
         children: [
+          ListTile(
+            leading: const Icon(Icons.monitor_weight_outlined),
+            title: const Text(Strings.weightHistoryTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const WeightHistoryScreen(),
+              ),
+            ),
+          ),
           // Temporary (DESIGN §18 step 2); step 16 removes it.
           ListTile(
             leading: const Icon(Icons.monitor_heart_outlined),

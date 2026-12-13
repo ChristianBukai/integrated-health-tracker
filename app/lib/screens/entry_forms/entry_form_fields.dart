@@ -50,8 +50,9 @@ mixin EntryFormFields<T extends StatefulWidget> on State<T>, FormSave<T> {
   }
 
   /// The date is [day], the dashboard's day, and the time is the time now
-  /// (AC-03.2).
-  void startNewRecord(DateTime day) {
+  /// (AC-03.2). With [wholeMinute] the seconds are left off, for a form whose
+  /// time is compared with other times.
+  void startNewRecord(DateTime day, {bool wholeMinute = false}) {
     final now = services.clock.localNow();
     _openedForToday = localDateOf(day) == localDateOf(now);
     _entered = DateTime.utc(
@@ -60,8 +61,8 @@ mixin EntryFormFields<T extends StatefulWidget> on State<T>, FormSave<T> {
       day.day,
       now.hour,
       now.minute,
-      now.second,
-      now.millisecond,
+      wholeMinute ? 0 : now.second,
+      wholeMinute ? 0 : now.millisecond,
     );
   }
 
@@ -107,17 +108,45 @@ mixin EntryFormFields<T extends StatefulWidget> on State<T>, FormSave<T> {
     return timeError == null && notesError == null;
   }
 
-  Future<void> _pickDate() async {
-    final entered = _entered!;
+  /// Shows [message] under the time, unless one is there already.
+  void addTimeError(String message) => setState(() => _timeError ??= message);
+
+  /// Takes the message under the time away, when the user changes something it
+  /// was about.
+  void clearTimeError() => setState(() => _timeError = null);
+
+  /// Lets the user choose a date, starting at [shown]. Null if they choose
+  /// none.
+  Future<DateTime?> pickDay(DateTime shown) {
     // The picker works with local dates.
     DateTime local(DateTime date) => DateTime(date.year, date.month, date.day);
-    final picked = await showDatePicker(
+    return showDatePicker(
       context: context,
-      initialDate: local(entered),
+      // It must be one of the days that can be chosen.
+      initialDate: local(
+        shown.isBefore(DateHeader.firstDay) ? DateHeader.firstDay : shown,
+      ),
       firstDate: local(DateHeader.firstDay),
       lastDate: local(DateHeader.lastDay),
       currentDate: local(services.clock.localNow()),
     );
+  }
+
+  /// Lets the user choose a time of day, starting at [shown]. Null if they
+  /// choose none.
+  Future<TimeOfDay?> pickTimeOfDay(DateTime shown) => showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(shown),
+    // The 24-hour clock, as everywhere else in the app.
+    builder: (context, picker) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: picker!,
+    ),
+  );
+
+  Future<void> _pickDate() async {
+    final entered = _entered!;
+    final picked = await pickDay(entered);
     if (picked == null || !mounted) return;
     if (localDateOf(picked) == localDateOf(entered)) return;
     setState(() {
@@ -135,15 +164,7 @@ mixin EntryFormFields<T extends StatefulWidget> on State<T>, FormSave<T> {
 
   Future<void> _pickTime() async {
     final entered = _entered!;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(entered),
-      // The 24-hour clock, as everywhere else in the app.
-      builder: (context, picker) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: picker!,
-      ),
-    );
+    final picked = await pickTimeOfDay(entered);
     if (picked == null || !mounted) return;
     // "OK" confirms the time, whether or not it was changed.
     setState(() {
@@ -161,12 +182,14 @@ mixin EntryFormFields<T extends StatefulWidget> on State<T>, FormSave<T> {
   }
 
   /// The whole form: date and time, the form's own [fields], the notes and
-  /// Save.
+  /// Save. Fields that belong above the date are [fieldsBeforeTime].
   Widget entryForm({
     required String title,
     required List<Widget> fields,
     required VoidCallback onSave,
+    String dateLabel = Strings.dateLabel,
     String timeLabel = Strings.timeLabel,
+    List<Widget> fieldsBeforeTime = const [],
   }) {
     final entered = _entered!;
     return stayWhileSaving(
@@ -182,14 +205,15 @@ mixin EntryFormFields<T extends StatefulWidget> on State<T>, FormSave<T> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _PickerField(
-                  label: Strings.dateLabel,
+                ...fieldsBeforeTime,
+                EntryPickerField(
+                  label: dateLabel,
                   value: Strings.day(entered),
                   icon: Icons.calendar_today_outlined,
                   onTap: saving ? null : _pickDate,
                 ),
                 const SizedBox(height: 16),
-                _PickerField(
+                EntryPickerField(
                   label: timeLabel,
                   value: Strings.timeOfDay(entered),
                   icon: Icons.schedule,
@@ -279,8 +303,9 @@ class EntryTextField extends StatelessWidget {
 }
 
 /// A field that is filled by tapping it and choosing, not by typing.
-class _PickerField extends StatelessWidget {
-  const _PickerField({
+class EntryPickerField extends StatelessWidget {
+  const EntryPickerField({
+    super.key,
     required this.label,
     required this.value,
     required this.icon,
@@ -289,7 +314,9 @@ class _PickerField extends StatelessWidget {
   });
 
   final String label;
-  final String value;
+
+  /// Null while nothing is chosen.
+  final String? value;
   final IconData icon;
   final VoidCallback? onTap;
   final String? errorText;
@@ -303,6 +330,7 @@ class _PickerField extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: InputDecorator(
+            isEmpty: value == null,
             decoration: InputDecoration(
               labelText: label,
               errorText: errorText,
@@ -310,7 +338,7 @@ class _PickerField extends StatelessWidget {
               suffixIcon: Icon(icon),
               border: const OutlineInputBorder(),
             ),
-            child: Text(value),
+            child: Text(value ?? ''),
           ),
         ),
       ),

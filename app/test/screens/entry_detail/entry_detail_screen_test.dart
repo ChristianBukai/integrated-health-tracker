@@ -8,7 +8,9 @@ import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
 import 'package:integrated_health_tracker/screens/entry_detail/entry_detail_screen.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/exercise_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/sleep_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/weight_form.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
@@ -738,5 +740,208 @@ void main() {
     await press(tester, deleteButton);
 
     expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  group('sleep and weight', () {
+    Finder dialogButton(String text) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, text),
+    );
+
+    Future<SleepRecord> slept(AppServices services) => services.sleep.save(
+      enteredStart: DateTime.utc(2026, 3, 9, 23),
+      enteredEnd: DateTime.utc(2026, 3, 10, 7),
+      notes: 'Window open',
+    );
+
+    Future<WeightMeasurement> weighed(AppServices services) =>
+        services.weight.save(
+          enteredTime: DateTime.utc(2026, 3, 10, 7),
+          weightKg: 80,
+          notes: 'Before breakfast',
+        );
+
+    Future<List<SleepRecord>> sleepRows(AppServices services) =>
+        services.database.select(services.database.sleepRecords).get();
+
+    Future<List<WeightMeasurement>> weightRows(AppServices services) =>
+        services.database.select(services.database.weightMeasurements).get();
+
+    testWidgets('AC-01.7 the detail view of a sleep shows its start, end and '
+        'duration', (tester) async {
+      final services = testServices();
+      await slept(services);
+
+      await openDetail(tester, services);
+
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Sleep date',
+        yesterday,
+        'Sleep time',
+        '23:00',
+        'Wake date',
+        today,
+        'Wake time',
+        '07:00',
+        'Duration',
+        '8 h 0 min',
+        'Notes',
+        'Window open',
+        'Edit',
+        'Delete',
+        'Sleep',
+      ]);
+    });
+
+    testWidgets('AC-01.7 the detail view of a weight shows everything '
+        'recorded', (tester) async {
+      final services = testServices();
+      await weighed(services);
+
+      await openDetail(tester, services);
+
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Date',
+        today,
+        'Time',
+        '07:00',
+        'Weight',
+        '80.0 kg',
+        'Notes',
+        'Before breakfast',
+        'Edit',
+        'Delete',
+        'Weight',
+      ]);
+    });
+
+    testWidgets('AC-26.1 a sleep can be changed, and shows the new values '
+        'everywhere', (tester) async {
+      final services = testServices();
+      final saved = await slept(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      final form = find.byType(SleepForm);
+      for (final text in [yesterday, '23:00', today, '07:00', 'Window open']) {
+        expect(
+          find.descendant(of: form, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+      await press(tester, find.widgetWithText(InputDecorator, 'Sleep time'));
+      await press(tester, find.byIcon(Icons.keyboard_outlined));
+      final fields = find.descendant(
+        of: find.byType(TimePickerDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(fields.first, '22');
+      await tester.enterText(fields.last, '30');
+      await press(tester, find.text('OK'));
+      await press(tester, saveButton);
+
+      expect(form, findsNothing);
+      expect(inDetail('22:30'), findsOneWidget);
+      expect(inDetail('8 h 30 min'), findsOneWidget);
+      await back(tester);
+      expect(textsIn<TimelineList>(tester), [
+        'Sleep',
+        '22:30 – 07:00 · 8 h 30 min',
+        '07:00',
+      ]);
+      final after = (await sleepRows(services)).single;
+      expect(after.id, saved.id);
+      expect(after.endUtc, saved.endUtc);
+    });
+
+    testWidgets('AC-26.1 a weight can be changed, and shows the new value '
+        'everywhere', (tester) async {
+      final services = testServices();
+      final saved = await weighed(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      final weightField = find.widgetWithText(TextField, Strings.weightLabel);
+      expect(tester.widget<TextField>(weightField).controller!.text, '80');
+      await tester.enterText(weightField, '79,5');
+      await press(tester, saveButton);
+
+      expect(find.byType(WeightForm), findsNothing);
+      expect(inDetail('79.5 kg'), findsOneWidget);
+      await back(tester);
+      expect(textsIn<TimelineList>(tester), ['Weight', '79.5 kg', '07:00']);
+      final after = (await weightRows(services)).single;
+      expect(after.id, saved.id);
+      expect(after.occurredAtUtc, saved.occurredAtUtc);
+    });
+
+    testWidgets('AC-26.2 a sleep is deleted only after "Delete" in the '
+        'dialog', (tester) async {
+      final services = testServices();
+      final saved = await slept(services);
+      await openDetail(tester, services);
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.cancel));
+      expect(await sleepRows(services), [saved]);
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+      expect(find.byType(EntryDetailScreen), findsNothing);
+      expect(await sleepRows(services), isEmpty);
+      expect(find.text(Strings.nothingLogged), findsOneWidget);
+    });
+
+    testWidgets('AC-26.2 a weight is deleted only after "Delete" in the '
+        'dialog', (tester) async {
+      final services = testServices();
+      final saved = await weighed(services);
+      await openDetail(tester, services);
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.cancel));
+      expect(await weightRows(services), [saved]);
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+      expect(find.byType(EntryDetailScreen), findsNothing);
+      expect(await weightRows(services), isEmpty);
+      expect(find.text(Strings.nothingLogged), findsOneWidget);
+    });
+
+    testWidgets('AC-26.2 a failed delete of a sleep keeps it', (tester) async {
+      late FakeSleepRepository sleep;
+      final services = testServices(
+        sleep: (database, clock) =>
+            sleep = FakeSleepRepository(database, clock),
+      );
+      final saved = await slept(services);
+      await openDetail(tester, services);
+      sleep.failing = true;
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      expect(find.text(Strings.deleteFailed), findsOneWidget);
+      expect(await sleepRows(services), [saved]);
+    });
+
+    testWidgets('AC-26.2 a failed delete of a weight keeps it', (tester) async {
+      late FakeWeightRepository weight;
+      final services = testServices(
+        weight: (database, clock) =>
+            weight = FakeWeightRepository(database, clock),
+      );
+      final saved = await weighed(services);
+      await openDetail(tester, services);
+      weight.failing = true;
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      expect(find.text(Strings.deleteFailed), findsOneWidget);
+      expect(await weightRows(services), [saved]);
+    });
   });
 }

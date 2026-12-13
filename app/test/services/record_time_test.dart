@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/services/record_time.dart';
+import 'package:integrated_health_tracker/strings.dart';
 
 import '../test_support/fixed_clock.dart';
 
@@ -96,6 +97,34 @@ void main() {
       );
     },
   );
+
+  test('AC-17.1 from 23:00 on 3 March to 07:00 on 4 March is 8 h 0 min, on 4 '
+      'March', () async {
+    final start = await recordTimeFor(DateTime.utc(2026, 3, 3, 23), clock);
+    final end = await recordTimeFor(DateTime.utc(2026, 3, 4, 7), clock);
+
+    final minutes = minutesBetween(start.occurredAtUtc, end.occurredAtUtc);
+
+    expect(minutes, 480);
+    expect(Strings.duration(minutes), '8 h 0 min');
+    expect(end.localDate, '2026-03-04');
+  });
+
+  test('AC-17.1 the duration is the time slept, also across the clock '
+      'changes', () {
+    int slept(DateTime start, DateTime end) =>
+        minutesBetween(momentOf(start, clock), momentOf(end, clock));
+
+    // The clocks jump forward on 29 March and back on 25 October 2026.
+    expect(
+      slept(DateTime.utc(2026, 3, 28, 23), DateTime.utc(2026, 3, 29, 7)),
+      7 * 60,
+    );
+    expect(
+      slept(DateTime.utc(2026, 10, 24, 23), DateTime.utc(2026, 10, 25, 7)),
+      9 * 60,
+    );
+  });
 
   test('localDateOf pads month and day', () {
     expect(localDateOf(DateTime.utc(2026, 1, 5, 23, 59)), '2026-01-05');

@@ -6,7 +6,9 @@ import 'tables/common.dart';
 import 'tables/exercise.dart';
 import 'tables/insulin.dart';
 import 'tables/settings.dart';
+import 'tables/sleep.dart';
 import 'tables/water.dart';
+import 'tables/weight.dart';
 
 part 'database.g.dart';
 
@@ -16,7 +18,14 @@ part 'database.g.dart';
 /// raises [schemaVersion] by one and adds an upgrade branch that only adds
 /// (DESIGN §9.2).
 @DriftDatabase(
-  tables: [WaterIntakes, AppSettings, InsulinEvents, ExerciseSessions],
+  tables: [
+    WaterIntakes,
+    AppSettings,
+    InsulinEvents,
+    ExerciseSessions,
+    SleepRecords,
+    WeightMeasurements,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Tests pass an in-memory or temporary-file database here.
@@ -26,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +70,13 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createTable(schema.exerciseSessions);
       await migrator.createIndex(schema.insulinEventsLocalDate);
       await migrator.createIndex(schema.exerciseSessionsLocalDate);
+    },
+    // Step 8: sleep and weight.
+    from2To3: (migrator, schema) async {
+      await migrator.createTable(schema.sleepRecords);
+      await migrator.createTable(schema.weightMeasurements);
+      await migrator.createIndex(schema.sleepRecordsLocalDate);
+      await migrator.createIndex(schema.weightMeasurementsLocalDate);
     },
   );
 }

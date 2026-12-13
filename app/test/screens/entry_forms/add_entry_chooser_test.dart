@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/exercise_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/sleep_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/weight_form.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
 import '../../test_support/test_app.dart';
@@ -18,7 +20,7 @@ void main() {
 
   // This grows with each record type, up to the seven of AC-03.1 (step 10).
   testWidgets('AC-03.1 on any day, "Add" opens a chooser that offers insulin, '
-      'exercise and water', (tester) async {
+      'exercise, water, sleep and weight', (tester) async {
     await pumpApp(tester, testServices());
 
     for (final direction in [
@@ -37,6 +39,8 @@ void main() {
         'Insulin',
         'Exercise',
         'Water',
+        'Sleep',
+        'Weight',
       ]);
 
       // Tapping outside the sheet closes it and opens no form.
@@ -51,6 +55,8 @@ void main() {
     ('Insulin', InsulinForm),
     ('Exercise', ExerciseForm),
     ('Water', WaterForm),
+    ('Sleep', SleepForm),
+    ('Weight', WeightForm),
   ]) {
     testWidgets('AC-03.1 choosing "$name" opens its form', (tester) async {
       await pumpApp(tester, testServices());

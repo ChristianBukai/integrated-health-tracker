@@ -4,7 +4,9 @@ import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 
 import '../test_support/fixed_clock.dart';
 import '../test_support/test_database.dart';
@@ -36,13 +38,13 @@ void main() {
     ];
   }
 
-  group('schema version 2', () {
+  group('schema version 3', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 2);
+        expect(database.schemaVersion, 3);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -96,6 +98,31 @@ void main() {
       ]);
     });
 
+    test('has the sleep and weight tables with the designed columns', () async {
+      final database = inMemoryDatabase();
+      const common = [
+        'id TEXT',
+        'occurred_at_utc INTEGER',
+        'utc_offset_min INTEGER',
+        'time_zone TEXT',
+        'local_date TEXT',
+        'created_at_utc INTEGER',
+        'updated_at_utc INTEGER',
+        'source TEXT',
+        'notes TEXT?',
+      ];
+
+      expect(await columnsOf(database, 'sleep_records'), [
+        ...common,
+        'end_utc INTEGER',
+        'end_utc_offset_min INTEGER',
+      ]);
+      expect(await columnsOf(database, 'weight_measurements'), [
+        ...common,
+        'weight_kg REAL',
+      ]);
+    });
+
     test('indexes local_date and switches foreign keys on', () async {
       final database = inMemoryDatabase();
 
@@ -103,6 +130,8 @@ void main() {
         'water_intakes',
         'insulin_events',
         'exercise_sessions',
+        'sleep_records',
+        'weight_measurements',
       ]) {
         final indexed = await database
             .customSelect('PRAGMA index_info(${table}_local_date)')
@@ -239,6 +268,45 @@ void main() {
 
       expect(before, hasLength(2));
       expect(await second.select(second.exerciseSessions).get(), before);
+    });
+
+    test('AC-25.1 sleep records are all present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = SleepRepository(first, FixedClock());
+      await repository.save(
+        enteredStart: DateTime.utc(2026, 3, 9, 23),
+        enteredEnd: DateTime.utc(2026, 3, 10, 7),
+        notes: 'note',
+      );
+      await repository.save(
+        enteredStart: DateTime.utc(2026, 3, 10, 13),
+        enteredEnd: DateTime.utc(2026, 3, 10, 14),
+      );
+      final before = await first.select(first.sleepRecords).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(before, hasLength(2));
+      expect(await second.select(second.sleepRecords).get(), before);
+    });
+
+    test('AC-25.1 weights are all present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = WeightRepository(first, FixedClock());
+      await repository.save(enteredTime: eight, weightKg: 80, notes: 'note');
+      await repository.save(enteredTime: eight, weightKg: 79.25);
+      final before = await first.select(first.weightMeasurements).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(before, hasLength(2));
+      expect(await second.select(second.weightMeasurements).get(), before);
     });
 
     test('AC-25.1 settings are present and unchanged', () async {

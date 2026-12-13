@@ -4,17 +4,27 @@ import 'package:flutter/foundation.dart';
 
 import '../data/repositories/exercise_repository.dart';
 import '../data/repositories/insulin_repository.dart';
+import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/water_repository.dart';
+import '../data/repositories/weight_repository.dart';
 import '../models/timeline_item.dart';
 
 /// Gathers one day's records of every type into a single sorted list
 /// (DESIGN §3).
 class TimelineService {
-  TimelineService(this._water, this._insulin, this._exercise);
+  TimelineService(
+    this._water,
+    this._insulin,
+    this._exercise,
+    this._sleep,
+    this._weight,
+  );
 
   final WaterRepository _water;
   final InsulinRepository _insulin;
   final ExerciseRepository _exercise;
+  final SleepRepository _sleep;
+  final WeightRepository _weight;
 
   /// The items of one `local_date` (`YYYY-MM-DD`), in time order. A new list
   /// arrives after every change.
@@ -37,6 +47,16 @@ class TimelineService {
           .map(
             (sessions) => [
               for (final session in sessions) ExerciseItem(session),
+            ],
+          ),
+      _sleep
+          .watchByDate(localDate)
+          .map((records) => [for (final record in records) SleepItem(record)]),
+      _weight
+          .watchByDate(localDate)
+          .map(
+            (measurements) => [
+              for (final measurement in measurements) WeightItem(measurement),
             ],
           ),
     ];

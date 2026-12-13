@@ -40,6 +40,20 @@ abstract final class Strings {
       '${NumberFormat.decimalPattern('en_US').format(ml)} ml';
   static const typeInsulin = 'Insulin';
   static const typeExercise = 'Exercise';
+  static const typeSleep = 'Sleep';
+  static const typeWeight = 'Weight';
+
+  /// When a sleep began and ended, for example "23:00 – 07:00".
+  static String sleepTimes(DateTime start, DateTime end) =>
+      '${timeOfDay(start)} – ${timeOfDay(end)}';
+
+  /// A weight in kg with one decimal, for example "80.0 kg" (DESIGN §6.5).
+  static String weight(double kg) {
+    // Weights are stored with two decimals. Rounded in hundredths, so that a
+    // half goes up, as §6.5 says.
+    final tenths = ((kg * 100).round() + 5) ~/ 10;
+    return '${NumberFormat('#,##0.0', 'en_US').format(tenths / 10)} $unitKg';
+  }
 
   /// The amount of an insulin event exactly as recorded, for example
   /// "4.5 units".
@@ -68,6 +82,22 @@ abstract final class Strings {
   static const waterOtherAmount = 'Other amount';
   static const unitMl = 'ml';
   static const notesLabel = 'Notes';
+
+  // The sleep form, and the names of its fields in the detail view. The wake
+  // date and time are the record's own date and time.
+  static const sleepDateLabel = 'Sleep date';
+  static const sleepTimeLabel = 'Sleep time';
+  static const wakeDateLabel = 'Wake date';
+  static const wakeTimeLabel = 'Wake time';
+
+  // The weight form and the weight history under Settings.
+  static const weightLabel = 'Weight';
+  static const unitKg = 'kg';
+  static const weightHistoryTitle = 'Weight history';
+  static const noWeights = 'No weights logged yet';
+
+  /// A date and time on one line, for example "Tue, 10 Mar 2026, 07:00".
+  static String dayAndTime(DateTime time) => '${day(time)}, ${timeOfDay(time)}';
 
   // What the detail view calls the fields that a form marks as optional.
   static const insulinTypeName = 'Insulin type or name';

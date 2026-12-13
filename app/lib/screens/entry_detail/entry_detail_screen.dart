@@ -6,7 +6,9 @@ import '../../services_scope.dart';
 import '../../strings.dart';
 import '../entry_forms/exercise_form.dart';
 import '../entry_forms/insulin_form.dart';
+import '../entry_forms/sleep_form.dart';
 import '../entry_forms/water_form.dart';
+import '../entry_forms/weight_form.dart';
 
 /// One record with everything stored about it (FR-09). From here it can be
 /// changed (FR-53) or, after a confirmation, deleted (FR-54).
@@ -52,6 +54,17 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
       _services.water
           .watchById(item.id)
           .map((entry) => entry == null ? null : WaterItem(entry)),
+    SleepItem() =>
+      _services.sleep
+          .watchById(item.id)
+          .map((record) => record == null ? null : SleepItem(record)),
+    WeightItem() =>
+      _services.weight
+          .watchById(item.id)
+          .map(
+            (measurement) =>
+                measurement == null ? null : WeightItem(measurement),
+          ),
   };
 
   /// Opens the record's form, filled with its values (FR-53).
@@ -62,6 +75,10 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
           InsulinItem(:final event) => InsulinForm.edit(event: event),
           ExerciseItem(:final session) => ExerciseForm.edit(session: session),
           WaterItem(:final entry) => WaterForm.edit(entry: entry),
+          SleepItem(:final record) => SleepForm.edit(record: record),
+          WeightItem(:final measurement) => WeightForm.edit(
+            measurement: measurement,
+          ),
         },
       ),
     );
@@ -99,6 +116,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
         InsulinItem() => _services.insulin.delete(item.id),
         ExerciseItem() => _services.exercise.delete(item.id),
         WaterItem() => _services.water.delete(item.id),
+        SleepItem() => _services.sleep.delete(item.id),
+        WeightItem() => _services.weight.delete(item.id),
       };
     } on SaveFailed {
       if (mounted) {
@@ -120,6 +139,18 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
         // Once the record is gone, the last version stays on screen while the
         // screen closes.
         final item = _item = snapshot.data ?? _item;
+        // A sleep's own date and time are those of its end, and what comes
+        // before them is its start.
+        final (before, dateLabel) = switch (item) {
+          final SleepItem sleep => (
+            [
+              (Strings.sleepDateLabel, Strings.day(sleep.start)),
+              (Strings.sleepTimeLabel, Strings.timeOfDay(sleep.start)),
+            ],
+            Strings.wakeDateLabel,
+          ),
+          _ => (const <(String, String)>[], Strings.dateLabel),
+        };
         final (title, timeLabel, fields, notes) = switch (item) {
           InsulinItem(:final event) => (
             Strings.typeInsulin,
@@ -153,6 +184,18 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
             [(Strings.amountLabel, Strings.waterAmount(entry.amountMl))],
             entry.notes,
           ),
+          final SleepItem sleep => (
+            Strings.typeSleep,
+            Strings.wakeTimeLabel,
+            [(Strings.durationLabel, Strings.duration(sleep.durationMin))],
+            sleep.record.notes,
+          ),
+          WeightItem(:final measurement) => (
+            Strings.typeWeight,
+            Strings.timeLabel,
+            [(Strings.weightLabel, Strings.weight(measurement.weightKg))],
+            measurement.notes,
+          ),
         };
         // Stays open while deleting, so that it can show a failure.
         return PopScope(
@@ -165,7 +208,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Field(Strings.dateLabel, Strings.day(item.time)),
+                    for (final (label, value) in before) _Field(label, value),
+                    _Field(dateLabel, Strings.day(item.time)),
                     _Field(timeLabel, Strings.timeOfDay(item.time)),
                     for (final (label, value) in fields) _Field(label, value),
                     if (notes != null) _Field(Strings.notesLabel, notes),

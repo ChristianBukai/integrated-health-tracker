@@ -203,7 +203,8 @@ void main() {
     expect(Validation.servings('10'), isNull);
   });
 
-  test('SPEC 10.1 sleep', () {
+  test('AC-17.2 AC-17.4 sleep must end after it starts, last 24 h at most and '
+      'overlap no other', () {
     const hour = Duration.millisecondsPerHour;
 
     expect(
@@ -225,7 +226,15 @@ void main() {
     expect(Validation.sleepOverlap(18 * hour, 20 * hour, others), isNull);
   });
 
-  test('SPEC 10.1 weight, with the message of the unit typed', () {
+  test('AC-18.2 a weight outside 20 to 400 kg is refused, with the message of '
+      'the unit typed', () {
+    const inKg = 'Enter a weight between 20 and 400 kg.';
+    for (final refused in ['400.1', '0', '-80']) {
+      expect(Validation.weight(refused), inKg, reason: refused);
+    }
+    expect(Validation.weight('80,5'), isNull);
+    expect(Validation.weight(''), 'This field is required.');
+    expect(Validation.weight('eighty'), 'Enter a number of 0 or more.');
     expect(Validation.weight('20'), isNull);
     expect(Validation.weight('400'), isNull);
     expect(Validation.weight('19.9'), 'Enter a weight between 20 and 400 kg.');
