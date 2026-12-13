@@ -79,17 +79,23 @@ void main() {
     });
   });
 
-  test('wallTimeOf shows the entered time after the zone changes', () async {
-    final travelling = FixedClock();
-    final time = await recordTimeFor(DateTime.utc(2026, 3, 10, 8), travelling);
+  test(
+    'AC-01.9 wallTimeOf shows the entered time after the zone changes',
+    () async {
+      final travelling = FixedClock();
+      final time = await recordTimeFor(
+        DateTime.utc(2026, 3, 10, 8),
+        travelling,
+      );
 
-    travelling.zone = TestZone.london;
+      travelling.zone = TestZone.london;
 
-    expect(
-      wallTimeOf(time.occurredAtUtc, time.utcOffsetMin),
-      DateTime.utc(2026, 3, 10, 8),
-    );
-  });
+      expect(
+        wallTimeOf(time.occurredAtUtc, time.utcOffsetMin),
+        DateTime.utc(2026, 3, 10, 8),
+      );
+    },
+  );
 
   test('localDateOf pads month and day', () {
     expect(localDateOf(DateTime.utc(2026, 1, 5, 23, 59)), '2026-01-05');

@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/screens/dashboard/date_header.dart';
+import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
+import 'package:integrated_health_tracker/services_scope.dart';
+import 'package:integrated_health_tracker/strings.dart';
+
+import '../../test_support/fixed_clock.dart';
+import '../../test_support/test_app.dart';
+
+void main() {
+  /// The clock shows 18:00 on Tuesday 10 March 2026 in Bratislava.
+  const monday = 'Mon, 9 Mar 2026';
+  const today = 'Tue, 10 Mar 2026';
+  const wednesday = 'Wed, 11 Mar 2026';
+
+  Future<void> drink(AppServices services, int day, int hour, int amountMl) =>
+      services.water.save(
+        enteredTime: DateTime.utc(2026, 3, day, hour),
+        amountMl: amountMl,
+      );
+
+  /// Yesterday, today and tomorrow each get their own amount.
+  Future<AppServices> threeDays() async {
+    final services = testServices();
+    await drink(services, 9, 8, 200);
+    await drink(services, 10, 8, 250);
+    await drink(services, 11, 8, 300);
+    return services;
+  }
+
+  /// Checks the date in the header and which of [threeDays] is listed.
+  void expectDay(String date, String amount) {
+    expect(
+      find.descendant(of: find.byType(DateHeader), matching: find.text(date)),
+      findsOneWidget,
+    );
+    expect(find.text(amount), findsOneWidget);
+    expect(find.textContaining(' ml'), findsOneWidget);
+  }
+
+  Future<void> press(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> previousDay(WidgetTester tester) =>
+      press(tester, find.byTooltip(Strings.previousDay));
+
+  Future<void> nextDay(WidgetTester tester) =>
+      press(tester, find.byTooltip(Strings.nextDay));
+
+  Future<void> goToToday(WidgetTester tester) =>
+      press(tester, find.widgetWithText(TextButton, Strings.goToToday));
+
+  testWidgets('AC-01.1 opening the app shows today\'s date and today\'s '
+      'records', (tester) async {
+    await pumpApp(tester, await threeDays());
+
+    expectDay(today, '250 ml');
+  });
+
+  testWidgets('AC-01.1 "today" is the date on the phone, not the date in UTC', (
+    tester,
+  ) async {
+    // 23:30 on the 10th in UTC is 00:30 on the 11th in Bratislava.
+    final services = testServices(
+      clock: FixedClock(nowUtc: DateTime.utc(2026, 3, 10, 23, 30)),
+    );
+
+    await pumpApp(tester, services);
+
+    expect(find.text(wednesday), findsOneWidget);
+  });
+
+  testWidgets('AC-01.5 previous day and next day show that day', (
+    tester,
+  ) async {
+    await pumpApp(tester, await threeDays());
+
+    await previousDay(tester);
+    expectDay(monday, '200 ml');
+
+    await nextDay(tester);
+    expectDay(today, '250 ml');
+
+    await nextDay(tester);
+    expectDay(wednesday, '300 ml');
+  });
+
+  testWidgets('AC-01.5 "Today" takes one tap from any day', (tester) async {
+    await pumpApp(tester, await threeDays());
+    for (var i = 0; i < 12; i++) {
+      await previousDay(tester);
+    }
+    expect(find.text('Thu, 26 Feb 2026'), findsOneWidget);
+
+    await goToToday(tester);
+
+    expectDay(today, '250 ml');
+  });
+
+  testWidgets('AC-01.5 "Today" means the date at the moment of the tap', (
+    tester,
+  ) async {
+    final clock = FixedClock();
+    await pumpApp(tester, testServices(clock: clock));
+
+    // Midnight passes while the app is open.
+    clock.nowUtc = DateTime.utc(2026, 3, 11, 9);
+    await goToToday(tester);
+
+    expect(find.text(wednesday), findsOneWidget);
+  });
+
+  testWidgets('AC-01.5 a date from the date picker shows that day', (
+    tester,
+  ) async {
+    await pumpApp(tester, await threeDays());
+
+    await press(tester, find.text(today));
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await press(tester, find.text('9'));
+    await press(tester, find.text('OK'));
+
+    expect(find.byType(DatePickerDialog), findsNothing);
+    expectDay(monday, '200 ml');
+  });
+
+  testWidgets('closing the date picker keeps the day', (tester) async {
+    await pumpApp(tester, await threeDays());
+
+    await press(tester, find.text(today));
+    await press(tester, find.text('9'));
+    await press(tester, find.text('Cancel'));
+
+    expectDay(today, '250 ml');
+  });
+
+  testWidgets('a day with no records says "Nothing logged"', (tester) async {
+    final services = testServices();
+    await drink(services, 10, 8, 250);
+    await pumpApp(tester, services);
+    expect(find.text(Strings.nothingLogged), findsNothing);
+
+    await previousDay(tester);
+
+    expect(find.text(Strings.nothingLogged), findsOneWidget);
+    expect(find.text('250 ml'), findsNothing);
+  });
+
+  testWidgets('another day never shows the previous day\'s records', (
+    tester,
+  ) async {
+    await pumpApp(tester, await threeDays());
+
+    await tester.tap(find.byTooltip(Strings.previousDay));
+    // The first frame of the new day, before its records have arrived.
+    await tester.pump();
+
+    expect(find.text(monday), findsOneWidget);
+    expect(find.text('250 ml'), findsNothing);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the timeline is in time order and follows changes', (
+    tester,
+  ) async {
+    final services = testServices();
+    await pumpApp(tester, services);
+    expect(find.text(Strings.nothingLogged), findsOneWidget);
+
+    await drink(services, 10, 12, 500);
+    await drink(services, 10, 7, 330);
+    await tester.pumpAndSettle();
+
+    expect(textsIn<TimelineList>(tester), [
+      'Water',
+      '330 ml',
+      '07:00',
+      'Water',
+      '500 ml',
+      '12:00',
+    ]);
+  });
+
+  testWidgets('the dashboard fits an iPhone 16 Pro with large text', (
+    tester,
+  ) async {
+    // 393 x 852 points at 3 pixels per point, text twice the normal size.
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final services = testServices();
+    await drink(services, 10, 8, 250);
+
+    // Anything that does not fit fails the test by itself.
+    await pumpApp(tester, services);
+
+    expect(find.text(today), findsOneWidget);
+    expect(find.text('250 ml'), findsOneWidget);
+  });
+}

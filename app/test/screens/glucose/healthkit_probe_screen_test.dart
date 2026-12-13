@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:integrated_health_tracker/app.dart';
 import 'package:integrated_health_tracker/platform/healthkit_adapter.dart';
 import 'package:integrated_health_tracker/screens/glucose/healthkit_probe_screen.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
 import '../../test_support/fake_health.dart';
+import '../../test_support/test_app.dart';
 
 void main() {
   final now = DateTime(2026, 3, 10, 12);
@@ -33,7 +33,7 @@ void main() {
   testWidgets('opens from Settings and says "not available" on the PC', (
     tester,
   ) async {
-    await tester.pumpWidget(const HealthTrackerApp());
+    await pumpApp(tester, testServices());
     await tester.tap(find.text(Strings.tabSettings));
     await tester.pumpAndSettle();
 

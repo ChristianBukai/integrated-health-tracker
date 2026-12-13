@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 /// ALL user-visible text of the app, in English (DESIGN §16, review R-07).
 ///
 /// Screens never write their own text; they use these constants. The safety
@@ -11,8 +13,31 @@ abstract final class Strings {
   static const tabSummaries = 'Summaries';
   static const tabSettings = 'Settings';
 
+  // Opening the database (SPEC §10.2).
+  static const openDataFailed = "Couldn't open your data.";
+  static const tryAgain = 'Try again';
+
+  // Dashboard: the date header and the timeline.
+  static const goToToday = 'Today';
+  static const previousDay = 'Previous day';
+  static const nextDay = 'Next day';
+  static const chooseDate = 'Choose a date';
+  static const nothingLogged = 'Nothing logged';
+
+  /// A day, for example "Tue, 10 Mar 2026".
+  static String day(DateTime day) =>
+      DateFormat('EEE, d MMM yyyy', 'en_US').format(day);
+
+  /// A time of day on the 24-hour clock, for example "08:05".
+  static String timeOfDay(DateTime time) =>
+      DateFormat('HH:mm', 'en_US').format(time);
+
+  // Timeline items.
+  static const typeWater = 'Water';
+  static String waterAmount(int ml) =>
+      '${NumberFormat.decimalPattern('en_US').format(ml)} ml';
+
   // Placeholder screens, replaced by later build steps.
-  static const todayPlaceholder = 'Your daily timeline will appear here.';
   static const summariesPlaceholder =
       'Weekly and monthly summaries will appear here.';
   static const settingsPlaceholder = 'Your settings will appear here.';

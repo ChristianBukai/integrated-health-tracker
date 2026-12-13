@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../strings.dart';
+import 'dashboard/dashboard_screen.dart';
 import 'settings/settings_screen.dart';
 
 /// The frame around the main screens: a bottom navigation bar with the tabs
@@ -23,10 +24,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _selectedTab,
         children: const [
-          _PlaceholderScreen(
-            title: Strings.tabToday,
-            message: Strings.todayPlaceholder,
-          ),
+          DashboardScreen(),
           _PlaceholderScreen(
             title: Strings.tabSummaries,
             message: Strings.summariesPlaceholder,
@@ -59,8 +57,8 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-/// Stands in for the Today and Summaries screens until their build steps
-/// (DESIGN §18 steps 4 and 18).
+/// Stands in for the Summaries screen until its build step
+/// (DESIGN §18 step 18).
 class _PlaceholderScreen extends StatelessWidget {
   const _PlaceholderScreen({required this.title, required this.message});
 

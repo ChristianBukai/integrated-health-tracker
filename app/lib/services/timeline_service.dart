@@ -1,0 +1,76 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../data/repositories/water_repository.dart';
+import '../models/timeline_item.dart';
+
+/// Gathers one day's records of every type into a single sorted list
+/// (DESIGN §3).
+class TimelineService {
+  TimelineService(this._water);
+
+  final WaterRepository _water;
+
+  /// The items of one `local_date` (`YYYY-MM-DD`), in time order. A new list
+  /// arrives after every change.
+  ///
+  /// Only the types in [visibleTypes] are included; null means all of them.
+  Stream<List<TimelineItem>> watchDay(
+    String localDate, {
+    Set<TimelineItemType>? visibleTypes,
+  }) {
+    // One stream per record type. Later build steps add theirs.
+    final perType = <Stream<List<TimelineItem>>>[
+      _water
+          .watchByDate(localDate)
+          .map((entries) => [for (final entry in entries) WaterItem(entry)]),
+    ];
+    return latestOfEach(perType).map(
+      (lists) => [
+        for (final list in lists)
+          for (final item in list)
+            if (visibleTypes == null || visibleTypes.contains(item.type)) item,
+      ]..sort(compareTimelineItems),
+    );
+  }
+}
+
+/// The order of a day (DESIGN §6.6, rule 4): sort time, then creation time,
+/// then ID.
+int compareTimelineItems(TimelineItem a, TimelineItem b) {
+  var result = a.sortTimeUtc.compareTo(b.sortTimeUtc);
+  if (result == 0) result = a.createdAtUtc.compareTo(b.createdAtUtc);
+  if (result == 0) result = a.id.compareTo(b.id);
+  return result;
+}
+
+/// Merges several streams: each event holds the latest value of every source,
+/// in the order of [sources]. The first event comes once all have delivered.
+@visibleForTesting
+Stream<List<T>> latestOfEach<T>(List<Stream<T>> sources) {
+  return Stream.multi((controller) {
+    final latest = <int, T>{};
+    var finished = 0;
+    final subscriptions = [
+      for (var index = 0; index < sources.length; index++)
+        sources[index].listen(
+          (value) {
+            latest[index] = value;
+            if (latest.length == sources.length) {
+              controller.add([
+                for (var i = 0; i < sources.length; i++) latest[i] as T,
+              ]);
+            }
+          },
+          onError: controller.addError,
+          onDone: () {
+            if (++finished == sources.length) controller.close();
+          },
+        ),
+    ];
+    controller.onCancel = () => Future.wait([
+      for (final subscription in subscriptions) subscription.cancel(),
+    ]);
+  });
+}

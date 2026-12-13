@@ -1,0 +1,208 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
+import 'package:integrated_health_tracker/models/timeline_item.dart';
+import 'package:integrated_health_tracker/services/timeline_service.dart';
+import 'package:integrated_health_tracker/strings.dart';
+
+import '../test_support/fixed_clock.dart';
+import '../test_support/test_database.dart';
+
+void main() {
+  late FixedClock clock;
+  late WaterRepository water;
+  late TimelineService timeline;
+
+  setUp(() {
+    clock = FixedClock(nowUtc: DateTime.utc(2026, 3, 31, 12));
+    water = WaterRepository(inMemoryDatabase(), clock);
+    timeline = TimelineService(water);
+  });
+
+  /// Saves an entry at a wall time. The amount tells entries apart.
+  Future<WaterIntake> drink(DateTime wallTime, [int amountMl = 250]) =>
+      water.save(enteredTime: wallTime, amountMl: amountMl);
+
+  Future<List<String>> timesOn(String localDate) async => [
+    for (final item in await timeline.watchDay(localDate).first)
+      Strings.timeOfDay(item.time),
+  ];
+
+  List<int> amounts(List<TimelineItem> items) => [
+    for (final item in items) (item as WaterItem).entry.amountMl,
+  ];
+
+  test('AC-01.2 records at 12:30, 07:15 and 19:00 are listed as 07:15, 12:30, '
+      '19:00', () async {
+    for (final (hour, minute) in [(12, 30), (7, 15), (19, 0)]) {
+      await drink(DateTime.utc(2026, 3, 10, hour, minute));
+    }
+
+    expect(await timesOn('2026-03-10'), ['07:15', '12:30', '19:00']);
+  });
+
+  test('AC-01.3 of two records with the same time, the one created first is '
+      'listed first', () async {
+    final eight = DateTime.utc(2026, 3, 10, 8);
+    // The amounts are chosen so that sorting by amount would not pass.
+    for (final (second, amount) in [(1, 500), (2, 250), (3, 330)]) {
+      clock.nowUtc = DateTime.utc(2026, 3, 31, 12, 0, second);
+      await drink(eight, amount);
+    }
+
+    final items = await timeline.watchDay('2026-03-10').first;
+
+    expect(amounts(items), [500, 250, 330]);
+  });
+
+  test('records with the same time and creation time are sorted by ID', () {
+    WaterItem item(String id) => WaterItem(
+      WaterIntake(
+        id: id,
+        occurredAtUtc: 1000,
+        utcOffsetMin: 0,
+        timeZone: 'Europe/London',
+        localDate: '1970-01-01',
+        createdAtUtc: 2000,
+        updatedAtUtc: 2000,
+        source: 'manual',
+        amountMl: 250,
+      ),
+    );
+
+    final items = [item('b'), item('c'), item('a')]..sort(compareTimelineItems);
+
+    expect([for (final item in items) item.id], ['a', 'b', 'c']);
+  });
+
+  test('AC-01.9 a record saved at 08:00 in Bratislava still shows 08:00 on its '
+      'day after the phone moves to London', () async {
+    await drink(DateTime.utc(2026, 3, 10, 8));
+
+    clock.zone = TestZone.london;
+
+    expect(await timesOn('2026-03-10'), ['08:00']);
+    expect(await timesOn('2026-03-09'), isEmpty);
+    expect(await timesOn('2026-03-11'), isEmpty);
+  });
+
+  // In the EU the clocks jump from 02:00 to 03:00 on 29 March 2026.
+  test('AC-01.10 records around the clock change of 2026-03-29 each appear '
+      'exactly once, at the time entered', () async {
+    for (final entered in [
+      DateTime.utc(2026, 3, 30, 0, 0),
+      DateTime.utc(2026, 3, 29, 23, 59),
+      DateTime.utc(2026, 3, 29, 3, 0),
+      DateTime.utc(2026, 3, 29, 1, 59),
+      DateTime.utc(2026, 3, 29, 0, 0),
+      DateTime.utc(2026, 3, 28, 23, 59),
+      DateTime.utc(2026, 3, 28, 2, 30),
+    ]) {
+      await drink(entered);
+    }
+
+    expect(await timesOn('2026-03-28'), ['02:30', '23:59']);
+    expect(await timesOn('2026-03-29'), ['00:00', '01:59', '03:00', '23:59']);
+    expect(await timesOn('2026-03-30'), ['00:00']);
+  });
+
+  test('a time in the skipped hour stays on its day, as entered', () async {
+    await drink(DateTime.utc(2026, 3, 29, 2, 30));
+
+    expect(await timesOn('2026-03-29'), ['02:30']);
+  });
+
+  test('the day is delivered again after every change', () async {
+    final expectation = expectLater(
+      timeline.watchDay('2026-03-10').map(amounts),
+      emitsInOrder([
+        isEmpty,
+        [250],
+        [500],
+        isEmpty,
+      ]),
+    );
+    await pumpEventQueue();
+
+    final entry = await drink(DateTime.utc(2026, 3, 10, 8));
+    await pumpEventQueue();
+    await water.update(
+      entry.id,
+      enteredTime: DateTime.utc(2026, 3, 10, 8),
+      amountMl: 500,
+    );
+    await pumpEventQueue();
+    await water.delete(entry.id);
+
+    await expectation;
+  });
+
+  test(
+    'only the visible types are listed, and hiding deletes nothing',
+    () async {
+      await drink(DateTime.utc(2026, 3, 10, 8));
+
+      expect(
+        await timeline.watchDay('2026-03-10', visibleTypes: {}).first,
+        isEmpty,
+      );
+      expect(
+        await timeline
+            .watchDay('2026-03-10', visibleTypes: {TimelineItemType.water})
+            .first,
+        hasLength(1),
+      );
+      expect(await timeline.watchDay('2026-03-10').first, hasLength(1));
+    },
+  );
+
+  group('merging the streams of several record types', () {
+    test('waits for all of them, then follows each', () async {
+      final first = StreamController<String>();
+      final second = StreamController<String>();
+      final events = <List<String>>[];
+      var done = false;
+      latestOfEach([first.stream, second.stream])
+          .listen(events.add, onDone: () => done = true);
+
+      second.add('b1');
+      await pumpEventQueue();
+      expect(events, isEmpty);
+
+      first.add('a1');
+      await pumpEventQueue();
+      second.add('b2');
+      await pumpEventQueue();
+
+      expect(events, [
+        ['a1', 'b1'],
+        ['a1', 'b2'],
+      ]);
+
+      await first.close();
+      await pumpEventQueue();
+      expect(done, isFalse);
+      await second.close();
+      await pumpEventQueue();
+      expect(done, isTrue);
+    });
+
+    test('passes errors on and stops listening when cancelled', () async {
+      final first = StreamController<String>();
+      final second = StreamController<String>();
+      final errors = <Object>[];
+      final subscription = latestOfEach([first.stream, second.stream])
+          .listen((_) {}, onError: errors.add);
+
+      first.addError('synthetic failure');
+      await pumpEventQueue();
+      expect(errors, ['synthetic failure']);
+
+      await subscription.cancel();
+      expect(first.hasListener, isFalse);
+      expect(second.hasListener, isFalse);
+    });
+  });
+}

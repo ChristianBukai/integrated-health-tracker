@@ -1,0 +1,73 @@
+import 'package:flutter/widgets.dart';
+
+import 'data/database.dart';
+import 'data/repositories/settings_repository.dart';
+import 'data/repositories/water_repository.dart';
+import 'platform/healthkit_adapter.dart';
+import 'services/clock.dart';
+import 'services/timeline_service.dart';
+
+/// Everything the screens work with: the database, the repositories, the
+/// services and the platform adapters (DESIGN §2.1).
+class AppServices {
+  AppServices({
+    required this.database,
+    this.clock = const SystemClock(),
+    HealthKitAdapter? healthKit,
+  }) : healthKit = healthKit ?? HealthKitAdapter();
+
+  /// Opens the database and builds the services around it.
+  ///
+  /// If the database cannot be opened, the error is passed on. The file is
+  /// only closed: it is never deleted, reset or recreated (DESIGN §9.2).
+  static Future<AppServices> open(
+    AppDatabase Function() createDatabase, {
+    Clock clock = const SystemClock(),
+    HealthKitAdapter? healthKit,
+  }) async {
+    final database = createDatabase();
+    final services = AppServices(
+      database: database,
+      clock: clock,
+      healthKit: healthKit,
+    );
+    try {
+      // drift opens the file only on the first query, so make one now.
+      await services.settings.get();
+    } catch (_) {
+      try {
+        await database.close();
+      } catch (_) {
+        // Closing what never opened can fail again with the same error.
+      }
+      rethrow;
+    }
+    return services;
+  }
+
+  final AppDatabase database;
+  final Clock clock;
+  final HealthKitAdapter healthKit;
+
+  late final SettingsRepository settings = SettingsRepository(database);
+  late final WaterRepository water = WaterRepository(database, clock);
+  late final TimelineService timeline = TimelineService(water);
+}
+
+/// Makes the [AppServices] available to every screen below it.
+class ServicesScope extends InheritedWidget {
+  const ServicesScope({
+    super.key,
+    required this.services,
+    required super.child,
+  });
+
+  final AppServices services;
+
+  static AppServices of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ServicesScope>()!.services;
+
+  @override
+  bool updateShouldNotify(ServicesScope oldWidget) =>
+      services != oldWidget.services;
+}
