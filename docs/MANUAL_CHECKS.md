@@ -39,17 +39,17 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 
 ## After step 5: data survives
 
-- [ ] **MC-05:** Log a water entry.
+- [x] **MC-05:** Log a water entry.
   1. Force-quit the app (swipe it away) and reopen it. The entry is still there.
   2. Restart the phone and open the app. The entry is still there.
-  - Date / note:
+  - Date / note: 2026-12-13. **Pass.** The water entry was still there after a force-quit and after a phone restart.
 - [ ] **MC-06:** Build and sideload the newer build over the old one. The entries are still there. Repeat after the next 7-day re-sign.
-  - Date / note:
-- [ ] **MC-07:**
+  - Date / note: 2026-12-13. *Not tested yet.* Installing the step-5 build kept the Apple Health connection (no need to connect again). No entries were there right after installing, as expected: versions before step 5 had no way to add any.
+- [x] **MC-07:**
   1. Log water at 08:00 today.
   2. In Settings → General → Date & Time, switch "Set Automatically" off, pick another time zone (for example London) and open the app. The entry still shows **08:00** on the same day.
   3. Switch "Set Automatically" back on.
-  - Date / note:
+  - Date / note: 2026-12-13. **Pass.** The entry's time did not change after changing the time zone.
 
 ## After steps 13 and 17: speed
 
