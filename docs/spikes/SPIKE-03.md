@@ -1,6 +1,6 @@
 # SPIKE-03 — Storage verification (SQLite through `drift`)
 
-> **Status (2026-12-13): the Windows part passed (step 3). The iPhone part is partly done (step 5): data survives a force-quit and a phone restart. The reinstall is still open.**
+> **Status (2026-12-13): the Windows part passed (step 3). The iPhone part is nearly done: data survives a force-quit, a phone restart and installing a newer build. The weekly re-sign is still open.**
 > Question (EPICS_AND_USER_STORIES §2): the database is chosen (DESIGN §9). Does it work in Windows tests, and does data survive a force-quit, a phone restart and the weekly reinstall on the iPhone?
 > Checklist: DESIGN §9.2, "SPIKE-03 checks".
 
@@ -12,7 +12,7 @@
 | 1b | A transaction that fails is rolled back completely | ✅ `T-S3.1 a failed transaction is rolled back completely` | 2026-12-13 |
 | 1c | Close and reopen a database **file**; the data is intact | ✅ `AC-25.1` tests, for water entries and settings | 2026-12-13 |
 | 2a | On the iPhone: data survives a force-quit and a phone restart (MC-05) | ✅ The water entry was still there after both | 2026-12-13 |
-| 2b | On the iPhone: data survives a newer build and the weekly re-sign (MC-06) | Not tested yet. Needs a newer build installed after entries exist | |
+| 2b | On the iPhone: data survives a newer build and the weekly re-sign (MC-06) | ◐ Newer build passed (entries still there). Weekly re-sign not tested yet | 2026-12-13 |
 | 3 | A day with ~300 glucose readings and ~30 records opens in under 2 s (MC-13) | Not tested yet (step 17) | |
 
 ## What we learned (Windows part)
@@ -25,4 +25,5 @@
 ## What we learned (iPhone part, so far)
 
 - A water entry is still there after a force-quit and after a phone restart.
+- Entries survive installing a newer build over the old one, without deleting the app.
 - An entry keeps its time when the phone's time zone changes (MC-07).
