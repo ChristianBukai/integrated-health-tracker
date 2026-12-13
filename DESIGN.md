@@ -871,7 +871,7 @@ flowchart LR
 | `drift_flutter` | 0.3.1 | Opens the database file on iOS/Windows | 3 |
 | `drift_dev` (dev) | 2.35.3 | drift code generation and schema snapshots | 3 |
 | `build_runner` (dev) | 2.17.1 | Runs the code generation | 3 |
-| `uuid` | 4.6.0 | Record IDs | 3 |
+| `uuid` | 4.7.0 | Record IDs. Changed from 4.6.0 on 2026-12-13 (owner): `health` already brings in 4.7.0. | 3 |
 | `flutter_timezone` | 5.1.1 | The phone's IANA time-zone name | 3 |
 | `intl` | 0.20.3 | Date and number formatting | 4 |
 | `fl_chart` | 1.3.2 | Glucose and weight charts | 17 (25 for weight) |
