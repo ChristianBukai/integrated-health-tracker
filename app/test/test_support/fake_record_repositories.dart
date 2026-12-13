@@ -1,0 +1,129 @@
+import 'dart:async';
+
+import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
+
+/// Lets a test hold back a fake repository's writes or make them fail.
+mixin ControlledWrites {
+  /// While true, every write fails as the real one does when the database
+  /// cannot be written.
+  bool failing = false;
+
+  /// While set, a write waits for it, as if the database were slow.
+  Completer<void>? hold;
+
+  int saveCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
+
+  Future<void> beforeWrite() async {
+    await hold?.future;
+    if (failing) throw const SaveFailed();
+  }
+}
+
+/// The real insulin repository, with [ControlledWrites].
+class FakeInsulinRepository extends InsulinRepository with ControlledWrites {
+  FakeInsulinRepository(super.database, super.clock);
+
+  @override
+  Future<InsulinEvent> save({
+    required DateTime enteredTime,
+    required double units,
+    String? insulinType,
+    String? notes,
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.save(
+      enteredTime: enteredTime,
+      units: units,
+      insulinType: insulinType,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<InsulinEvent> update(
+    String id, {
+    required DateTime enteredTime,
+    required double units,
+    String? insulinType,
+    String? notes,
+  }) async {
+    updateCalls++;
+    await beforeWrite();
+    return super.update(
+      id,
+      enteredTime: enteredTime,
+      units: units,
+      insulinType: insulinType,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleteCalls++;
+    await beforeWrite();
+    return super.delete(id);
+  }
+}
+
+/// The real exercise repository, with [ControlledWrites].
+class FakeExerciseRepository extends ExerciseRepository with ControlledWrites {
+  FakeExerciseRepository(super.database, super.clock);
+
+  @override
+  Future<ExerciseSession> save({
+    required DateTime enteredTime,
+    required String activityType,
+    required int durationMin,
+    String? customName,
+    String? intensity,
+    String? notes,
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.save(
+      enteredTime: enteredTime,
+      activityType: activityType,
+      durationMin: durationMin,
+      customName: customName,
+      intensity: intensity,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<ExerciseSession> update(
+    String id, {
+    required DateTime enteredTime,
+    required String activityType,
+    required int durationMin,
+    String? customName,
+    String? intensity,
+    String? notes,
+  }) async {
+    updateCalls++;
+    await beforeWrite();
+    return super.update(
+      id,
+      enteredTime: enteredTime,
+      activityType: activityType,
+      durationMin: durationMin,
+      customName: customName,
+      intensity: intensity,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleteCalls++;
+    await beforeWrite();
+    return super.delete(id);
+  }
+}

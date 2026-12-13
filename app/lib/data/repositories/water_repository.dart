@@ -45,11 +45,8 @@ class WaterRepository {
     }),
   );
 
-  /// Replaces the values of the entry [id] and returns it as stored.
-  ///
-  /// The time columns are recalculated only if the date or time (to the
-  /// minute) differs from the stored one (DESIGN §6.6, rule 5). Otherwise
-  /// editing an amount after travelling would move the entry to another moment.
+  /// Replaces the values of the entry [id] and returns it as stored. The time
+  /// is kept if it was left as it was (see [changedRecordTime]).
   Future<WaterIntake> update(
     String id, {
     required DateTime enteredTime,
@@ -59,11 +56,12 @@ class WaterRepository {
     () => _db.transaction(() async {
       final stored = await getById(id);
       if (stored == null) throw StateError('No water entry to update.');
-      final unchanged = isSameMinute(
+      final time = await changedRecordTime(
         enteredTime,
-        wallTimeOf(stored.occurredAtUtc, stored.utcOffsetMin),
+        occurredAtUtc: stored.occurredAtUtc,
+        utcOffsetMin: stored.utcOffsetMin,
+        clock: _clock,
       );
-      final time = unchanged ? null : await recordTimeFor(enteredTime, _clock);
       final rows = await (_db.update(_db.waterIntakes)..where(_hasId(id)))
           .writeReturning(
             WaterIntakesCompanion(

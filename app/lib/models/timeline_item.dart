@@ -1,8 +1,9 @@
 import '../data/database.dart';
 import '../services/record_time.dart';
 
-/// The record types a timeline can show. Later build steps add theirs.
-enum TimelineItemType { water }
+/// The record types a timeline can show, in the order the add-entry chooser
+/// offers them. Later build steps add theirs.
+enum TimelineItemType { insulin, exercise, water }
 
 /// One record on a day's timeline, whatever its type (DESIGN §3).
 ///
@@ -25,6 +26,50 @@ sealed class TimelineItem {
 
   /// The time to show: the wall time as it was entered (DESIGN §6.6, rule 2).
   DateTime get time;
+}
+
+/// An insulin event the user recorded.
+final class InsulinItem extends TimelineItem {
+  const InsulinItem(this.event);
+
+  final InsulinEvent event;
+
+  @override
+  TimelineItemType get type => TimelineItemType.insulin;
+
+  @override
+  String get id => event.id;
+
+  @override
+  int get sortTimeUtc => event.occurredAtUtc;
+
+  @override
+  int get createdAtUtc => event.createdAtUtc;
+
+  @override
+  DateTime get time => wallTimeOf(event.occurredAtUtc, event.utcOffsetMin);
+}
+
+/// An exercise session, at its start time.
+final class ExerciseItem extends TimelineItem {
+  const ExerciseItem(this.session);
+
+  final ExerciseSession session;
+
+  @override
+  TimelineItemType get type => TimelineItemType.exercise;
+
+  @override
+  String get id => session.id;
+
+  @override
+  int get sortTimeUtc => session.occurredAtUtc;
+
+  @override
+  int get createdAtUtc => session.createdAtUtc;
+
+  @override
+  DateTime get time => wallTimeOf(session.occurredAtUtc, session.utcOffsetMin);
 }
 
 /// Water the user drank.

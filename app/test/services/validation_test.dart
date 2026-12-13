@@ -151,7 +151,8 @@ void main() {
     expect(Validation.notes('a' * 501), 'Keep notes under 500 characters.');
   });
 
-  test('SPEC 10.1 insulin amount', () {
+  test('AC-14.2 an insulin amount that is empty, 0, negative or above 100 is '
+      'refused', () {
     const message = 'Enter an amount between 0 and 100 units.';
     for (final text in ['', '0', '-1', '100.1']) {
       expect(Validation.insulinUnits(text), message, reason: text);
@@ -160,7 +161,8 @@ void main() {
     expect(Validation.insulinUnits('100'), isNull);
   });
 
-  test('SPEC 10.1 exercise duration', () {
+  test('AC-15.2 an exercise duration below 1 or above 600 minutes is '
+      'refused', () {
     const message = 'Enter a duration between 1 and 600 minutes.';
     for (final text in ['0', '-5', '601', '30.5']) {
       expect(Validation.exerciseMinutes(text), message, reason: text);

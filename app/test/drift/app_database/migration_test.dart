@@ -1,0 +1,166 @@
+// Migration tests (DESIGN §17.1). First written by
+// `dart run drift_dev make-migrations`, which leaves this file alone once it
+// exists; the data below is filled in by hand. The files in `generated/` are
+// rewritten by that command. All data is synthetic.
+import 'package:drift/drift.dart';
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/data/database.dart';
+
+import 'generated/schema.dart';
+import 'generated/schema_v1.dart' as v1;
+import 'generated/schema_v2.dart' as v2;
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late SchemaVerifier verifier;
+
+  setUpAll(() {
+    verifier = SchemaVerifier(GeneratedHelper());
+  });
+
+  group('every older version upgrades to every newer one', () {
+    const versions = GeneratedHelper.versions;
+    for (final (i, fromVersion) in versions.indexed) {
+      group('from $fromVersion', () {
+        for (final toVersion in versions.skip(i + 1)) {
+          test(
+            'AC-25.7 to $toVersion gives the tables of that version',
+            () async {
+              final schema = await verifier.schemaAt(fromVersion);
+              final db = AppDatabase(schema.newConnection());
+              await verifier.migrateAndValidate(db, toVersion);
+              await db.close();
+            },
+          );
+        }
+      });
+    }
+  });
+
+  test('AC-25.7 the upgrade from version 1 to 2 keeps every water entry and '
+      'the settings', () async {
+    // 10 March 2026, 07:00 and 11:00 UTC.
+    const eight = 1773126000000;
+    const noon = 1773140400000;
+    const oldWater = [
+      v1.WaterIntakesData(
+        id: 'synthetic-1',
+        occurredAtUtc: eight,
+        utcOffsetMin: 60,
+        timeZone: 'Europe/Bratislava',
+        localDate: '2026-03-10',
+        createdAtUtc: eight,
+        updatedAtUtc: eight,
+        source: 'manual',
+        notes: 'Glass',
+        amountMl: 250,
+      ),
+      v1.WaterIntakesData(
+        id: 'synthetic-2',
+        occurredAtUtc: noon,
+        utcOffsetMin: 60,
+        timeZone: 'Europe/Bratislava',
+        localDate: '2026-03-10',
+        createdAtUtc: noon,
+        updatedAtUtc: noon,
+        source: 'manual',
+        amountMl: 500,
+      ),
+    ];
+    // Not the default values, so that adding the defaults again would show.
+    const oldSettings = [
+      v1.AppSettingsData(
+        id: 1,
+        glucoseUnit: 'mmol_l',
+        weightUnit: 'lb',
+        waterUnit: 'fl_oz',
+        disclaimerAccepted: 1,
+        healthConnectAttempted: 1,
+        notificationsRequested: 1,
+      ),
+    ];
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 1,
+      newVersion: 2,
+      createOld: v1.DatabaseAtV1.new,
+      createNew: v2.DatabaseAtV2.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.waterIntakes, oldWater);
+        batch.insertAll(oldDb.appSettings, oldSettings);
+      },
+      validateItems: (newDb) async {
+        final water = await newDb.select(newDb.waterIntakes).get();
+        expect(
+          [for (final row in water) row.toJson()],
+          [for (final row in oldWater) row.toJson()],
+        );
+        final settings = await newDb.select(newDb.appSettings).get();
+        expect(
+          [for (final row in settings) row.toJson()],
+          [for (final row in oldSettings) row.toJson()],
+        );
+        expect(await newDb.select(newDb.insulinEvents).get(), isEmpty);
+        expect(await newDb.select(newDb.exerciseSessions).get(), isEmpty);
+      },
+    );
+  });
+
+  test('AC-25.7 an upgraded database refuses the same values as a new one, and '
+      'is marked as version 2', () async {
+    final schema = await verifier.schemaAt(1);
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 2);
+    const columns =
+        'id, occurred_at_utc, utc_offset_min, time_zone, local_date, '
+        'created_at_utc, updated_at_utc, source';
+    const common = "'x', 0, 0, 'Europe/London', '2026-03-10', 0, 0, 'manual'";
+
+    for (final insert in [
+      'INSERT INTO insulin_events ($columns, units) VALUES ($common, 0)',
+      'INSERT INTO insulin_events ($columns, units) VALUES ($common, 100.5)',
+      'INSERT INTO exercise_sessions ($columns, activity_type, duration_min) '
+          "VALUES ($common, 'swimming', 30)",
+      'INSERT INTO exercise_sessions ($columns, activity_type, duration_min) '
+          "VALUES ($common, 'cardio', 601)",
+    ]) {
+      await expectLater(db.customStatement(insert), throwsA(anything));
+    }
+    final version = await db.customSelect('PRAGMA user_version').getSingle();
+
+    expect(version.read<int>('user_version'), 2);
+    await db.close();
+  });
+
+  test('AC-25.7 an upgrade that fails part of the way changes nothing', () async {
+    final schema = await verifier.schemaAt(1);
+    schema.rawDatabase
+      ..execute(
+        'INSERT INTO water_intakes (id, occurred_at_utc, utc_offset_min, '
+        'time_zone, local_date, created_at_utc, updated_at_utc, source, '
+        "amount_ml) VALUES ('kept', 0, 0, 'Europe/London', '2026-03-10', 0, 0, "
+        "'manual', 250)",
+      )
+      // In the way of the upgrade's last statement.
+      ..execute(
+        'CREATE INDEX exercise_sessions_local_date ON water_intakes (amount_ml)',
+      );
+    final db = AppDatabase(schema.newConnection());
+
+    await expectLater(db.select(db.waterIntakes).get(), throwsA(anything));
+    await db.close();
+
+    final raw = schema.rawDatabase;
+    expect(
+      raw.select(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
+        "('insulin_events', 'exercise_sessions')",
+      ),
+      isEmpty,
+    );
+    expect(raw.select('PRAGMA user_version').single['user_version'], 1);
+    expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
+  });
+}

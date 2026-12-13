@@ -32,6 +32,11 @@ class AddEntryChooser extends StatelessWidget {
 
   Widget _tile(BuildContext context, TimelineItemType type) {
     final (icon, label) = switch (type) {
+      TimelineItemType.insulin => (
+        Icons.vaccines_outlined,
+        Strings.typeInsulin,
+      ),
+      TimelineItemType.exercise => (Icons.fitness_center, Strings.typeExercise),
       TimelineItemType.water => (Icons.water_drop_outlined, Strings.typeWater),
     };
     return ListTile(

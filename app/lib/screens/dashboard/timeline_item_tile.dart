@@ -17,6 +17,23 @@ class TimelineItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     // The type is named in words as well, not only shown as an icon.
     final (icon, type, details) = switch (item) {
+      InsulinItem(:final event) => (
+        Icons.vaccines_outlined,
+        Strings.typeInsulin,
+        Strings.details([
+          Strings.insulinAmount(event.units),
+          event.insulinType,
+        ]),
+      ),
+      ExerciseItem(:final session) => (
+        Icons.fitness_center,
+        Strings.typeExercise,
+        Strings.details([
+          // The user's own name for it, or else its type.
+          session.customName ?? Strings.activityTypes[session.activityType],
+          Strings.duration(session.durationMin),
+        ]),
+      ),
       WaterItem(:final entry) => (
         Icons.water_drop_outlined,
         Strings.typeWater,

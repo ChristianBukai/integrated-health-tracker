@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/exercise_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
@@ -15,9 +17,8 @@ void main() {
   final addButton = find.widgetWithText(FloatingActionButton, Strings.add);
 
   // This grows with each record type, up to the seven of AC-03.1 (step 10).
-  testWidgets('AC-03.1 on any day, "Add" opens a chooser that offers water', (
-    tester,
-  ) async {
+  testWidgets('AC-03.1 on any day, "Add" opens a chooser that offers insulin, '
+      'exercise and water', (tester) async {
     await pumpApp(tester, testServices());
 
     for (final direction in [
@@ -32,7 +33,11 @@ void main() {
       await press(tester, addButton);
 
       expect(find.byType(AddEntryChooser), findsOneWidget);
-      expect(textsIn<AddEntryChooser>(tester), ['Water']);
+      expect(textsIn<AddEntryChooser>(tester), [
+        'Insulin',
+        'Exercise',
+        'Water',
+      ]);
 
       // Tapping outside the sheet closes it and opens no form.
       await tester.tapAt(const Offset(20, 20));
@@ -41,6 +46,27 @@ void main() {
       expect(find.byType(WaterForm), findsNothing);
     }
   });
+
+  for (final (name, form) in [
+    ('Insulin', InsulinForm),
+    ('Exercise', ExerciseForm),
+    ('Water', WaterForm),
+  ]) {
+    testWidgets('AC-03.1 choosing "$name" opens its form', (tester) async {
+      await pumpApp(tester, testServices());
+      await press(tester, addButton);
+
+      await press(
+        tester,
+        find.descendant(
+          of: find.byType(AddEntryChooser),
+          matching: find.text(name),
+        ),
+      );
+
+      expect(find.byType(form), findsOneWidget);
+    });
+  }
 
   testWidgets('AC-03.1 the "Add" button stays visible below a long day', (
     tester,

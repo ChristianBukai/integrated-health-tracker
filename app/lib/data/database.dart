@@ -1,7 +1,10 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'database.steps.dart';
 import 'tables/common.dart';
+import 'tables/exercise.dart';
+import 'tables/insulin.dart';
 import 'tables/settings.dart';
 import 'tables/water.dart';
 
@@ -12,7 +15,9 @@ part 'database.g.dart';
 /// The database is never reset or recreated. A step that changes the tables
 /// raises [schemaVersion] by one and adds an upgrade branch that only adds
 /// (DESIGN §9.2).
-@DriftDatabase(tables: [WaterIntakes, AppSettings])
+@DriftDatabase(
+  tables: [WaterIntakes, AppSettings, InsulinEvents, ExerciseSessions],
+)
 class AppDatabase extends _$AppDatabase {
   /// Tests pass an in-memory or temporary-file database here.
   AppDatabase(super.executor);
@@ -21,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -33,9 +38,29 @@ class AppDatabase extends _$AppDatabase {
         mode: InsertMode.insertOrIgnore,
       );
     }),
+    // Runs when the file was written by an older build. It all happens in one
+    // transaction: a failure leaves the database exactly as it was.
+    onUpgrade: (migrator, from, to) => transaction(() async {
+      await _upgradeSteps(migrator, from, to);
+      // drift writes the version only after this returns. Writing it here too
+      // saves the change and its number together, so that an app stopped in
+      // between does not try the same upgrade again.
+      await customStatement('PRAGMA user_version = $to');
+    }),
     beforeOpen: (details) async {
       // SQLite leaves foreign keys off unless asked (needed for cascades).
       await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+
+  /// One step per schema version. Each one only adds (DESIGN §9.2).
+  static final _upgradeSteps = stepByStep(
+    // Step 7: insulin and exercise.
+    from1To2: (migrator, schema) async {
+      await migrator.createTable(schema.insulinEvents);
+      await migrator.createTable(schema.exerciseSessions);
+      await migrator.createIndex(schema.insulinEventsLocalDate);
+      await migrator.createIndex(schema.exerciseSessionsLocalDate);
     },
   );
 }

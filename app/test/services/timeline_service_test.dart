@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/models/timeline_item.dart';
 import 'package:integrated_health_tracker/services/timeline_service.dart';
@@ -13,12 +15,17 @@ import '../test_support/test_database.dart';
 void main() {
   late FixedClock clock;
   late WaterRepository water;
+  late InsulinRepository insulin;
+  late ExerciseRepository exercise;
   late TimelineService timeline;
 
   setUp(() {
     clock = FixedClock(nowUtc: DateTime.utc(2026, 3, 31, 12));
-    water = WaterRepository(inMemoryDatabase(), clock);
-    timeline = TimelineService(water);
+    final database = inMemoryDatabase();
+    water = WaterRepository(database, clock);
+    insulin = InsulinRepository(database, clock);
+    exercise = ExerciseRepository(database, clock);
+    timeline = TimelineService(water, insulin, exercise);
   });
 
   /// Saves an entry at a wall time. The amount tells entries apart.
@@ -138,6 +145,63 @@ void main() {
 
     await expectation;
   });
+
+  test(
+    'AC-01.2 records of different types are listed in one time order',
+    () async {
+      await drink(DateTime.utc(2026, 3, 10, 19));
+      await exercise.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 7, 15),
+        activityType: 'walking',
+        durationMin: 30,
+      );
+      await insulin.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 12, 30),
+        units: 4,
+      );
+
+      final items = await timeline.watchDay('2026-03-10').first;
+
+      expect(
+        [for (final item in items) item.type],
+        [
+          TimelineItemType.exercise,
+          TimelineItemType.insulin,
+          TimelineItemType.water,
+        ],
+      );
+      expect(await timesOn('2026-03-10'), ['07:15', '12:30', '19:00']);
+      expect(await timesOn('2026-03-09'), isEmpty);
+    },
+  );
+
+  test(
+    'AC-01.3 across types too, the one created first is listed first',
+    () async {
+      final eight = DateTime.utc(2026, 3, 10, 8);
+      clock.nowUtc = DateTime.utc(2026, 3, 31, 12, 0, 1);
+      await insulin.save(enteredTime: eight, units: 4);
+      clock.nowUtc = DateTime.utc(2026, 3, 31, 12, 0, 2);
+      await drink(eight);
+      clock.nowUtc = DateTime.utc(2026, 3, 31, 12, 0, 3);
+      await exercise.save(
+        enteredTime: eight,
+        activityType: 'cardio',
+        durationMin: 30,
+      );
+
+      final items = await timeline.watchDay('2026-03-10').first;
+
+      expect(
+        [for (final item in items) item.type],
+        [
+          TimelineItemType.insulin,
+          TimelineItemType.water,
+          TimelineItemType.exercise,
+        ],
+      );
+    },
+  );
 
   test(
     'only the visible types are listed, and hiding deletes nothing',

@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 
@@ -34,13 +36,13 @@ void main() {
     ];
   }
 
-  group('schema version 1', () {
+  group('schema version 2', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 1);
+        expect(database.schemaVersion, 2);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -65,17 +67,52 @@ void main() {
       },
     );
 
+    test('has the insulin and exercise tables with the designed '
+        'columns', () async {
+      final database = inMemoryDatabase();
+      const common = [
+        'id TEXT',
+        'occurred_at_utc INTEGER',
+        'utc_offset_min INTEGER',
+        'time_zone TEXT',
+        'local_date TEXT',
+        'created_at_utc INTEGER',
+        'updated_at_utc INTEGER',
+        'source TEXT',
+        'notes TEXT?',
+      ];
+
+      expect(await columnsOf(database, 'insulin_events'), [
+        ...common,
+        'units REAL',
+        'insulin_type TEXT?',
+      ]);
+      expect(await columnsOf(database, 'exercise_sessions'), [
+        ...common,
+        'activity_type TEXT',
+        'custom_name TEXT?',
+        'duration_min INTEGER',
+        'intensity TEXT?',
+      ]);
+    });
+
     test('indexes local_date and switches foreign keys on', () async {
       final database = inMemoryDatabase();
 
-      final indexed = await database
-          .customSelect('PRAGMA index_info(water_intakes_local_date)')
-          .getSingle();
+      for (final table in [
+        'water_intakes',
+        'insulin_events',
+        'exercise_sessions',
+      ]) {
+        final indexed = await database
+            .customSelect('PRAGMA index_info(${table}_local_date)')
+            .getSingle();
+        expect(indexed.read<String>('name'), 'local_date');
+      }
       final foreignKeys = await database
           .customSelect('PRAGMA foreign_keys')
           .getSingle();
 
-      expect(indexed.read<String>('name'), 'local_date');
       expect(foreignKeys.read<int>('foreign_keys'), 1);
     });
 
@@ -154,6 +191,54 @@ void main() {
 
       expect(before, hasLength(2));
       expect(await second.select(second.waterIntakes).get(), before);
+    });
+
+    test('AC-25.1 insulin events are all present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = InsulinRepository(first, FixedClock());
+      await repository.save(
+        enteredTime: eight,
+        units: 4.5,
+        insulinType: 'Test type A',
+        notes: 'note',
+      );
+      await repository.save(enteredTime: eight, units: 6);
+      final before = await first.select(first.insulinEvents).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(before, hasLength(2));
+      expect(await second.select(second.insulinEvents).get(), before);
+    });
+
+    test('AC-25.1 exercise sessions are all present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = ExerciseRepository(first, FixedClock());
+      await repository.save(
+        enteredTime: eight,
+        activityType: 'other',
+        customName: 'Test activity',
+        durationMin: 30,
+        intensity: 'low',
+        notes: 'note',
+      );
+      await repository.save(
+        enteredTime: eight,
+        activityType: 'cardio',
+        durationMin: 45,
+      );
+      final before = await first.select(first.exerciseSessions).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(before, hasLength(2));
+      expect(await second.select(second.exerciseSessions).get(), before);
     });
 
     test('AC-25.1 settings are present and unchanged', () async {

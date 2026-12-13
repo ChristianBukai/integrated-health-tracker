@@ -6,10 +6,13 @@ import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_item_tile.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
 import 'package:integrated_health_tracker/screens/entry_detail/entry_detail_screen.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/exercise_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
+import '../../test_support/fake_record_repositories.dart';
 import '../../test_support/fake_water_repository.dart';
 import '../../test_support/fixed_clock.dart';
 import '../../test_support/test_app.dart';
@@ -479,6 +482,243 @@ void main() {
 
       expect(find.byType(EntryDetailScreen), findsNothing);
       expect(await stored(services), isEmpty);
+    });
+  });
+
+  group('insulin and exercise', () {
+    Finder dialogButton(String text) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, text),
+    );
+
+    Future<InsulinEvent> inject(AppServices services) => services.insulin.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 8),
+      units: 4.5,
+      insulinType: 'Test type A',
+      notes: 'With a meal',
+    );
+
+    Future<ExerciseSession> train(AppServices services) =>
+        services.exercise.save(
+          enteredTime: DateTime.utc(2026, 3, 10, 8),
+          activityType: 'strength',
+          customName: 'Test routine',
+          durationMin: 90,
+          intensity: 'low',
+          notes: 'Before work',
+        );
+
+    Future<List<InsulinEvent>> insulinRows(AppServices services) =>
+        services.database.select(services.database.insulinEvents).get();
+
+    Future<List<ExerciseSession>> exerciseRows(AppServices services) =>
+        services.database.select(services.database.exerciseSessions).get();
+
+    String typedIn(WidgetTester tester, String label) => tester
+        .widget<TextField>(find.widgetWithText(TextField, label))
+        .controller!
+        .text;
+
+    bool isChosen(WidgetTester tester, String name) => tester
+        .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, name))
+        .selected;
+
+    testWidgets('AC-01.7 the detail view of an insulin event shows everything '
+        'recorded', (tester) async {
+      final services = testServices();
+      await inject(services);
+
+      await openDetail(tester, services);
+
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Date',
+        today,
+        'Time',
+        '08:00',
+        'Amount',
+        '4.5 units',
+        'Insulin type or name',
+        'Test type A',
+        'Notes',
+        'With a meal',
+        'Edit',
+        'Delete',
+        'Insulin',
+      ]);
+    });
+
+    testWidgets('AC-01.7 the detail view of an exercise session shows '
+        'everything recorded', (tester) async {
+      final services = testServices();
+      await train(services);
+
+      await openDetail(tester, services);
+
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Date',
+        today,
+        'Start time',
+        '08:00',
+        'Activity type',
+        'Gym/strength',
+        'Name',
+        'Test routine',
+        'Duration',
+        '1 h 30 min',
+        'Intensity',
+        'Low',
+        'Notes',
+        'Before work',
+        'Edit',
+        'Delete',
+        'Exercise',
+      ]);
+    });
+
+    testWidgets('AC-26.1 an insulin event can be changed, and shows the new '
+        'values everywhere', (tester) async {
+      final services = testServices();
+      final saved = await inject(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      expect(typedIn(tester, Strings.amountLabel), '4.5');
+      expect(typedIn(tester, Strings.insulinTypeLabel), 'Test type A');
+      expect(typedIn(tester, Strings.notesLabel), 'With a meal');
+      await tester.enterText(amountField, '6');
+      await tester.enterText(
+        find.widgetWithText(TextField, Strings.insulinTypeLabel),
+        'Test type B',
+      );
+      await press(tester, saveButton);
+
+      expect(find.byType(InsulinForm), findsNothing);
+      expect(inDetail('6 units'), findsOneWidget);
+      expect(inDetail('Test type B'), findsOneWidget);
+      await back(tester);
+      expect(textsIn<TimelineList>(tester), [
+        'Insulin',
+        '6 units · Test type B',
+        '08:00',
+      ]);
+      final after = (await insulinRows(services)).single;
+      expect(after.id, saved.id);
+      expect(after.occurredAtUtc, saved.occurredAtUtc);
+    });
+
+    testWidgets('AC-26.1 an exercise session can be changed, and shows the new '
+        'values everywhere', (tester) async {
+      final services = testServices();
+      final saved = await train(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      expect(isChosen(tester, 'Gym/strength'), isTrue);
+      expect(isChosen(tester, 'Low'), isTrue);
+      expect(typedIn(tester, Strings.customNameLabel), 'Test routine');
+      expect(typedIn(tester, Strings.durationLabel), '90');
+      expect(typedIn(tester, Strings.notesLabel), 'Before work');
+      await press(tester, find.widgetWithText(ChoiceChip, 'Walking'));
+      await press(tester, find.widgetWithText(ChoiceChip, 'Low'));
+      await tester.enterText(
+        find.widgetWithText(TextField, Strings.customNameLabel),
+        '',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, Strings.durationLabel),
+        '20',
+      );
+      await press(tester, saveButton);
+
+      expect(find.byType(ExerciseForm), findsNothing);
+      expect(inDetail('Walking'), findsOneWidget);
+      expect(inDetail('20 min'), findsOneWidget);
+      expect(inDetail(Strings.customName), findsNothing);
+      expect(inDetail(Strings.intensityName), findsNothing);
+      await back(tester);
+      expect(textsIn<TimelineList>(tester), [
+        'Exercise',
+        'Walking · 20 min',
+        '08:00',
+      ]);
+      final after = (await exerciseRows(services)).single;
+      expect(after.id, saved.id);
+      expect(after.occurredAtUtc, saved.occurredAtUtc);
+    });
+
+    testWidgets(
+      'AC-26.2 an insulin event is deleted only after "Delete" in the '
+      'dialog',
+      (tester) async {
+        final services = testServices();
+        final saved = await inject(services);
+        await openDetail(tester, services);
+
+        await press(tester, deleteButton);
+        await press(tester, dialogButton(Strings.cancel));
+        expect(await insulinRows(services), [saved]);
+
+        await press(tester, deleteButton);
+        await press(tester, dialogButton(Strings.delete));
+        expect(find.byType(EntryDetailScreen), findsNothing);
+        expect(await insulinRows(services), isEmpty);
+        expect(find.text(Strings.nothingLogged), findsOneWidget);
+      },
+    );
+
+    testWidgets('AC-26.2 an exercise session is deleted only after "Delete" in '
+        'the dialog', (tester) async {
+      final services = testServices();
+      final saved = await train(services);
+      await openDetail(tester, services);
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.cancel));
+      expect(await exerciseRows(services), [saved]);
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+      expect(find.byType(EntryDetailScreen), findsNothing);
+      expect(await exerciseRows(services), isEmpty);
+      expect(find.text(Strings.nothingLogged), findsOneWidget);
+    });
+
+    testWidgets('AC-26.2 a failed delete of an insulin event keeps it', (
+      tester,
+    ) async {
+      late FakeInsulinRepository insulin;
+      final services = testServices(
+        insulin: (database, clock) =>
+            insulin = FakeInsulinRepository(database, clock),
+      );
+      final saved = await inject(services);
+      await openDetail(tester, services);
+      insulin.failing = true;
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      expect(find.text(Strings.deleteFailed), findsOneWidget);
+      expect(await insulinRows(services), [saved]);
+    });
+
+    testWidgets('AC-26.2 a failed delete of an exercise session keeps it', (
+      tester,
+    ) async {
+      late FakeExerciseRepository exercise;
+      final services = testServices(
+        exercise: (database, clock) =>
+            exercise = FakeExerciseRepository(database, clock),
+      );
+      final saved = await train(services);
+      await openDetail(tester, services);
+      exercise.failing = true;
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      expect(find.text(Strings.deleteFailed), findsOneWidget);
+      expect(await exerciseRows(services), [saved]);
     });
   });
 

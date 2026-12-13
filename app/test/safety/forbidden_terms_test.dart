@@ -153,7 +153,8 @@ int _readString(
 }
 
 void main() {
-  test('AC-29.4 no text in lib/strings.dart contains a forbidden term', () {
+  test('AC-29.4 AC-14.4 no text in lib/strings.dart contains a forbidden '
+      'term', () {
     final texts = stringsIn(File('lib/strings.dart').readAsStringSync());
 
     // Guards against passing only because nothing was read.

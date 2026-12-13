@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import 'data/tables/exercise.dart';
+
 /// ALL user-visible text of the app, in English (DESIGN §16, review R-07).
 ///
 /// Screens never write their own text; they use these constants. The safety
@@ -36,6 +38,24 @@ abstract final class Strings {
   static const typeWater = 'Water';
   static String waterAmount(int ml) =>
       '${NumberFormat.decimalPattern('en_US').format(ml)} ml';
+  static const typeInsulin = 'Insulin';
+  static const typeExercise = 'Exercise';
+
+  /// The amount of an insulin event exactly as recorded, for example
+  /// "4.5 units".
+  static String insulinAmount(double units) =>
+      '${plainNumber(units)} ${units == 1 ? 'unit' : 'units'}';
+
+  /// A typed number again: no thousands separator and no needless zeros.
+  static String plainNumber(double number) =>
+      NumberFormat('0.##########', 'en_US').format(number);
+
+  /// A length of time, for example "45 min" or "1 h 30 min" (DESIGN §6.5).
+  static String duration(int minutes) =>
+      minutes < 60 ? '$minutes min' : '${minutes ~/ 60} h ${minutes % 60} min';
+
+  /// Several details on one line. Those that are missing are left out.
+  static String details(List<String?> parts) => parts.nonNulls.join(' · ');
 
   // Adding an entry: the button, the forms and saving them.
   static const add = 'Add';
@@ -48,6 +68,34 @@ abstract final class Strings {
   static const waterOtherAmount = 'Other amount';
   static const unitMl = 'ml';
   static const notesLabel = 'Notes';
+
+  // What the detail view calls the fields that a form marks as optional.
+  static const insulinTypeName = 'Insulin type or name';
+  static const customName = 'Name';
+  static const intensityName = 'Intensity';
+
+  // The insulin form.
+  static const unitUnits = 'units';
+  static const insulinTypeLabel = 'Insulin type or name (optional)';
+
+  // The exercise form. The names are listed in the order they are offered.
+  static const startTimeLabel = 'Start time';
+  static const activityTypeLabel = 'Activity type';
+  static const activityTypes = {
+    ActivityType.strength: 'Gym/strength',
+    ActivityType.cardio: 'Cardio',
+    ActivityType.walking: 'Walking',
+    ActivityType.other: 'Other',
+  };
+  static const customNameLabel = 'Name (optional)';
+  static const durationLabel = 'Duration';
+  static const unitMinutes = 'min';
+  static const intensityLabel = 'Intensity (optional)';
+  static const intensities = {
+    ExerciseIntensity.low: 'Low',
+    ExerciseIntensity.moderate: 'Moderate',
+    ExerciseIntensity.high: 'High',
+  };
 
   // Looking at one record, changing it and deleting it.
   static const amountLabel = 'Amount';

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/app.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 
@@ -11,10 +13,12 @@ import 'fixed_clock.dart';
 
 /// Services for widget tests: a fresh in-memory database and a fixed clock.
 ///
-/// [water] replaces the water repository with a fake one.
+/// [water], [insulin] and [exercise] replace a repository with a fake one.
 AppServices testServices({
   FixedClock? clock,
   WaterRepository Function(AppDatabase database, FixedClock clock)? water,
+  InsulinRepository Function(AppDatabase database, FixedClock clock)? insulin,
+  ExerciseRepository Function(AppDatabase database, FixedClock clock)? exercise,
 }) {
   // Without the option, drift leaves a timer behind when a screen stops
   // listening, and `testWidgets` fails the test for it.
@@ -30,6 +34,8 @@ AppServices testServices({
     database: database,
     clock: usedClock,
     water: water?.call(database, usedClock),
+    insulin: insulin?.call(database, usedClock),
+    exercise: exercise?.call(database, usedClock),
   );
 }
 

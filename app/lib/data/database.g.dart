@@ -1128,14 +1128,1529 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   }
 }
 
+class $InsulinEventsTable extends InsulinEvents
+    with TableInfo<$InsulinEventsTable, InsulinEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InsulinEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtUtcMeta = const VerificationMeta(
+    'occurredAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtUtc = GeneratedColumn<int>(
+    'occurred_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _utcOffsetMinMeta = const VerificationMeta(
+    'utcOffsetMin',
+  );
+  @override
+  late final GeneratedColumn<int> utcOffsetMin = GeneratedColumn<int>(
+    'utc_offset_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timeZoneMeta = const VerificationMeta(
+    'timeZone',
+  );
+  @override
+  late final GeneratedColumn<String> timeZone = GeneratedColumn<String>(
+    'time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    check: () =>
+        source.isIn(const [RecordSource.manual, RecordSource.appleHealth]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(notes.length).isSmallerOrEqualValue(500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitsMeta = const VerificationMeta('units');
+  @override
+  late final GeneratedColumn<double> units = GeneratedColumn<double>(
+    'units',
+    aliasedName,
+    false,
+    check: () =>
+        ComparableExpr(units).isBiggerThanValue(0) &
+        ComparableExpr(units).isSmallerOrEqualValue(100),
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _insulinTypeMeta = const VerificationMeta(
+    'insulinType',
+  );
+  @override
+  late final GeneratedColumn<String> insulinType = GeneratedColumn<String>(
+    'insulin_type',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(insulinType.length).isSmallerOrEqualValue(100),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    createdAtUtc,
+    updatedAtUtc,
+    source,
+    notes,
+    units,
+    insulinType,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'insulin_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InsulinEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('occurred_at_utc')) {
+      context.handle(
+        _occurredAtUtcMeta,
+        occurredAtUtc.isAcceptableOrUnknown(
+          data['occurred_at_utc']!,
+          _occurredAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtUtcMeta);
+    }
+    if (data.containsKey('utc_offset_min')) {
+      context.handle(
+        _utcOffsetMinMeta,
+        utcOffsetMin.isAcceptableOrUnknown(
+          data['utc_offset_min']!,
+          _utcOffsetMinMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_utcOffsetMinMeta);
+    }
+    if (data.containsKey('time_zone')) {
+      context.handle(
+        _timeZoneMeta,
+        timeZone.isAcceptableOrUnknown(data['time_zone']!, _timeZoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timeZoneMeta);
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('units')) {
+      context.handle(
+        _unitsMeta,
+        units.isAcceptableOrUnknown(data['units']!, _unitsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitsMeta);
+    }
+    if (data.containsKey('insulin_type')) {
+      context.handle(
+        _insulinTypeMeta,
+        insulinType.isAcceptableOrUnknown(
+          data['insulin_type']!,
+          _insulinTypeMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InsulinEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InsulinEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurredAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_utc'],
+      )!,
+      utcOffsetMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_min'],
+      )!,
+      timeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time_zone'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      units: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}units'],
+      )!,
+      insulinType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}insulin_type'],
+      ),
+    );
+  }
+
+  @override
+  $InsulinEventsTable createAlias(String alias) {
+    return $InsulinEventsTable(attachedDatabase, alias);
+  }
+}
+
+class InsulinEvent extends DataClass implements Insertable<InsulinEvent> {
+  /// UUID version 4.
+  final String id;
+
+  /// When it happened (for sleep: the start).
+  final int occurredAtUtc;
+
+  /// Offset from UTC in minutes at that moment.
+  final int utcOffsetMin;
+
+  /// IANA name of the phone's time zone.
+  final String timeZone;
+
+  /// The calendar day the record belongs to, `YYYY-MM-DD`.
+  final String localDate;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final String source;
+  final String? notes;
+
+  /// Above 0, at most 100. Decimals are allowed.
+  final double units;
+  final String? insulinType;
+  const InsulinEvent({
+    required this.id,
+    required this.occurredAtUtc,
+    required this.utcOffsetMin,
+    required this.timeZone,
+    required this.localDate,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.source,
+    this.notes,
+    required this.units,
+    this.insulinType,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['occurred_at_utc'] = Variable<int>(occurredAtUtc);
+    map['utc_offset_min'] = Variable<int>(utcOffsetMin);
+    map['time_zone'] = Variable<String>(timeZone);
+    map['local_date'] = Variable<String>(localDate);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['units'] = Variable<double>(units);
+    if (!nullToAbsent || insulinType != null) {
+      map['insulin_type'] = Variable<String>(insulinType);
+    }
+    return map;
+  }
+
+  InsulinEventsCompanion toCompanion(bool nullToAbsent) {
+    return InsulinEventsCompanion(
+      id: Value(id),
+      occurredAtUtc: Value(occurredAtUtc),
+      utcOffsetMin: Value(utcOffsetMin),
+      timeZone: Value(timeZone),
+      localDate: Value(localDate),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      source: Value(source),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      units: Value(units),
+      insulinType: insulinType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(insulinType),
+    );
+  }
+
+  factory InsulinEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InsulinEvent(
+      id: serializer.fromJson<String>(json['id']),
+      occurredAtUtc: serializer.fromJson<int>(json['occurredAtUtc']),
+      utcOffsetMin: serializer.fromJson<int>(json['utcOffsetMin']),
+      timeZone: serializer.fromJson<String>(json['timeZone']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      source: serializer.fromJson<String>(json['source']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      units: serializer.fromJson<double>(json['units']),
+      insulinType: serializer.fromJson<String?>(json['insulinType']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'occurredAtUtc': serializer.toJson<int>(occurredAtUtc),
+      'utcOffsetMin': serializer.toJson<int>(utcOffsetMin),
+      'timeZone': serializer.toJson<String>(timeZone),
+      'localDate': serializer.toJson<String>(localDate),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'source': serializer.toJson<String>(source),
+      'notes': serializer.toJson<String?>(notes),
+      'units': serializer.toJson<double>(units),
+      'insulinType': serializer.toJson<String?>(insulinType),
+    };
+  }
+
+  InsulinEvent copyWith({
+    String? id,
+    int? occurredAtUtc,
+    int? utcOffsetMin,
+    String? timeZone,
+    String? localDate,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    String? source,
+    Value<String?> notes = const Value.absent(),
+    double? units,
+    Value<String?> insulinType = const Value.absent(),
+  }) => InsulinEvent(
+    id: id ?? this.id,
+    occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+    utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+    timeZone: timeZone ?? this.timeZone,
+    localDate: localDate ?? this.localDate,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    source: source ?? this.source,
+    notes: notes.present ? notes.value : this.notes,
+    units: units ?? this.units,
+    insulinType: insulinType.present ? insulinType.value : this.insulinType,
+  );
+  InsulinEvent copyWithCompanion(InsulinEventsCompanion data) {
+    return InsulinEvent(
+      id: data.id.present ? data.id.value : this.id,
+      occurredAtUtc: data.occurredAtUtc.present
+          ? data.occurredAtUtc.value
+          : this.occurredAtUtc,
+      utcOffsetMin: data.utcOffsetMin.present
+          ? data.utcOffsetMin.value
+          : this.utcOffsetMin,
+      timeZone: data.timeZone.present ? data.timeZone.value : this.timeZone,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      source: data.source.present ? data.source.value : this.source,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      units: data.units.present ? data.units.value : this.units,
+      insulinType: data.insulinType.present
+          ? data.insulinType.value
+          : this.insulinType,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InsulinEvent(')
+          ..write('id: $id, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('source: $source, ')
+          ..write('notes: $notes, ')
+          ..write('units: $units, ')
+          ..write('insulinType: $insulinType')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    createdAtUtc,
+    updatedAtUtc,
+    source,
+    notes,
+    units,
+    insulinType,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InsulinEvent &&
+          other.id == this.id &&
+          other.occurredAtUtc == this.occurredAtUtc &&
+          other.utcOffsetMin == this.utcOffsetMin &&
+          other.timeZone == this.timeZone &&
+          other.localDate == this.localDate &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.source == this.source &&
+          other.notes == this.notes &&
+          other.units == this.units &&
+          other.insulinType == this.insulinType);
+}
+
+class InsulinEventsCompanion extends UpdateCompanion<InsulinEvent> {
+  final Value<String> id;
+  final Value<int> occurredAtUtc;
+  final Value<int> utcOffsetMin;
+  final Value<String> timeZone;
+  final Value<String> localDate;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<String> source;
+  final Value<String?> notes;
+  final Value<double> units;
+  final Value<String?> insulinType;
+  final Value<int> rowid;
+  const InsulinEventsCompanion({
+    this.id = const Value.absent(),
+    this.occurredAtUtc = const Value.absent(),
+    this.utcOffsetMin = const Value.absent(),
+    this.timeZone = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.source = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.units = const Value.absent(),
+    this.insulinType = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InsulinEventsCompanion.insert({
+    required String id,
+    required int occurredAtUtc,
+    required int utcOffsetMin,
+    required String timeZone,
+    required String localDate,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required String source,
+    this.notes = const Value.absent(),
+    required double units,
+    this.insulinType = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       occurredAtUtc = Value(occurredAtUtc),
+       utcOffsetMin = Value(utcOffsetMin),
+       timeZone = Value(timeZone),
+       localDate = Value(localDate),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       source = Value(source),
+       units = Value(units);
+  static Insertable<InsulinEvent> custom({
+    Expression<String>? id,
+    Expression<int>? occurredAtUtc,
+    Expression<int>? utcOffsetMin,
+    Expression<String>? timeZone,
+    Expression<String>? localDate,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<String>? source,
+    Expression<String>? notes,
+    Expression<double>? units,
+    Expression<String>? insulinType,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurredAtUtc != null) 'occurred_at_utc': occurredAtUtc,
+      if (utcOffsetMin != null) 'utc_offset_min': utcOffsetMin,
+      if (timeZone != null) 'time_zone': timeZone,
+      if (localDate != null) 'local_date': localDate,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (source != null) 'source': source,
+      if (notes != null) 'notes': notes,
+      if (units != null) 'units': units,
+      if (insulinType != null) 'insulin_type': insulinType,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InsulinEventsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? occurredAtUtc,
+    Value<int>? utcOffsetMin,
+    Value<String>? timeZone,
+    Value<String>? localDate,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<String>? source,
+    Value<String?>? notes,
+    Value<double>? units,
+    Value<String?>? insulinType,
+    Value<int>? rowid,
+  }) {
+    return InsulinEventsCompanion(
+      id: id ?? this.id,
+      occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+      utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+      timeZone: timeZone ?? this.timeZone,
+      localDate: localDate ?? this.localDate,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      source: source ?? this.source,
+      notes: notes ?? this.notes,
+      units: units ?? this.units,
+      insulinType: insulinType ?? this.insulinType,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredAtUtc.present) {
+      map['occurred_at_utc'] = Variable<int>(occurredAtUtc.value);
+    }
+    if (utcOffsetMin.present) {
+      map['utc_offset_min'] = Variable<int>(utcOffsetMin.value);
+    }
+    if (timeZone.present) {
+      map['time_zone'] = Variable<String>(timeZone.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (units.present) {
+      map['units'] = Variable<double>(units.value);
+    }
+    if (insulinType.present) {
+      map['insulin_type'] = Variable<String>(insulinType.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InsulinEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('source: $source, ')
+          ..write('notes: $notes, ')
+          ..write('units: $units, ')
+          ..write('insulinType: $insulinType, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExerciseSessionsTable extends ExerciseSessions
+    with TableInfo<$ExerciseSessionsTable, ExerciseSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExerciseSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtUtcMeta = const VerificationMeta(
+    'occurredAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtUtc = GeneratedColumn<int>(
+    'occurred_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _utcOffsetMinMeta = const VerificationMeta(
+    'utcOffsetMin',
+  );
+  @override
+  late final GeneratedColumn<int> utcOffsetMin = GeneratedColumn<int>(
+    'utc_offset_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timeZoneMeta = const VerificationMeta(
+    'timeZone',
+  );
+  @override
+  late final GeneratedColumn<String> timeZone = GeneratedColumn<String>(
+    'time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    check: () =>
+        source.isIn(const [RecordSource.manual, RecordSource.appleHealth]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(notes.length).isSmallerOrEqualValue(500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activityTypeMeta = const VerificationMeta(
+    'activityType',
+  );
+  @override
+  late final GeneratedColumn<String> activityType = GeneratedColumn<String>(
+    'activity_type',
+    aliasedName,
+    false,
+    check: () => activityType.isIn(const [
+      ActivityType.strength,
+      ActivityType.cardio,
+      ActivityType.walking,
+      ActivityType.other,
+    ]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customNameMeta = const VerificationMeta(
+    'customName',
+  );
+  @override
+  late final GeneratedColumn<String> customName = GeneratedColumn<String>(
+    'custom_name',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(customName.length).isSmallerOrEqualValue(100),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationMinMeta = const VerificationMeta(
+    'durationMin',
+  );
+  @override
+  late final GeneratedColumn<int> durationMin = GeneratedColumn<int>(
+    'duration_min',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(durationMin).isBetweenValues(1, 600),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intensityMeta = const VerificationMeta(
+    'intensity',
+  );
+  @override
+  late final GeneratedColumn<String> intensity = GeneratedColumn<String>(
+    'intensity',
+    aliasedName,
+    true,
+    check: () => intensity.isIn(const [
+      ExerciseIntensity.low,
+      ExerciseIntensity.moderate,
+      ExerciseIntensity.high,
+    ]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    createdAtUtc,
+    updatedAtUtc,
+    source,
+    notes,
+    activityType,
+    customName,
+    durationMin,
+    intensity,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercise_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExerciseSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('occurred_at_utc')) {
+      context.handle(
+        _occurredAtUtcMeta,
+        occurredAtUtc.isAcceptableOrUnknown(
+          data['occurred_at_utc']!,
+          _occurredAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtUtcMeta);
+    }
+    if (data.containsKey('utc_offset_min')) {
+      context.handle(
+        _utcOffsetMinMeta,
+        utcOffsetMin.isAcceptableOrUnknown(
+          data['utc_offset_min']!,
+          _utcOffsetMinMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_utcOffsetMinMeta);
+    }
+    if (data.containsKey('time_zone')) {
+      context.handle(
+        _timeZoneMeta,
+        timeZone.isAcceptableOrUnknown(data['time_zone']!, _timeZoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timeZoneMeta);
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('activity_type')) {
+      context.handle(
+        _activityTypeMeta,
+        activityType.isAcceptableOrUnknown(
+          data['activity_type']!,
+          _activityTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_activityTypeMeta);
+    }
+    if (data.containsKey('custom_name')) {
+      context.handle(
+        _customNameMeta,
+        customName.isAcceptableOrUnknown(data['custom_name']!, _customNameMeta),
+      );
+    }
+    if (data.containsKey('duration_min')) {
+      context.handle(
+        _durationMinMeta,
+        durationMin.isAcceptableOrUnknown(
+          data['duration_min']!,
+          _durationMinMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durationMinMeta);
+    }
+    if (data.containsKey('intensity')) {
+      context.handle(
+        _intensityMeta,
+        intensity.isAcceptableOrUnknown(data['intensity']!, _intensityMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExerciseSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurredAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_utc'],
+      )!,
+      utcOffsetMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_min'],
+      )!,
+      timeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time_zone'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      activityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}activity_type'],
+      )!,
+      customName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_name'],
+      ),
+      durationMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_min'],
+      )!,
+      intensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}intensity'],
+      ),
+    );
+  }
+
+  @override
+  $ExerciseSessionsTable createAlias(String alias) {
+    return $ExerciseSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class ExerciseSession extends DataClass implements Insertable<ExerciseSession> {
+  /// UUID version 4.
+  final String id;
+
+  /// When it happened (for sleep: the start).
+  final int occurredAtUtc;
+
+  /// Offset from UTC in minutes at that moment.
+  final int utcOffsetMin;
+
+  /// IANA name of the phone's time zone.
+  final String timeZone;
+
+  /// The calendar day the record belongs to, `YYYY-MM-DD`.
+  final String localDate;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final String source;
+  final String? notes;
+  final String activityType;
+  final String? customName;
+  final int durationMin;
+  final String? intensity;
+  const ExerciseSession({
+    required this.id,
+    required this.occurredAtUtc,
+    required this.utcOffsetMin,
+    required this.timeZone,
+    required this.localDate,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.source,
+    this.notes,
+    required this.activityType,
+    this.customName,
+    required this.durationMin,
+    this.intensity,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['occurred_at_utc'] = Variable<int>(occurredAtUtc);
+    map['utc_offset_min'] = Variable<int>(utcOffsetMin);
+    map['time_zone'] = Variable<String>(timeZone);
+    map['local_date'] = Variable<String>(localDate);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['activity_type'] = Variable<String>(activityType);
+    if (!nullToAbsent || customName != null) {
+      map['custom_name'] = Variable<String>(customName);
+    }
+    map['duration_min'] = Variable<int>(durationMin);
+    if (!nullToAbsent || intensity != null) {
+      map['intensity'] = Variable<String>(intensity);
+    }
+    return map;
+  }
+
+  ExerciseSessionsCompanion toCompanion(bool nullToAbsent) {
+    return ExerciseSessionsCompanion(
+      id: Value(id),
+      occurredAtUtc: Value(occurredAtUtc),
+      utcOffsetMin: Value(utcOffsetMin),
+      timeZone: Value(timeZone),
+      localDate: Value(localDate),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      source: Value(source),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      activityType: Value(activityType),
+      customName: customName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customName),
+      durationMin: Value(durationMin),
+      intensity: intensity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intensity),
+    );
+  }
+
+  factory ExerciseSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseSession(
+      id: serializer.fromJson<String>(json['id']),
+      occurredAtUtc: serializer.fromJson<int>(json['occurredAtUtc']),
+      utcOffsetMin: serializer.fromJson<int>(json['utcOffsetMin']),
+      timeZone: serializer.fromJson<String>(json['timeZone']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      source: serializer.fromJson<String>(json['source']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      activityType: serializer.fromJson<String>(json['activityType']),
+      customName: serializer.fromJson<String?>(json['customName']),
+      durationMin: serializer.fromJson<int>(json['durationMin']),
+      intensity: serializer.fromJson<String?>(json['intensity']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'occurredAtUtc': serializer.toJson<int>(occurredAtUtc),
+      'utcOffsetMin': serializer.toJson<int>(utcOffsetMin),
+      'timeZone': serializer.toJson<String>(timeZone),
+      'localDate': serializer.toJson<String>(localDate),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'source': serializer.toJson<String>(source),
+      'notes': serializer.toJson<String?>(notes),
+      'activityType': serializer.toJson<String>(activityType),
+      'customName': serializer.toJson<String?>(customName),
+      'durationMin': serializer.toJson<int>(durationMin),
+      'intensity': serializer.toJson<String?>(intensity),
+    };
+  }
+
+  ExerciseSession copyWith({
+    String? id,
+    int? occurredAtUtc,
+    int? utcOffsetMin,
+    String? timeZone,
+    String? localDate,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    String? source,
+    Value<String?> notes = const Value.absent(),
+    String? activityType,
+    Value<String?> customName = const Value.absent(),
+    int? durationMin,
+    Value<String?> intensity = const Value.absent(),
+  }) => ExerciseSession(
+    id: id ?? this.id,
+    occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+    utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+    timeZone: timeZone ?? this.timeZone,
+    localDate: localDate ?? this.localDate,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    source: source ?? this.source,
+    notes: notes.present ? notes.value : this.notes,
+    activityType: activityType ?? this.activityType,
+    customName: customName.present ? customName.value : this.customName,
+    durationMin: durationMin ?? this.durationMin,
+    intensity: intensity.present ? intensity.value : this.intensity,
+  );
+  ExerciseSession copyWithCompanion(ExerciseSessionsCompanion data) {
+    return ExerciseSession(
+      id: data.id.present ? data.id.value : this.id,
+      occurredAtUtc: data.occurredAtUtc.present
+          ? data.occurredAtUtc.value
+          : this.occurredAtUtc,
+      utcOffsetMin: data.utcOffsetMin.present
+          ? data.utcOffsetMin.value
+          : this.utcOffsetMin,
+      timeZone: data.timeZone.present ? data.timeZone.value : this.timeZone,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      source: data.source.present ? data.source.value : this.source,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      activityType: data.activityType.present
+          ? data.activityType.value
+          : this.activityType,
+      customName: data.customName.present
+          ? data.customName.value
+          : this.customName,
+      durationMin: data.durationMin.present
+          ? data.durationMin.value
+          : this.durationMin,
+      intensity: data.intensity.present ? data.intensity.value : this.intensity,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseSession(')
+          ..write('id: $id, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('source: $source, ')
+          ..write('notes: $notes, ')
+          ..write('activityType: $activityType, ')
+          ..write('customName: $customName, ')
+          ..write('durationMin: $durationMin, ')
+          ..write('intensity: $intensity')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    createdAtUtc,
+    updatedAtUtc,
+    source,
+    notes,
+    activityType,
+    customName,
+    durationMin,
+    intensity,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseSession &&
+          other.id == this.id &&
+          other.occurredAtUtc == this.occurredAtUtc &&
+          other.utcOffsetMin == this.utcOffsetMin &&
+          other.timeZone == this.timeZone &&
+          other.localDate == this.localDate &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.source == this.source &&
+          other.notes == this.notes &&
+          other.activityType == this.activityType &&
+          other.customName == this.customName &&
+          other.durationMin == this.durationMin &&
+          other.intensity == this.intensity);
+}
+
+class ExerciseSessionsCompanion extends UpdateCompanion<ExerciseSession> {
+  final Value<String> id;
+  final Value<int> occurredAtUtc;
+  final Value<int> utcOffsetMin;
+  final Value<String> timeZone;
+  final Value<String> localDate;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<String> source;
+  final Value<String?> notes;
+  final Value<String> activityType;
+  final Value<String?> customName;
+  final Value<int> durationMin;
+  final Value<String?> intensity;
+  final Value<int> rowid;
+  const ExerciseSessionsCompanion({
+    this.id = const Value.absent(),
+    this.occurredAtUtc = const Value.absent(),
+    this.utcOffsetMin = const Value.absent(),
+    this.timeZone = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.source = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.activityType = const Value.absent(),
+    this.customName = const Value.absent(),
+    this.durationMin = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExerciseSessionsCompanion.insert({
+    required String id,
+    required int occurredAtUtc,
+    required int utcOffsetMin,
+    required String timeZone,
+    required String localDate,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required String source,
+    this.notes = const Value.absent(),
+    required String activityType,
+    this.customName = const Value.absent(),
+    required int durationMin,
+    this.intensity = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       occurredAtUtc = Value(occurredAtUtc),
+       utcOffsetMin = Value(utcOffsetMin),
+       timeZone = Value(timeZone),
+       localDate = Value(localDate),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       source = Value(source),
+       activityType = Value(activityType),
+       durationMin = Value(durationMin);
+  static Insertable<ExerciseSession> custom({
+    Expression<String>? id,
+    Expression<int>? occurredAtUtc,
+    Expression<int>? utcOffsetMin,
+    Expression<String>? timeZone,
+    Expression<String>? localDate,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<String>? source,
+    Expression<String>? notes,
+    Expression<String>? activityType,
+    Expression<String>? customName,
+    Expression<int>? durationMin,
+    Expression<String>? intensity,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurredAtUtc != null) 'occurred_at_utc': occurredAtUtc,
+      if (utcOffsetMin != null) 'utc_offset_min': utcOffsetMin,
+      if (timeZone != null) 'time_zone': timeZone,
+      if (localDate != null) 'local_date': localDate,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (source != null) 'source': source,
+      if (notes != null) 'notes': notes,
+      if (activityType != null) 'activity_type': activityType,
+      if (customName != null) 'custom_name': customName,
+      if (durationMin != null) 'duration_min': durationMin,
+      if (intensity != null) 'intensity': intensity,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExerciseSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? occurredAtUtc,
+    Value<int>? utcOffsetMin,
+    Value<String>? timeZone,
+    Value<String>? localDate,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<String>? source,
+    Value<String?>? notes,
+    Value<String>? activityType,
+    Value<String?>? customName,
+    Value<int>? durationMin,
+    Value<String?>? intensity,
+    Value<int>? rowid,
+  }) {
+    return ExerciseSessionsCompanion(
+      id: id ?? this.id,
+      occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+      utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+      timeZone: timeZone ?? this.timeZone,
+      localDate: localDate ?? this.localDate,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      source: source ?? this.source,
+      notes: notes ?? this.notes,
+      activityType: activityType ?? this.activityType,
+      customName: customName ?? this.customName,
+      durationMin: durationMin ?? this.durationMin,
+      intensity: intensity ?? this.intensity,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredAtUtc.present) {
+      map['occurred_at_utc'] = Variable<int>(occurredAtUtc.value);
+    }
+    if (utcOffsetMin.present) {
+      map['utc_offset_min'] = Variable<int>(utcOffsetMin.value);
+    }
+    if (timeZone.present) {
+      map['time_zone'] = Variable<String>(timeZone.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (activityType.present) {
+      map['activity_type'] = Variable<String>(activityType.value);
+    }
+    if (customName.present) {
+      map['custom_name'] = Variable<String>(customName.value);
+    }
+    if (durationMin.present) {
+      map['duration_min'] = Variable<int>(durationMin.value);
+    }
+    if (intensity.present) {
+      map['intensity'] = Variable<String>(intensity.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('source: $source, ')
+          ..write('notes: $notes, ')
+          ..write('activityType: $activityType, ')
+          ..write('customName: $customName, ')
+          ..write('durationMin: $durationMin, ')
+          ..write('intensity: $intensity, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $WaterIntakesTable waterIntakes = $WaterIntakesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $InsulinEventsTable insulinEvents = $InsulinEventsTable(this);
+  late final $ExerciseSessionsTable exerciseSessions = $ExerciseSessionsTable(
+    this,
+  );
   late final Index waterIntakesLocalDate = Index(
     'water_intakes_local_date',
     'CREATE INDEX water_intakes_local_date ON water_intakes (local_date)',
+  );
+  late final Index insulinEventsLocalDate = Index(
+    'insulin_events_local_date',
+    'CREATE INDEX insulin_events_local_date ON insulin_events (local_date)',
+  );
+  late final Index exerciseSessionsLocalDate = Index(
+    'exercise_sessions_local_date',
+    'CREATE INDEX exercise_sessions_local_date ON exercise_sessions (local_date)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1144,7 +2659,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     waterIntakes,
     appSettings,
+    insulinEvents,
+    exerciseSessions,
     waterIntakesLocalDate,
+    insulinEventsLocalDate,
+    exerciseSessionsLocalDate,
   ];
 }
 
@@ -1711,6 +3230,720 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSettingsRow,
       PrefetchHooks Function()
     >;
+typedef $$InsulinEventsTableCreateCompanionBuilder =
+    InsulinEventsCompanion Function({
+      required String id,
+      required int occurredAtUtc,
+      required int utcOffsetMin,
+      required String timeZone,
+      required String localDate,
+      required int createdAtUtc,
+      required int updatedAtUtc,
+      required String source,
+      Value<String?> notes,
+      required double units,
+      Value<String?> insulinType,
+      Value<int> rowid,
+    });
+typedef $$InsulinEventsTableUpdateCompanionBuilder =
+    InsulinEventsCompanion Function({
+      Value<String> id,
+      Value<int> occurredAtUtc,
+      Value<int> utcOffsetMin,
+      Value<String> timeZone,
+      Value<String> localDate,
+      Value<int> createdAtUtc,
+      Value<int> updatedAtUtc,
+      Value<String> source,
+      Value<String?> notes,
+      Value<double> units,
+      Value<String?> insulinType,
+      Value<int> rowid,
+    });
+
+class $$InsulinEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $InsulinEventsTable> {
+  $$InsulinEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get units => $composableBuilder(
+    column: $table.units,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get insulinType => $composableBuilder(
+    column: $table.insulinType,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InsulinEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InsulinEventsTable> {
+  $$InsulinEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get units => $composableBuilder(
+    column: $table.units,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get insulinType => $composableBuilder(
+    column: $table.insulinType,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InsulinEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InsulinEventsTable> {
+  $$InsulinEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timeZone =>
+      $composableBuilder(column: $table.timeZone, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<double> get units =>
+      $composableBuilder(column: $table.units, builder: (column) => column);
+
+  GeneratedColumn<String> get insulinType => $composableBuilder(
+    column: $table.insulinType,
+    builder: (column) => column,
+  );
+}
+
+class $$InsulinEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InsulinEventsTable,
+          InsulinEvent,
+          $$InsulinEventsTableFilterComposer,
+          $$InsulinEventsTableOrderingComposer,
+          $$InsulinEventsTableAnnotationComposer,
+          $$InsulinEventsTableCreateCompanionBuilder,
+          $$InsulinEventsTableUpdateCompanionBuilder,
+          (
+            InsulinEvent,
+            BaseReferences<_$AppDatabase, $InsulinEventsTable, InsulinEvent>,
+          ),
+          InsulinEvent,
+          PrefetchHooks Function()
+        > {
+  $$InsulinEventsTableTableManager(_$AppDatabase db, $InsulinEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InsulinEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InsulinEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InsulinEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> occurredAtUtc = const Value.absent(),
+                Value<int> utcOffsetMin = const Value.absent(),
+                Value<String> timeZone = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<double> units = const Value.absent(),
+                Value<String?> insulinType = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InsulinEventsCompanion(
+                id: id,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                source: source,
+                notes: notes,
+                units: units,
+                insulinType: insulinType,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int occurredAtUtc,
+                required int utcOffsetMin,
+                required String timeZone,
+                required String localDate,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required String source,
+                Value<String?> notes = const Value.absent(),
+                required double units,
+                Value<String?> insulinType = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InsulinEventsCompanion.insert(
+                id: id,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                source: source,
+                notes: notes,
+                units: units,
+                insulinType: insulinType,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$InsulinEventsTable, InsulinEvent>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $InsulinEventsTable,
+                    InsulinEvent
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InsulinEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InsulinEventsTable,
+      InsulinEvent,
+      $$InsulinEventsTableFilterComposer,
+      $$InsulinEventsTableOrderingComposer,
+      $$InsulinEventsTableAnnotationComposer,
+      $$InsulinEventsTableCreateCompanionBuilder,
+      $$InsulinEventsTableUpdateCompanionBuilder,
+      (
+        InsulinEvent,
+        BaseReferences<_$AppDatabase, $InsulinEventsTable, InsulinEvent>,
+      ),
+      InsulinEvent,
+      PrefetchHooks Function()
+    >;
+typedef $$ExerciseSessionsTableCreateCompanionBuilder =
+    ExerciseSessionsCompanion Function({
+      required String id,
+      required int occurredAtUtc,
+      required int utcOffsetMin,
+      required String timeZone,
+      required String localDate,
+      required int createdAtUtc,
+      required int updatedAtUtc,
+      required String source,
+      Value<String?> notes,
+      required String activityType,
+      Value<String?> customName,
+      required int durationMin,
+      Value<String?> intensity,
+      Value<int> rowid,
+    });
+typedef $$ExerciseSessionsTableUpdateCompanionBuilder =
+    ExerciseSessionsCompanion Function({
+      Value<String> id,
+      Value<int> occurredAtUtc,
+      Value<int> utcOffsetMin,
+      Value<String> timeZone,
+      Value<String> localDate,
+      Value<int> createdAtUtc,
+      Value<int> updatedAtUtc,
+      Value<String> source,
+      Value<String?> notes,
+      Value<String> activityType,
+      Value<String?> customName,
+      Value<int> durationMin,
+      Value<String?> intensity,
+      Value<int> rowid,
+    });
+
+class $$ExerciseSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExerciseSessionsTable> {
+  $$ExerciseSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customName => $composableBuilder(
+    column: $table.customName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ExerciseSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExerciseSessionsTable> {
+  $$ExerciseSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customName => $composableBuilder(
+    column: $table.customName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExerciseSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExerciseSessionsTable> {
+  $$ExerciseSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timeZone =>
+      $composableBuilder(column: $table.timeZone, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customName => $composableBuilder(
+    column: $table.customName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get intensity =>
+      $composableBuilder(column: $table.intensity, builder: (column) => column);
+}
+
+class $$ExerciseSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExerciseSessionsTable,
+          ExerciseSession,
+          $$ExerciseSessionsTableFilterComposer,
+          $$ExerciseSessionsTableOrderingComposer,
+          $$ExerciseSessionsTableAnnotationComposer,
+          $$ExerciseSessionsTableCreateCompanionBuilder,
+          $$ExerciseSessionsTableUpdateCompanionBuilder,
+          (
+            ExerciseSession,
+            BaseReferences<
+              _$AppDatabase,
+              $ExerciseSessionsTable,
+              ExerciseSession
+            >,
+          ),
+          ExerciseSession,
+          PrefetchHooks Function()
+        > {
+  $$ExerciseSessionsTableTableManager(
+    _$AppDatabase db,
+    $ExerciseSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExerciseSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExerciseSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExerciseSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> occurredAtUtc = const Value.absent(),
+                Value<int> utcOffsetMin = const Value.absent(),
+                Value<String> timeZone = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> activityType = const Value.absent(),
+                Value<String?> customName = const Value.absent(),
+                Value<int> durationMin = const Value.absent(),
+                Value<String?> intensity = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExerciseSessionsCompanion(
+                id: id,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                source: source,
+                notes: notes,
+                activityType: activityType,
+                customName: customName,
+                durationMin: durationMin,
+                intensity: intensity,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int occurredAtUtc,
+                required int utcOffsetMin,
+                required String timeZone,
+                required String localDate,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required String source,
+                Value<String?> notes = const Value.absent(),
+                required String activityType,
+                Value<String?> customName = const Value.absent(),
+                required int durationMin,
+                Value<String?> intensity = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExerciseSessionsCompanion.insert(
+                id: id,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                source: source,
+                notes: notes,
+                activityType: activityType,
+                customName: customName,
+                durationMin: durationMin,
+                intensity: intensity,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExerciseSessionsTable, ExerciseSession>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ExerciseSessionsTable,
+                    ExerciseSession
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExerciseSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExerciseSessionsTable,
+      ExerciseSession,
+      $$ExerciseSessionsTableFilterComposer,
+      $$ExerciseSessionsTableOrderingComposer,
+      $$ExerciseSessionsTableAnnotationComposer,
+      $$ExerciseSessionsTableCreateCompanionBuilder,
+      $$ExerciseSessionsTableUpdateCompanionBuilder,
+      (
+        ExerciseSession,
+        BaseReferences<_$AppDatabase, $ExerciseSessionsTable, ExerciseSession>,
+      ),
+      ExerciseSession,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1719,4 +3952,8 @@ class $AppDatabaseManager {
       $$WaterIntakesTableTableManager(_db, _db.waterIntakes);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$InsulinEventsTableTableManager get insulinEvents =>
+      $$InsulinEventsTableTableManager(_db, _db.insulinEvents);
+  $$ExerciseSessionsTableTableManager get exerciseSessions =>
+      $$ExerciseSessionsTableTableManager(_db, _db.exerciseSessions);
 }

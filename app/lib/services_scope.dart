@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import 'data/database.dart';
+import 'data/repositories/exercise_repository.dart';
+import 'data/repositories/insulin_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/water_repository.dart';
 import 'platform/healthkit_adapter.dart';
@@ -15,10 +17,14 @@ class AppServices {
     this.clock = const SystemClock(),
     HealthKitAdapter? healthKit,
     this._water,
+    this._insulin,
+    this._exercise,
   }) : healthKit = healthKit ?? HealthKitAdapter();
 
-  /// A repository a test passes in, for example one that fails to save.
+  /// Repositories a test passes in, for example ones that fail to save.
   final WaterRepository? _water;
+  final InsulinRepository? _insulin;
+  final ExerciseRepository? _exercise;
 
   /// Opens the database and builds the services around it.
   ///
@@ -55,7 +61,15 @@ class AppServices {
 
   late final SettingsRepository settings = SettingsRepository(database);
   late final WaterRepository water = _water ?? WaterRepository(database, clock);
-  late final TimelineService timeline = TimelineService(water);
+  late final InsulinRepository insulin =
+      _insulin ?? InsulinRepository(database, clock);
+  late final ExerciseRepository exercise =
+      _exercise ?? ExerciseRepository(database, clock);
+  late final TimelineService timeline = TimelineService(
+    water,
+    insulin,
+    exercise,
+  );
 }
 
 /// Makes the [AppServices] available to every screen below it.

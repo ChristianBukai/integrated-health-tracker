@@ -2,15 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../data/repositories/exercise_repository.dart';
+import '../data/repositories/insulin_repository.dart';
 import '../data/repositories/water_repository.dart';
 import '../models/timeline_item.dart';
 
 /// Gathers one day's records of every type into a single sorted list
 /// (DESIGN §3).
 class TimelineService {
-  TimelineService(this._water);
+  TimelineService(this._water, this._insulin, this._exercise);
 
   final WaterRepository _water;
+  final InsulinRepository _insulin;
+  final ExerciseRepository _exercise;
 
   /// The items of one `local_date` (`YYYY-MM-DD`), in time order. A new list
   /// arrives after every change.
@@ -25,6 +29,16 @@ class TimelineService {
       _water
           .watchByDate(localDate)
           .map((entries) => [for (final entry in entries) WaterItem(entry)]),
+      _insulin
+          .watchByDate(localDate)
+          .map((events) => [for (final event in events) InsulinItem(event)]),
+      _exercise
+          .watchByDate(localDate)
+          .map(
+            (sessions) => [
+              for (final session in sessions) ExerciseItem(session),
+            ],
+          ),
     ];
     return latestOfEach(perType).map(
       (lists) => [

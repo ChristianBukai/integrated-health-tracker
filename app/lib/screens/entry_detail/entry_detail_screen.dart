@@ -4,6 +4,8 @@ import '../../data/repositories/repository_support.dart';
 import '../../models/timeline_item.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
+import '../entry_forms/exercise_form.dart';
+import '../entry_forms/insulin_form.dart';
 import '../entry_forms/water_form.dart';
 
 /// One record with everything stored about it (FR-09). From here it can be
@@ -38,6 +40,14 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   }
 
   Stream<TimelineItem?> _watch(TimelineItem item) => switch (item) {
+    InsulinItem() =>
+      _services.insulin
+          .watchById(item.id)
+          .map((event) => event == null ? null : InsulinItem(event)),
+    ExerciseItem() =>
+      _services.exercise
+          .watchById(item.id)
+          .map((session) => session == null ? null : ExerciseItem(session)),
     WaterItem() =>
       _services.water
           .watchById(item.id)
@@ -49,6 +59,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<String>(
         builder: (context) => switch (item) {
+          InsulinItem(:final event) => InsulinForm.edit(event: event),
+          ExerciseItem(:final session) => ExerciseForm.edit(session: session),
           WaterItem(:final entry) => WaterForm.edit(entry: entry),
         },
       ),
@@ -84,6 +96,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     });
     try {
       await switch (item) {
+        InsulinItem() => _services.insulin.delete(item.id),
+        ExerciseItem() => _services.exercise.delete(item.id),
         WaterItem() => _services.water.delete(item.id),
       };
     } on SaveFailed {
@@ -106,9 +120,36 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
         // Once the record is gone, the last version stays on screen while the
         // screen closes.
         final item = _item = snapshot.data ?? _item;
-        final (title, fields, notes) = switch (item) {
+        final (title, timeLabel, fields, notes) = switch (item) {
+          InsulinItem(:final event) => (
+            Strings.typeInsulin,
+            Strings.timeLabel,
+            [
+              (Strings.amountLabel, Strings.insulinAmount(event.units)),
+              if (event.insulinType case final insulinType?)
+                (Strings.insulinTypeName, insulinType),
+            ],
+            event.notes,
+          ),
+          ExerciseItem(:final session) => (
+            Strings.typeExercise,
+            Strings.startTimeLabel,
+            [
+              (
+                Strings.activityTypeLabel,
+                Strings.activityTypes[session.activityType]!,
+              ),
+              if (session.customName case final customName?)
+                (Strings.customName, customName),
+              (Strings.durationLabel, Strings.duration(session.durationMin)),
+              if (session.intensity case final intensity?)
+                (Strings.intensityName, Strings.intensities[intensity]!),
+            ],
+            session.notes,
+          ),
           WaterItem(:final entry) => (
             Strings.typeWater,
+            Strings.timeLabel,
             [(Strings.amountLabel, Strings.waterAmount(entry.amountMl))],
             entry.notes,
           ),
@@ -125,7 +166,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _Field(Strings.dateLabel, Strings.day(item.time)),
-                    _Field(Strings.timeLabel, Strings.timeOfDay(item.time)),
+                    _Field(timeLabel, Strings.timeOfDay(item.time)),
                     for (final (label, value) in fields) _Field(label, value),
                     if (notes != null) _Field(Strings.notesLabel, notes),
                     Padding(

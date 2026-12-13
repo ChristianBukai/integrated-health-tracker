@@ -50,6 +50,88 @@ void main() {
     },
   );
 
+  Future<InsulinItem> insulin(double units, {String? insulinType}) async =>
+      InsulinItem(
+        await testServices().insulin.save(
+          enteredTime: DateTime.utc(2026, 3, 10, 12, 30),
+          units: units,
+          insulinType: insulinType,
+        ),
+      );
+
+  Future<ExerciseItem> exercise(
+    String activityType,
+    int durationMin, {
+    String? customName,
+  }) async => ExerciseItem(
+    await testServices().exercise.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 17, 15),
+      activityType: activityType,
+      durationMin: durationMin,
+      customName: customName,
+    ),
+  );
+
+  testWidgets('AC-01.4 AC-14.3 an insulin event shows its type, local time, '
+      'units and insulin name', (tester) async {
+    await showTile(tester, await insulin(4.5, insulinType: 'Test type A'));
+
+    expect(find.text('Insulin'), findsOneWidget);
+    expect(find.text('12:30'), findsOneWidget);
+    expect(find.text('4.5 units · Test type A'), findsOneWidget);
+    expect(find.byIcon(Icons.vaccines_outlined), findsOneWidget);
+  });
+
+  testWidgets('AC-14.3 an insulin event without a name shows its units only', (
+    tester,
+  ) async {
+    await showTile(tester, await insulin(6));
+    expect(find.text('6 units'), findsOneWidget);
+
+    await showTile(tester, await insulin(1));
+    expect(find.text('1 unit'), findsOneWidget);
+  });
+
+  testWidgets('AC-01.4 AC-15.3 an exercise session shows its type, start time '
+      'and duration', (tester) async {
+    await showTile(tester, await exercise('strength', 45));
+
+    expect(find.text('Exercise'), findsOneWidget);
+    expect(find.text('17:15'), findsOneWidget);
+    expect(find.text('Gym/strength · 45 min'), findsOneWidget);
+    expect(find.byIcon(Icons.fitness_center), findsOneWidget);
+  });
+
+  testWidgets('AC-15.3 a custom name is shown in place of the type', (
+    tester,
+  ) async {
+    await showTile(
+      tester,
+      await exercise('other', 90, customName: 'Test activity'),
+    );
+
+    expect(find.text('Test activity · 1 h 30 min'), findsOneWidget);
+    expect(find.textContaining('Other'), findsNothing);
+  });
+
+  testWidgets('the longest names fit an iPhone 16 Pro with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    // Anything that does not fit fails the test by itself.
+    await showTile(
+      tester,
+      await exercise('cardio', 600, customName: 'n' * 100),
+    );
+
+    expect(find.byType(TimelineItemTile), findsOneWidget);
+  });
+
   testWidgets('AC-16.5 a saved water entry appears on its day\'s timeline at '
       'its time with its amount', (tester) async {
     final services = testServices();
