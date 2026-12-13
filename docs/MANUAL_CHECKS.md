@@ -11,14 +11,14 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 
 ## After step 1: the app reaches the phone
 
-- [ ] **MC-01:**
+- [x] **MC-01:**
   1. On GitHub, go to Actions → **iOS build** → **Run workflow**.
   2. Download the `ios-app` artifact and unzip it.
   3. Sideload the `.ipa` with Sideloadly.
   4. Trust the developer on the phone, and turn on Developer Mode if asked.
   - **Pass:** the app opens and shows its tabs.
-  - Date / note:
-  - macOS minutes the build used (shown on the Actions run page):
+  - Date / note: 2026-12-13. **Pass.** The app opens on the iPhone 16 Pro and shows the three tabs (Today, Summaries, Settings). Build from 2026-11-30. Sideloadly v0.80 found the phone over USB after "Trust This Computer"; iTunes was not needed. Trusted the developer and turned on Developer Mode (phone restarted).
+  - macOS minutes the build used (shown on the Actions run page): not recorded yet
 
 ## After step 2: HealthKit test (the big one)
 
