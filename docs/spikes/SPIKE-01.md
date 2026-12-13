@@ -21,14 +21,14 @@
 | Readings in the last 90 days (MC-04) | 24,537 |
 | Time to read 90 days | About 0.8 – 1 second |
 | How old is the newest reading? | About **1 hour** |
-| Source names | *To be noted (from the "Last 24 h" list).* |
+| Source names | **Dexcom G6** |
 
 ## What this means
 
 - **Reading works.** The history of at least 90 days is available (older data was not tried).
 - **Speed is not a problem** for the 90-day first import (DESIGN §10.2).
 - **Delay:** about 1 hour was seen, while SPEC and DESIGN expect about 3 hours. This is one observation. Decide before step 17 what the Glucose tab's delay note should say.
-- **Source filter (DESIGN §10.2):** open until the source names are noted.
+- **Source filter (DESIGN §10.2):** the Dexcom source name is `Dexcom G6`. Step 15 keeps samples from this source. No other source was reported.
 - Not tested: what happens when permission is refused, and reading while the phone is locked.
 
 ## Limitations

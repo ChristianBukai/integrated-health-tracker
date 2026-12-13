@@ -28,12 +28,12 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 - [x] **MC-03:** Tap **Last 24 h**. Compare three readings (time and value) with the Apple Health app (Browse → Blood Glucose → Show All Data).
   - **Pass:** they match. Write "match" or "no match" only, no values.
   - Date / note: 2026-12-13. **Match.**
-- [ ] **MC-04:** Tap **Read 90 days**. Write down:
+- [x] **MC-04:** Tap **Read 90 days**. Write down:
   - number of readings;
   - seconds taken;
   - source names shown;
   - how old the newest reading is (about 3 hours is expected).
-  - Date / note: 2026-12-13. 24,537 readings in about 0.8 – 1 s. Newest reading about 1 hour old. Source names: *still to note* (shown in the "Last 24 h" list).
+  - Date / note: 2026-12-13. 24,537 readings in about 0.8 – 1 s. Newest reading about 1 hour old. Source name: **Dexcom G6** (shown in the "Last 24 h" list).
 
 **Result:** works with limitations (2026-12-13). Claude writes this up in `docs/spikes/SPIKE-01.md` from your notes. If it doesn't work, glucose is dropped (SPEC OQ-1).
 
