@@ -9,6 +9,7 @@ import 'package:integrated_health_tracker/screens/entry_detail/entry_detail_scre
 import 'package:integrated_health_tracker/screens/entry_forms/exercise_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/sleep_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/supplement_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/weight_form.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
@@ -942,6 +943,138 @@ void main() {
 
       expect(find.text(Strings.deleteFailed), findsOneWidget);
       expect(await weightRows(services), [saved]);
+    });
+  });
+
+  group('supplements', () {
+    Finder dialogButton(String text) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, text),
+    );
+
+    Future<SupplementIntake> take(AppServices services) =>
+        services.supplement.save(
+          enteredTime: DateTime.utc(2026, 3, 10, 8),
+          name: 'Test supplement',
+          amount: 1.5,
+          amountUnit: 'capsule',
+          notes: 'With a meal',
+        );
+
+    Future<List<SupplementIntake>> rows(AppServices services) =>
+        services.database.select(services.database.supplementIntakes).get();
+
+    Finder field(String label) => find.widgetWithText(TextField, label);
+
+    String typedIn(WidgetTester tester, String label) =>
+        tester.widget<TextField>(field(label)).controller!.text;
+
+    testWidgets('AC-01.7 the detail view of a supplement shows everything '
+        'recorded', (tester) async {
+      final services = testServices();
+      await take(services);
+
+      await openDetail(tester, services);
+
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Date',
+        today,
+        'Time',
+        '08:00',
+        'Name',
+        'Test supplement',
+        'Amount',
+        '1.5 capsule',
+        'Notes',
+        'With a meal',
+        'Edit',
+        'Delete',
+        'Supplement',
+      ]);
+    });
+
+    testWidgets('AC-26.1 a supplement can be changed, and shows the new values '
+        'everywhere', (tester) async {
+      final services = testServices();
+      final saved = await take(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      expect(typedIn(tester, 'Name'), 'Test supplement');
+      expect(typedIn(tester, 'Amount (optional)'), '1.5');
+      expect(typedIn(tester, 'Unit (optional)'), 'capsule');
+      expect(typedIn(tester, Strings.notesLabel), 'With a meal');
+      await tester.enterText(field('Name'), 'Other supplement');
+      await tester.enterText(field('Amount (optional)'), '2');
+      await tester.enterText(field('Unit (optional)'), 'tablet');
+      await press(tester, saveButton);
+
+      expect(find.byType(SupplementForm), findsNothing);
+      expect(inDetail('Other supplement'), findsOneWidget);
+      expect(inDetail('2 tablet'), findsOneWidget);
+      await back(tester);
+      expect(textsIn<TimelineList>(tester), [
+        'Supplement',
+        'Other supplement · 2 tablet',
+        '08:00',
+      ]);
+      final after = (await rows(services)).single;
+      expect(after.id, saved.id);
+      expect(after.occurredAtUtc, saved.occurredAtUtc);
+    });
+
+    testWidgets('AC-26.1 a cleared amount and unit are removed', (
+      tester,
+    ) async {
+      final services = testServices();
+      await take(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      await tester.enterText(field('Amount (optional)'), '');
+      await tester.enterText(field('Unit (optional)'), '');
+      await press(tester, saveButton);
+
+      final after = (await rows(services)).single;
+      expect(after.amount, isNull);
+      expect(after.amountUnit, isNull);
+      expect(inDetail(Strings.amountLabel), findsNothing);
+    });
+
+    testWidgets('AC-26.2 a supplement is deleted only after "Delete" in the '
+        'dialog', (tester) async {
+      final services = testServices();
+      final saved = await take(services);
+      await openDetail(tester, services);
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.cancel));
+      expect(await rows(services), [saved]);
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+      expect(find.byType(EntryDetailScreen), findsNothing);
+      expect(await rows(services), isEmpty);
+      expect(find.text(Strings.nothingLogged), findsOneWidget);
+    });
+
+    testWidgets('AC-26.2 a failed delete of a supplement keeps it', (
+      tester,
+    ) async {
+      late FakeSupplementRepository supplement;
+      final services = testServices(
+        supplement: (database, clock) =>
+            supplement = FakeSupplementRepository(database, clock),
+      );
+      final saved = await take(services);
+      await openDetail(tester, services);
+      supplement.failing = true;
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      expect(find.text(Strings.deleteFailed), findsOneWidget);
+      expect(await rows(services), [saved]);
     });
   });
 }

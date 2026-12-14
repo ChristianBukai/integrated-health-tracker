@@ -43,6 +43,10 @@ class AddEntryChooser extends StatelessWidget {
         Icons.monitor_weight_outlined,
         Strings.typeWeight,
       ),
+      TimelineItemType.supplement => (
+        Icons.medication_outlined,
+        Strings.typeSupplement,
+      ),
     };
     return ListTile(
       leading: Icon(icon),

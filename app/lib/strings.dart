@@ -42,6 +42,7 @@ abstract final class Strings {
   static const typeExercise = 'Exercise';
   static const typeSleep = 'Sleep';
   static const typeWeight = 'Weight';
+  static const typeSupplement = 'Supplement';
 
   /// When a sleep began and ended, for example "23:00 – 07:00".
   static String sleepTimes(DateTime start, DateTime end) =>
@@ -59,6 +60,13 @@ abstract final class Strings {
   /// "4.5 units".
   static String insulinAmount(double units) =>
       '${plainNumber(units)} ${units == 1 ? 'unit' : 'units'}';
+
+  /// The amount of a supplement with its unit, as recorded, for example
+  /// "1000 IU". Either may be missing; null if both are.
+  static String? supplementAmount(double? amount, String? unit) {
+    final parts = [if (amount != null) plainNumber(amount), ?unit];
+    return parts.isEmpty ? null : parts.join(' ');
+  }
 
   /// A typed number again: no thousands separator and no needless zeros.
   static String plainNumber(double number) =>
@@ -82,6 +90,11 @@ abstract final class Strings {
   static const waterOtherAmount = 'Other amount';
   static const unitMl = 'ml';
   static const notesLabel = 'Notes';
+
+  // The supplement form.
+  static const supplementNameLabel = 'Name';
+  static const supplementAmountLabel = 'Amount (optional)';
+  static const supplementUnitLabel = 'Unit (optional)';
 
   // The sleep form, and the names of its fields in the detail view. The wake
   // date and time are the record's own date and time.

@@ -9,6 +9,7 @@ import '../entry_forms/add_entry_chooser.dart';
 import '../entry_forms/exercise_form.dart';
 import '../entry_forms/insulin_form.dart';
 import '../entry_forms/sleep_form.dart';
+import '../entry_forms/supplement_form.dart';
 import '../entry_forms/water_form.dart';
 import '../entry_forms/weight_form.dart';
 import 'date_header.dart';
@@ -63,6 +64,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           TimelineItemType.water => WaterForm(day: day),
           TimelineItemType.sleep => SleepForm(day: day),
           TimelineItemType.weight => WeightForm(day: day),
+          TimelineItemType.supplement => SupplementForm(day: day),
         },
       ),
     );

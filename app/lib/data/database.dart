@@ -7,6 +7,7 @@ import 'tables/exercise.dart';
 import 'tables/insulin.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
+import 'tables/supplements.dart';
 import 'tables/water.dart';
 import 'tables/weight.dart';
 
@@ -25,6 +26,7 @@ part 'database.g.dart';
     ExerciseSessions,
     SleepRecords,
     WeightMeasurements,
+    SupplementIntakes,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -35,7 +37,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -77,6 +79,11 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createTable(schema.weightMeasurements);
       await migrator.createIndex(schema.sleepRecordsLocalDate);
       await migrator.createIndex(schema.weightMeasurementsLocalDate);
+    },
+    // Step 9: supplements.
+    from3To4: (migrator, schema) async {
+      await migrator.createTable(schema.supplementIntakes);
+      await migrator.createIndex(schema.supplementIntakesLocalDate);
     },
   );
 }

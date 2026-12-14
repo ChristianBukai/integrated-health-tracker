@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/repositories/exercise_repository.dart';
 import '../data/repositories/insulin_repository.dart';
 import '../data/repositories/sleep_repository.dart';
+import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/water_repository.dart';
 import '../data/repositories/weight_repository.dart';
 import '../models/timeline_item.dart';
@@ -18,6 +19,7 @@ class TimelineService {
     this._exercise,
     this._sleep,
     this._weight,
+    this._supplement,
   );
 
   final WaterRepository _water;
@@ -25,6 +27,7 @@ class TimelineService {
   final ExerciseRepository _exercise;
   final SleepRepository _sleep;
   final WeightRepository _weight;
+  final SupplementRepository _supplement;
 
   /// The items of one `local_date` (`YYYY-MM-DD`), in time order. A new list
   /// arrives after every change.
@@ -58,6 +61,11 @@ class TimelineService {
             (measurements) => [
               for (final measurement in measurements) WeightItem(measurement),
             ],
+          ),
+      _supplement
+          .watchByDate(localDate)
+          .map(
+            (intakes) => [for (final intake in intakes) SupplementItem(intake)],
           ),
     ];
     return latestOfEach(perType).map(

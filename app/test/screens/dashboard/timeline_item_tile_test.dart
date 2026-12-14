@@ -168,6 +168,39 @@ void main() {
     }
   });
 
+  Future<SupplementItem> supplement({double? amount, String? unit}) async =>
+      SupplementItem(
+        await testServices().supplement.save(
+          enteredTime: DateTime.utc(2026, 3, 10, 8, 30),
+          name: 'Test supplement',
+          amount: amount,
+          amountUnit: unit,
+        ),
+      );
+
+  testWidgets('AC-01.4 AC-20.2 a supplement shows its type, local time, name '
+      'and amount', (tester) async {
+    await showTile(tester, await supplement(amount: 1, unit: 'capsule'));
+
+    expect(find.text('Supplement'), findsOneWidget);
+    expect(find.text('08:30'), findsOneWidget);
+    expect(find.text('Test supplement · 1 capsule'), findsOneWidget);
+    expect(find.byIcon(Icons.medication_outlined), findsOneWidget);
+  });
+
+  testWidgets('AC-20.2 a supplement shows as much of its amount as was '
+      'given', (tester) async {
+    for (final (amount, unit, shown) in [
+      (null, null, 'Test supplement'),
+      (1000.0, null, 'Test supplement · 1000'),
+      (2.5, 'ml', 'Test supplement · 2.5 ml'),
+      (null, 'spoon', 'Test supplement · spoon'),
+    ]) {
+      await showTile(tester, await supplement(amount: amount, unit: unit));
+      expect(find.text(shown), findsOneWidget);
+    }
+  });
+
   testWidgets('the longest names fit an iPhone 16 Pro with large text', (
     tester,
   ) async {

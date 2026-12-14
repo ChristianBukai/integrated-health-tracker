@@ -11,6 +11,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -366,6 +367,256 @@ void main() {
         isEmpty,
       );
       expect(raw.select('PRAGMA user_version').single['user_version'], 2);
+      expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
+    });
+  });
+
+  group('the upgrade to version 4 (supplements)', () {
+    // 10 March 2026, 07:00 and 11:00 UTC.
+    const eight = 1773126000000;
+    const noon = 1773140400000;
+
+    test('AC-25.7 from version 3 keeps every record of every type and the '
+        'settings', () async {
+      const oldWater = [
+        v3.WaterIntakesData(
+          id: 'synthetic-water',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Glass',
+          amountMl: 250,
+        ),
+      ];
+      // Not the default values, so that adding the defaults again would show.
+      const oldSettings = [
+        v3.AppSettingsData(
+          id: 1,
+          glucoseUnit: 'mmol_l',
+          weightUnit: 'lb',
+          waterUnit: 'fl_oz',
+          disclaimerAccepted: 1,
+          healthConnectAttempted: 1,
+          notificationsRequested: 1,
+        ),
+      ];
+      const oldInsulin = [
+        v3.InsulinEventsData(
+          id: 'synthetic-insulin',
+          occurredAtUtc: noon,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: noon,
+          updatedAtUtc: noon,
+          source: 'manual',
+          units: 4.5,
+          insulinType: 'Test type A',
+        ),
+      ];
+      const oldExercise = [
+        v3.ExerciseSessionsData(
+          id: 'synthetic-exercise',
+          occurredAtUtc: noon,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: noon,
+          updatedAtUtc: noon,
+          source: 'manual',
+          activityType: 'cardio',
+          durationMin: 30,
+        ),
+      ];
+      const oldSleep = [
+        v3.SleepRecordsData(
+          id: 'synthetic-sleep',
+          occurredAtUtc: eight - 28800000,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          endUtc: eight,
+          endUtcOffsetMin: 60,
+        ),
+      ];
+      const oldWeight = [
+        v3.WeightMeasurementsData(
+          id: 'synthetic-weight',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Note',
+          weightKg: 80.25,
+        ),
+      ];
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 3,
+        newVersion: 4,
+        createOld: v3.DatabaseAtV3.new,
+        createNew: v4.DatabaseAtV4.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.waterIntakes, oldWater);
+          batch.insertAll(oldDb.appSettings, oldSettings);
+          batch.insertAll(oldDb.insulinEvents, oldInsulin);
+          batch.insertAll(oldDb.exerciseSessions, oldExercise);
+          batch.insertAll(oldDb.sleepRecords, oldSleep);
+          batch.insertAll(oldDb.weightMeasurements, oldWeight);
+        },
+        validateItems: (newDb) async {
+          Future<List<Map<String, dynamic>>> rows(
+            TableInfo<Table, DataClass> table,
+          ) async => [
+            for (final row in await newDb.select(table).get()) row.toJson(),
+          ];
+
+          expect(await rows(newDb.waterIntakes), [
+            for (final row in oldWater) row.toJson(),
+          ]);
+          expect(await rows(newDb.appSettings), [
+            for (final row in oldSettings) row.toJson(),
+          ]);
+          expect(await rows(newDb.insulinEvents), [
+            for (final row in oldInsulin) row.toJson(),
+          ]);
+          expect(await rows(newDb.exerciseSessions), [
+            for (final row in oldExercise) row.toJson(),
+          ]);
+          expect(await rows(newDb.sleepRecords), [
+            for (final row in oldSleep) row.toJson(),
+          ]);
+          expect(await rows(newDb.weightMeasurements), [
+            for (final row in oldWeight) row.toJson(),
+          ]);
+          expect(await rows(newDb.supplementIntakes), isEmpty);
+        },
+      );
+    });
+
+    // The oldest database an iPhone can still hold: three versions behind.
+    test('AC-25.7 from version 1 keeps every water entry and the '
+        'settings', () async {
+      const oldWater = [
+        v1.WaterIntakesData(
+          id: 'synthetic-water',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Glass',
+          amountMl: 250,
+        ),
+      ];
+      const oldSettings = [
+        v1.AppSettingsData(
+          id: 1,
+          glucoseUnit: 'mmol_l',
+          weightUnit: 'lb',
+          waterUnit: 'fl_oz',
+          disclaimerAccepted: 1,
+          healthConnectAttempted: 1,
+          notificationsRequested: 1,
+        ),
+      ];
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 1,
+        newVersion: 4,
+        createOld: v1.DatabaseAtV1.new,
+        createNew: v4.DatabaseAtV4.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.waterIntakes, oldWater);
+          batch.insertAll(oldDb.appSettings, oldSettings);
+        },
+        validateItems: (newDb) async {
+          final water = await newDb.select(newDb.waterIntakes).get();
+          expect(
+            [for (final row in water) row.toJson()],
+            [for (final row in oldWater) row.toJson()],
+          );
+          final settings = await newDb.select(newDb.appSettings).get();
+          expect(
+            [for (final row in settings) row.toJson()],
+            [for (final row in oldSettings) row.toJson()],
+          );
+          expect(await newDb.select(newDb.supplementIntakes).get(), isEmpty);
+        },
+      );
+    });
+
+    test('AC-25.7 an upgraded database refuses the same supplement values as a '
+        'new one, and is marked as version 4', () async {
+      final schema = await verifier.schemaAt(3);
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 4);
+      const columns =
+          'id, occurred_at_utc, utc_offset_min, time_zone, local_date, '
+          'created_at_utc, updated_at_utc, source';
+      const common = "'x', 0, 0, 'Europe/London', '2026-03-10', 0, 0, 'manual'";
+
+      for (final insert in [
+        // No name, a name and a unit that are too long, a negative amount.
+        'INSERT INTO supplement_intakes ($columns) VALUES ($common)',
+        'INSERT INTO supplement_intakes ($columns, name) '
+            "VALUES ($common, '${'n' * 101}')",
+        'INSERT INTO supplement_intakes ($columns, name, amount_unit) '
+            "VALUES ($common, 'n', '${'u' * 21}')",
+        'INSERT INTO supplement_intakes ($columns, name, amount) '
+            "VALUES ($common, 'n', -0.5)",
+      ]) {
+        await expectLater(db.customStatement(insert), throwsA(anything));
+      }
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+
+      expect(version.read<int>('user_version'), 4);
+      await db.close();
+    });
+
+    test('AC-25.7 an upgrade from version 3 that fails part of the way changes '
+        'nothing', () async {
+      final schema = await verifier.schemaAt(3);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO water_intakes (id, occurred_at_utc, utc_offset_min, '
+          'time_zone, local_date, created_at_utc, updated_at_utc, source, '
+          "amount_ml) VALUES ('kept', 0, 0, 'Europe/London', '2026-03-10', 0, "
+          "0, 'manual', 250)",
+        )
+        // In the way of the upgrade's last statement.
+        ..execute(
+          'CREATE INDEX supplement_intakes_local_date ON water_intakes '
+          '(amount_ml)',
+        );
+      final db = AppDatabase(schema.newConnection());
+
+      await expectLater(db.select(db.waterIntakes).get(), throwsA(anything));
+      await db.close();
+
+      final raw = schema.rawDatabase;
+      expect(
+        raw.select(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = "
+          "'supplement_intakes'",
+        ),
+        isEmpty,
+      );
+      expect(raw.select('PRAGMA user_version').single['user_version'], 3);
       expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
     });
   });

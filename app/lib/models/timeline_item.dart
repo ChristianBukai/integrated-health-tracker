@@ -3,7 +3,7 @@ import '../services/record_time.dart';
 
 /// The record types a timeline can show, in the order the add-entry chooser
 /// offers them. Later build steps add theirs.
-enum TimelineItemType { insulin, exercise, water, sleep, weight }
+enum TimelineItemType { insulin, exercise, water, sleep, weight, supplement }
 
 /// One record on a day's timeline, whatever its type (DESIGN §3).
 ///
@@ -143,4 +143,26 @@ final class WeightItem extends TimelineItem {
   @override
   DateTime get time =>
       wallTimeOf(measurement.occurredAtUtc, measurement.utcOffsetMin);
+}
+
+/// A supplement the user took.
+final class SupplementItem extends TimelineItem {
+  const SupplementItem(this.intake);
+
+  final SupplementIntake intake;
+
+  @override
+  TimelineItemType get type => TimelineItemType.supplement;
+
+  @override
+  String get id => intake.id;
+
+  @override
+  int get sortTimeUtc => intake.occurredAtUtc;
+
+  @override
+  int get createdAtUtc => intake.createdAtUtc;
+
+  @override
+  DateTime get time => wallTimeOf(intake.occurredAtUtc, intake.utcOffsetMin);
 }

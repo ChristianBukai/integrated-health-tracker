@@ -7,6 +7,7 @@ import '../../strings.dart';
 import '../entry_forms/exercise_form.dart';
 import '../entry_forms/insulin_form.dart';
 import '../entry_forms/sleep_form.dart';
+import '../entry_forms/supplement_form.dart';
 import '../entry_forms/water_form.dart';
 import '../entry_forms/weight_form.dart';
 
@@ -65,6 +66,10 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
             (measurement) =>
                 measurement == null ? null : WeightItem(measurement),
           ),
+    SupplementItem() =>
+      _services.supplement
+          .watchById(item.id)
+          .map((intake) => intake == null ? null : SupplementItem(intake)),
   };
 
   /// Opens the record's form, filled with its values (FR-53).
@@ -79,6 +84,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
           WeightItem(:final measurement) => WeightForm.edit(
             measurement: measurement,
           ),
+          SupplementItem(:final intake) => SupplementForm.edit(intake: intake),
         },
       ),
     );
@@ -118,6 +124,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
         WaterItem() => _services.water.delete(item.id),
         SleepItem() => _services.sleep.delete(item.id),
         WeightItem() => _services.weight.delete(item.id),
+        SupplementItem() => _services.supplement.delete(item.id),
       };
     } on SaveFailed {
       if (mounted) {
@@ -195,6 +202,17 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
             Strings.timeLabel,
             [(Strings.weightLabel, Strings.weight(measurement.weightKg))],
             measurement.notes,
+          ),
+          SupplementItem(:final intake) => (
+            Strings.typeSupplement,
+            Strings.timeLabel,
+            [
+              (Strings.supplementNameLabel, intake.name),
+              if (Strings.supplementAmount(intake.amount, intake.amountUnit)
+                  case final amount?)
+                (Strings.amountLabel, amount),
+            ],
+            intake.notes,
           ),
         };
         // Stays open while deleting, so that it can show a failure.

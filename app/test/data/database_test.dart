@@ -5,6 +5,7 @@ import 'package:integrated_health_tracker/data/repositories/exercise_repository.
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 
@@ -38,13 +39,13 @@ void main() {
     ];
   }
 
-  group('schema version 3', () {
+  group('schema version 4', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 3);
+        expect(database.schemaVersion, 4);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -123,6 +124,25 @@ void main() {
       ]);
     });
 
+    test('has the supplement table with the designed columns', () async {
+      final database = inMemoryDatabase();
+
+      expect(await columnsOf(database, 'supplement_intakes'), [
+        'id TEXT',
+        'occurred_at_utc INTEGER',
+        'utc_offset_min INTEGER',
+        'time_zone TEXT',
+        'local_date TEXT',
+        'created_at_utc INTEGER',
+        'updated_at_utc INTEGER',
+        'source TEXT',
+        'notes TEXT?',
+        'name TEXT',
+        'amount REAL?',
+        'amount_unit TEXT?',
+      ]);
+    });
+
     test('indexes local_date and switches foreign keys on', () async {
       final database = inMemoryDatabase();
 
@@ -132,6 +152,7 @@ void main() {
         'exercise_sessions',
         'sleep_records',
         'weight_measurements',
+        'supplement_intakes',
       ]) {
         final indexed = await database
             .customSelect('PRAGMA index_info(${table}_local_date)')
@@ -307,6 +328,28 @@ void main() {
 
       expect(before, hasLength(2));
       expect(await second.select(second.weightMeasurements).get(), before);
+    });
+
+    test('AC-25.1 supplement records are all present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = SupplementRepository(first, FixedClock());
+      await repository.save(
+        enteredTime: eight,
+        name: 'Test supplement',
+        amount: 1.5,
+        amountUnit: 'capsule',
+        notes: 'note',
+      );
+      await repository.save(enteredTime: eight, name: 'Other supplement');
+      final before = await first.select(first.supplementIntakes).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(before, hasLength(2));
+      expect(await second.select(second.supplementIntakes).get(), before);
     });
 
     test('AC-25.1 settings are present and unchanged', () async {

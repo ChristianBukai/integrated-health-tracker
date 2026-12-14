@@ -5,6 +5,7 @@ import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 import 'package:integrated_health_tracker/models/timeline_item.dart';
@@ -21,6 +22,7 @@ void main() {
   late ExerciseRepository exercise;
   late SleepRepository sleep;
   late WeightRepository weight;
+  late SupplementRepository supplement;
   late TimelineService timeline;
 
   setUp(() {
@@ -31,7 +33,15 @@ void main() {
     exercise = ExerciseRepository(database, clock);
     sleep = SleepRepository(database, clock);
     weight = WeightRepository(database, clock);
-    timeline = TimelineService(water, insulin, exercise, sleep, weight);
+    supplement = SupplementRepository(database, clock);
+    timeline = TimelineService(
+      water,
+      insulin,
+      exercise,
+      sleep,
+      weight,
+      supplement,
+    );
   });
 
   /// Saves an entry at a wall time. The amount tells entries apart.
@@ -266,6 +276,31 @@ void main() {
       [for (final item in items) item.type],
       [TimelineItemType.water, TimelineItemType.sleep, TimelineItemType.weight],
     );
+  });
+
+  test('AC-01.2 supplements take their place among the others', () async {
+    await drink(DateTime.utc(2026, 3, 10, 9));
+    await supplement.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 8),
+      name: 'Test supplement',
+    );
+    await supplement.save(
+      enteredTime: DateTime.utc(2026, 3, 9, 8),
+      name: 'Other day',
+    );
+    await weight.save(enteredTime: DateTime.utc(2026, 3, 10, 7), weightKg: 80);
+
+    final items = await timeline.watchDay('2026-03-10').first;
+
+    expect(
+      [for (final item in items) item.type],
+      [
+        TimelineItemType.weight,
+        TimelineItemType.supplement,
+        TimelineItemType.water,
+      ],
+    );
+    expect(await timesOn('2026-03-10'), ['07:00', '08:00', '09:00']);
   });
 
   group('merging the streams of several record types', () {

@@ -3968,6 +3968,745 @@ class WeightMeasurementsCompanion extends UpdateCompanion<WeightMeasurement> {
   }
 }
 
+class $SupplementIntakesTable extends SupplementIntakes
+    with TableInfo<$SupplementIntakesTable, SupplementIntake> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SupplementIntakesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtUtcMeta = const VerificationMeta(
+    'occurredAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtUtc = GeneratedColumn<int>(
+    'occurred_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _utcOffsetMinMeta = const VerificationMeta(
+    'utcOffsetMin',
+  );
+  @override
+  late final GeneratedColumn<int> utcOffsetMin = GeneratedColumn<int>(
+    'utc_offset_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timeZoneMeta = const VerificationMeta(
+    'timeZone',
+  );
+  @override
+  late final GeneratedColumn<String> timeZone = GeneratedColumn<String>(
+    'time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    check: () =>
+        source.isIn(const [RecordSource.manual, RecordSource.appleHealth]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(notes.length).isSmallerOrEqualValue(500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(name.length).isSmallerOrEqualValue(100),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(amount).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountUnitMeta = const VerificationMeta(
+    'amountUnit',
+  );
+  @override
+  late final GeneratedColumn<String> amountUnit = GeneratedColumn<String>(
+    'amount_unit',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(amountUnit.length).isSmallerOrEqualValue(20),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    createdAtUtc,
+    updatedAtUtc,
+    source,
+    notes,
+    name,
+    amount,
+    amountUnit,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'supplement_intakes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SupplementIntake> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('occurred_at_utc')) {
+      context.handle(
+        _occurredAtUtcMeta,
+        occurredAtUtc.isAcceptableOrUnknown(
+          data['occurred_at_utc']!,
+          _occurredAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtUtcMeta);
+    }
+    if (data.containsKey('utc_offset_min')) {
+      context.handle(
+        _utcOffsetMinMeta,
+        utcOffsetMin.isAcceptableOrUnknown(
+          data['utc_offset_min']!,
+          _utcOffsetMinMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_utcOffsetMinMeta);
+    }
+    if (data.containsKey('time_zone')) {
+      context.handle(
+        _timeZoneMeta,
+        timeZone.isAcceptableOrUnknown(data['time_zone']!, _timeZoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timeZoneMeta);
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    if (data.containsKey('amount_unit')) {
+      context.handle(
+        _amountUnitMeta,
+        amountUnit.isAcceptableOrUnknown(data['amount_unit']!, _amountUnitMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SupplementIntake map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SupplementIntake(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurredAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_utc'],
+      )!,
+      utcOffsetMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_min'],
+      )!,
+      timeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time_zone'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      ),
+      amountUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}amount_unit'],
+      ),
+    );
+  }
+
+  @override
+  $SupplementIntakesTable createAlias(String alias) {
+    return $SupplementIntakesTable(attachedDatabase, alias);
+  }
+}
+
+class SupplementIntake extends DataClass
+    implements Insertable<SupplementIntake> {
+  /// UUID version 4.
+  final String id;
+
+  /// When it happened (for sleep: the start).
+  final int occurredAtUtc;
+
+  /// Offset from UTC in minutes at that moment.
+  final int utcOffsetMin;
+
+  /// IANA name of the phone's time zone.
+  final String timeZone;
+
+  /// The calendar day the record belongs to, `YYYY-MM-DD`.
+  final String localDate;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final String source;
+  final String? notes;
+  final String name;
+
+  /// 0 or more, or nothing if the user gave no amount.
+  final double? amount;
+  final String? amountUnit;
+  const SupplementIntake({
+    required this.id,
+    required this.occurredAtUtc,
+    required this.utcOffsetMin,
+    required this.timeZone,
+    required this.localDate,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.source,
+    this.notes,
+    required this.name,
+    this.amount,
+    this.amountUnit,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['occurred_at_utc'] = Variable<int>(occurredAtUtc);
+    map['utc_offset_min'] = Variable<int>(utcOffsetMin);
+    map['time_zone'] = Variable<String>(timeZone);
+    map['local_date'] = Variable<String>(localDate);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<double>(amount);
+    }
+    if (!nullToAbsent || amountUnit != null) {
+      map['amount_unit'] = Variable<String>(amountUnit);
+    }
+    return map;
+  }
+
+  SupplementIntakesCompanion toCompanion(bool nullToAbsent) {
+    return SupplementIntakesCompanion(
+      id: Value(id),
+      occurredAtUtc: Value(occurredAtUtc),
+      utcOffsetMin: Value(utcOffsetMin),
+      timeZone: Value(timeZone),
+      localDate: Value(localDate),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      source: Value(source),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      name: Value(name),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+      amountUnit: amountUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amountUnit),
+    );
+  }
+
+  factory SupplementIntake.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SupplementIntake(
+      id: serializer.fromJson<String>(json['id']),
+      occurredAtUtc: serializer.fromJson<int>(json['occurredAtUtc']),
+      utcOffsetMin: serializer.fromJson<int>(json['utcOffsetMin']),
+      timeZone: serializer.fromJson<String>(json['timeZone']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      source: serializer.fromJson<String>(json['source']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      name: serializer.fromJson<String>(json['name']),
+      amount: serializer.fromJson<double?>(json['amount']),
+      amountUnit: serializer.fromJson<String?>(json['amountUnit']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'occurredAtUtc': serializer.toJson<int>(occurredAtUtc),
+      'utcOffsetMin': serializer.toJson<int>(utcOffsetMin),
+      'timeZone': serializer.toJson<String>(timeZone),
+      'localDate': serializer.toJson<String>(localDate),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'source': serializer.toJson<String>(source),
+      'notes': serializer.toJson<String?>(notes),
+      'name': serializer.toJson<String>(name),
+      'amount': serializer.toJson<double?>(amount),
+      'amountUnit': serializer.toJson<String?>(amountUnit),
+    };
+  }
+
+  SupplementIntake copyWith({
+    String? id,
+    int? occurredAtUtc,
+    int? utcOffsetMin,
+    String? timeZone,
+    String? localDate,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    String? source,
+    Value<String?> notes = const Value.absent(),
+    String? name,
+    Value<double?> amount = const Value.absent(),
+    Value<String?> amountUnit = const Value.absent(),
+  }) => SupplementIntake(
+    id: id ?? this.id,
+    occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+    utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+    timeZone: timeZone ?? this.timeZone,
+    localDate: localDate ?? this.localDate,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    source: source ?? this.source,
+    notes: notes.present ? notes.value : this.notes,
+    name: name ?? this.name,
+    amount: amount.present ? amount.value : this.amount,
+    amountUnit: amountUnit.present ? amountUnit.value : this.amountUnit,
+  );
+  SupplementIntake copyWithCompanion(SupplementIntakesCompanion data) {
+    return SupplementIntake(
+      id: data.id.present ? data.id.value : this.id,
+      occurredAtUtc: data.occurredAtUtc.present
+          ? data.occurredAtUtc.value
+          : this.occurredAtUtc,
+      utcOffsetMin: data.utcOffsetMin.present
+          ? data.utcOffsetMin.value
+          : this.utcOffsetMin,
+      timeZone: data.timeZone.present ? data.timeZone.value : this.timeZone,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      source: data.source.present ? data.source.value : this.source,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      name: data.name.present ? data.name.value : this.name,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      amountUnit: data.amountUnit.present
+          ? data.amountUnit.value
+          : this.amountUnit,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementIntake(')
+          ..write('id: $id, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('source: $source, ')
+          ..write('notes: $notes, ')
+          ..write('name: $name, ')
+          ..write('amount: $amount, ')
+          ..write('amountUnit: $amountUnit')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    createdAtUtc,
+    updatedAtUtc,
+    source,
+    notes,
+    name,
+    amount,
+    amountUnit,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SupplementIntake &&
+          other.id == this.id &&
+          other.occurredAtUtc == this.occurredAtUtc &&
+          other.utcOffsetMin == this.utcOffsetMin &&
+          other.timeZone == this.timeZone &&
+          other.localDate == this.localDate &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.source == this.source &&
+          other.notes == this.notes &&
+          other.name == this.name &&
+          other.amount == this.amount &&
+          other.amountUnit == this.amountUnit);
+}
+
+class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
+  final Value<String> id;
+  final Value<int> occurredAtUtc;
+  final Value<int> utcOffsetMin;
+  final Value<String> timeZone;
+  final Value<String> localDate;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<String> source;
+  final Value<String?> notes;
+  final Value<String> name;
+  final Value<double?> amount;
+  final Value<String?> amountUnit;
+  final Value<int> rowid;
+  const SupplementIntakesCompanion({
+    this.id = const Value.absent(),
+    this.occurredAtUtc = const Value.absent(),
+    this.utcOffsetMin = const Value.absent(),
+    this.timeZone = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.source = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.name = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.amountUnit = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SupplementIntakesCompanion.insert({
+    required String id,
+    required int occurredAtUtc,
+    required int utcOffsetMin,
+    required String timeZone,
+    required String localDate,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required String source,
+    this.notes = const Value.absent(),
+    required String name,
+    this.amount = const Value.absent(),
+    this.amountUnit = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       occurredAtUtc = Value(occurredAtUtc),
+       utcOffsetMin = Value(utcOffsetMin),
+       timeZone = Value(timeZone),
+       localDate = Value(localDate),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       source = Value(source),
+       name = Value(name);
+  static Insertable<SupplementIntake> custom({
+    Expression<String>? id,
+    Expression<int>? occurredAtUtc,
+    Expression<int>? utcOffsetMin,
+    Expression<String>? timeZone,
+    Expression<String>? localDate,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<String>? source,
+    Expression<String>? notes,
+    Expression<String>? name,
+    Expression<double>? amount,
+    Expression<String>? amountUnit,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurredAtUtc != null) 'occurred_at_utc': occurredAtUtc,
+      if (utcOffsetMin != null) 'utc_offset_min': utcOffsetMin,
+      if (timeZone != null) 'time_zone': timeZone,
+      if (localDate != null) 'local_date': localDate,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (source != null) 'source': source,
+      if (notes != null) 'notes': notes,
+      if (name != null) 'name': name,
+      if (amount != null) 'amount': amount,
+      if (amountUnit != null) 'amount_unit': amountUnit,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SupplementIntakesCompanion copyWith({
+    Value<String>? id,
+    Value<int>? occurredAtUtc,
+    Value<int>? utcOffsetMin,
+    Value<String>? timeZone,
+    Value<String>? localDate,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<String>? source,
+    Value<String?>? notes,
+    Value<String>? name,
+    Value<double?>? amount,
+    Value<String?>? amountUnit,
+    Value<int>? rowid,
+  }) {
+    return SupplementIntakesCompanion(
+      id: id ?? this.id,
+      occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+      utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+      timeZone: timeZone ?? this.timeZone,
+      localDate: localDate ?? this.localDate,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      source: source ?? this.source,
+      notes: notes ?? this.notes,
+      name: name ?? this.name,
+      amount: amount ?? this.amount,
+      amountUnit: amountUnit ?? this.amountUnit,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredAtUtc.present) {
+      map['occurred_at_utc'] = Variable<int>(occurredAtUtc.value);
+    }
+    if (utcOffsetMin.present) {
+      map['utc_offset_min'] = Variable<int>(utcOffsetMin.value);
+    }
+    if (timeZone.present) {
+      map['time_zone'] = Variable<String>(timeZone.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (amountUnit.present) {
+      map['amount_unit'] = Variable<String>(amountUnit.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementIntakesCompanion(')
+          ..write('id: $id, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('source: $source, ')
+          ..write('notes: $notes, ')
+          ..write('name: $name, ')
+          ..write('amount: $amount, ')
+          ..write('amountUnit: $amountUnit, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3980,6 +4719,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SleepRecordsTable sleepRecords = $SleepRecordsTable(this);
   late final $WeightMeasurementsTable weightMeasurements =
       $WeightMeasurementsTable(this);
+  late final $SupplementIntakesTable supplementIntakes =
+      $SupplementIntakesTable(this);
   late final Index waterIntakesLocalDate = Index(
     'water_intakes_local_date',
     'CREATE INDEX water_intakes_local_date ON water_intakes (local_date)',
@@ -4000,6 +4741,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'weight_measurements_local_date',
     'CREATE INDEX weight_measurements_local_date ON weight_measurements (local_date)',
   );
+  late final Index supplementIntakesLocalDate = Index(
+    'supplement_intakes_local_date',
+    'CREATE INDEX supplement_intakes_local_date ON supplement_intakes (local_date)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4011,11 +4756,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     exerciseSessions,
     sleepRecords,
     weightMeasurements,
+    supplementIntakes,
     waterIntakesLocalDate,
     insulinEventsLocalDate,
     exerciseSessionsLocalDate,
     sleepRecordsLocalDate,
     weightMeasurementsLocalDate,
+    supplementIntakesLocalDate,
   ];
 }
 
@@ -5956,6 +6703,371 @@ typedef $$WeightMeasurementsTableProcessedTableManager =
       WeightMeasurement,
       PrefetchHooks Function()
     >;
+typedef $$SupplementIntakesTableCreateCompanionBuilder =
+    SupplementIntakesCompanion Function({
+      required String id,
+      required int occurredAtUtc,
+      required int utcOffsetMin,
+      required String timeZone,
+      required String localDate,
+      required int createdAtUtc,
+      required int updatedAtUtc,
+      required String source,
+      Value<String?> notes,
+      required String name,
+      Value<double?> amount,
+      Value<String?> amountUnit,
+      Value<int> rowid,
+    });
+typedef $$SupplementIntakesTableUpdateCompanionBuilder =
+    SupplementIntakesCompanion Function({
+      Value<String> id,
+      Value<int> occurredAtUtc,
+      Value<int> utcOffsetMin,
+      Value<String> timeZone,
+      Value<String> localDate,
+      Value<int> createdAtUtc,
+      Value<int> updatedAtUtc,
+      Value<String> source,
+      Value<String?> notes,
+      Value<String> name,
+      Value<double?> amount,
+      Value<String?> amountUnit,
+      Value<int> rowid,
+    });
+
+class $$SupplementIntakesTableFilterComposer
+    extends Composer<_$AppDatabase, $SupplementIntakesTable> {
+  $$SupplementIntakesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get amountUnit => $composableBuilder(
+    column: $table.amountUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SupplementIntakesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SupplementIntakesTable> {
+  $$SupplementIntakesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amountUnit => $composableBuilder(
+    column: $table.amountUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SupplementIntakesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SupplementIntakesTable> {
+  $$SupplementIntakesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timeZone =>
+      $composableBuilder(column: $table.timeZone, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get amountUnit => $composableBuilder(
+    column: $table.amountUnit,
+    builder: (column) => column,
+  );
+}
+
+class $$SupplementIntakesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SupplementIntakesTable,
+          SupplementIntake,
+          $$SupplementIntakesTableFilterComposer,
+          $$SupplementIntakesTableOrderingComposer,
+          $$SupplementIntakesTableAnnotationComposer,
+          $$SupplementIntakesTableCreateCompanionBuilder,
+          $$SupplementIntakesTableUpdateCompanionBuilder,
+          (
+            SupplementIntake,
+            BaseReferences<
+              _$AppDatabase,
+              $SupplementIntakesTable,
+              SupplementIntake
+            >,
+          ),
+          SupplementIntake,
+          PrefetchHooks Function()
+        > {
+  $$SupplementIntakesTableTableManager(
+    _$AppDatabase db,
+    $SupplementIntakesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SupplementIntakesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SupplementIntakesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SupplementIntakesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> occurredAtUtc = const Value.absent(),
+                Value<int> utcOffsetMin = const Value.absent(),
+                Value<String> timeZone = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<double?> amount = const Value.absent(),
+                Value<String?> amountUnit = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SupplementIntakesCompanion(
+                id: id,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                source: source,
+                notes: notes,
+                name: name,
+                amount: amount,
+                amountUnit: amountUnit,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int occurredAtUtc,
+                required int utcOffsetMin,
+                required String timeZone,
+                required String localDate,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required String source,
+                Value<String?> notes = const Value.absent(),
+                required String name,
+                Value<double?> amount = const Value.absent(),
+                Value<String?> amountUnit = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SupplementIntakesCompanion.insert(
+                id: id,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                source: source,
+                notes: notes,
+                name: name,
+                amount: amount,
+                amountUnit: amountUnit,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SupplementIntakesTable, SupplementIntake>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SupplementIntakesTable,
+                    SupplementIntake
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SupplementIntakesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SupplementIntakesTable,
+      SupplementIntake,
+      $$SupplementIntakesTableFilterComposer,
+      $$SupplementIntakesTableOrderingComposer,
+      $$SupplementIntakesTableAnnotationComposer,
+      $$SupplementIntakesTableCreateCompanionBuilder,
+      $$SupplementIntakesTableUpdateCompanionBuilder,
+      (
+        SupplementIntake,
+        BaseReferences<
+          _$AppDatabase,
+          $SupplementIntakesTable,
+          SupplementIntake
+        >,
+      ),
+      SupplementIntake,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5972,4 +7084,6 @@ class $AppDatabaseManager {
       $$SleepRecordsTableTableManager(_db, _db.sleepRecords);
   $$WeightMeasurementsTableTableManager get weightMeasurements =>
       $$WeightMeasurementsTableTableManager(_db, _db.weightMeasurements);
+  $$SupplementIntakesTableTableManager get supplementIntakes =>
+      $$SupplementIntakesTableTableManager(_db, _db.supplementIntakes);
 }

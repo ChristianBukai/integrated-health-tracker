@@ -4,6 +4,7 @@ import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.
 import 'package:integrated_health_tracker/screens/entry_forms/exercise_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/sleep_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/supplement_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/weight_form.dart';
 import 'package:integrated_health_tracker/strings.dart';
@@ -12,6 +13,9 @@ import '../../test_support/test_app.dart';
 
 void main() {
   Future<void> press(WidgetTester tester, Finder finder) async {
+    // The last lines of the chooser can be below the edge of the test screen.
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
@@ -20,7 +24,7 @@ void main() {
 
   // This grows with each record type, up to the seven of AC-03.1 (step 10).
   testWidgets('AC-03.1 on any day, "Add" opens a chooser that offers insulin, '
-      'exercise, water, sleep and weight', (tester) async {
+      'exercise, water, sleep, weight and supplement', (tester) async {
     await pumpApp(tester, testServices());
 
     for (final direction in [
@@ -41,6 +45,7 @@ void main() {
         'Water',
         'Sleep',
         'Weight',
+        'Supplement',
       ]);
 
       // Tapping outside the sheet closes it and opens no form.
@@ -57,6 +62,7 @@ void main() {
     ('Water', WaterForm),
     ('Sleep', SleepForm),
     ('Weight', WeightForm),
+    ('Supplement', SupplementForm),
   ]) {
     testWidgets('AC-03.1 choosing "$name" opens its form', (tester) async {
       await pumpApp(tester, testServices());

@@ -52,6 +52,14 @@ class TimelineItemTile extends StatelessWidget {
         Strings.typeWeight,
         Strings.weight(measurement.weightKg),
       ),
+      SupplementItem(:final intake) => (
+        Icons.medication_outlined,
+        Strings.typeSupplement,
+        Strings.details([
+          intake.name,
+          Strings.supplementAmount(intake.amount, intake.amountUnit),
+        ]),
+      ),
     };
     // Read by VoiceOver as one item.
     return MergeSemantics(

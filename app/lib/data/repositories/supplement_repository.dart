@@ -1,0 +1,123 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../services/clock.dart';
+import '../../services/record_time.dart';
+import '../database.dart';
+import '../tables/common.dart';
+import 'repository_support.dart';
+
+/// The only code that reads and writes supplement records.
+///
+/// It stores what the user typed and nothing else: no amount or unit is ever
+/// worked out or filled in (FR-42).
+///
+/// Every write runs in a transaction and fails with [SaveFailed].
+/// An `enteredTime` is the wall time the user chose (see [Clock]).
+class SupplementRepository {
+  SupplementRepository(this._db, this._clock);
+
+  final AppDatabase _db;
+  final Clock _clock;
+
+  /// Saves a new record and returns it as stored.
+  Future<SupplementIntake> save({
+    required DateTime enteredTime,
+    required String name,
+    double? amount,
+    String? amountUnit,
+    String? notes,
+  }) => guardWrite(
+    () => _db.transaction(() async {
+      final time = await recordTimeFor(enteredTime, _clock);
+      final now = _clock.now().millisecondsSinceEpoch;
+      return _db
+          .into(_db.supplementIntakes)
+          .insertReturning(
+            SupplementIntakesCompanion.insert(
+              id: const Uuid().v4(),
+              occurredAtUtc: time.occurredAtUtc,
+              utcOffsetMin: time.utcOffsetMin,
+              timeZone: time.timeZone,
+              localDate: time.localDate,
+              createdAtUtc: now,
+              updatedAtUtc: now,
+              source: RecordSource.manual,
+              notes: Value(trimmedOrNull(notes)),
+              name: name.trim(),
+              amount: Value(amount),
+              amountUnit: Value(trimmedOrNull(amountUnit)),
+            ),
+          );
+    }),
+  );
+
+  /// Replaces the values of the record [id] and returns it as stored. The time
+  /// is kept if it was left as it was (see [changedRecordTime]).
+  Future<SupplementIntake> update(
+    String id, {
+    required DateTime enteredTime,
+    required String name,
+    double? amount,
+    String? amountUnit,
+    String? notes,
+  }) => guardWrite(
+    () => _db.transaction(() async {
+      final stored = await getById(id);
+      if (stored == null) throw StateError('No supplement record to update.');
+      final time = await changedRecordTime(
+        enteredTime,
+        occurredAtUtc: stored.occurredAtUtc,
+        utcOffsetMin: stored.utcOffsetMin,
+        clock: _clock,
+      );
+      final rows = await (_db.update(_db.supplementIntakes)..where(_hasId(id)))
+          .writeReturning(
+            SupplementIntakesCompanion(
+              occurredAtUtc: Value.absentIfNull(time?.occurredAtUtc),
+              utcOffsetMin: Value.absentIfNull(time?.utcOffsetMin),
+              timeZone: Value.absentIfNull(time?.timeZone),
+              localDate: Value.absentIfNull(time?.localDate),
+              updatedAtUtc: Value(_clock.now().millisecondsSinceEpoch),
+              notes: Value(trimmedOrNull(notes)),
+              name: Value(name.trim()),
+              amount: Value(amount),
+              amountUnit: Value(trimmedOrNull(amountUnit)),
+            ),
+          );
+      return rows.single;
+    }),
+  );
+
+  /// Removes the record [id]. Nothing happens if it is already gone.
+  Future<void> delete(String id) => guardWrite(
+    () => _db.transaction(() async {
+      await (_db.delete(_db.supplementIntakes)..where(_hasId(id))).go();
+    }),
+  );
+
+  /// The record [id], or null if there is none.
+  Future<SupplementIntake?> getById(String id) =>
+      (_db.select(_db.supplementIntakes)..where(_hasId(id))).getSingleOrNull();
+
+  /// The record [id], or null once there is none. A new value arrives after
+  /// every change.
+  Stream<SupplementIntake?> watchById(String id) => (_db.select(
+    _db.supplementIntakes,
+  )..where(_hasId(id))).watchSingleOrNull();
+
+  /// The records of one `local_date`, oldest first (DESIGN §6.6, rule 4).
+  /// A new list arrives after every change.
+  Stream<List<SupplementIntake>> watchByDate(String localDate) =>
+      (_db.select(_db.supplementIntakes)
+            ..where((row) => row.localDate.equals(localDate))
+            ..orderBy([
+              (row) => OrderingTerm.asc(row.occurredAtUtc),
+              (row) => OrderingTerm.asc(row.createdAtUtc),
+              (row) => OrderingTerm.asc(row.id),
+            ]))
+          .watch();
+
+  Expression<bool> Function($SupplementIntakesTable) _hasId(String id) =>
+      (row) => row.id.equals(id);
+}

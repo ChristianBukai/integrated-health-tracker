@@ -5,6 +5,7 @@ import 'package:integrated_health_tracker/data/repositories/exercise_repository.
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 
 /// Lets a test hold back a fake repository's writes or make them fail.
@@ -206,6 +207,59 @@ class FakeWeightRepository extends WeightRepository with ControlledWrites {
       id,
       enteredTime: enteredTime,
       weightKg: weightKg,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleteCalls++;
+    await beforeWrite();
+    return super.delete(id);
+  }
+}
+
+/// The real supplement repository, with [ControlledWrites].
+class FakeSupplementRepository extends SupplementRepository
+    with ControlledWrites {
+  FakeSupplementRepository(super.database, super.clock);
+
+  @override
+  Future<SupplementIntake> save({
+    required DateTime enteredTime,
+    required String name,
+    double? amount,
+    String? amountUnit,
+    String? notes,
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.save(
+      enteredTime: enteredTime,
+      name: name,
+      amount: amount,
+      amountUnit: amountUnit,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<SupplementIntake> update(
+    String id, {
+    required DateTime enteredTime,
+    required String name,
+    double? amount,
+    String? amountUnit,
+    String? notes,
+  }) async {
+    updateCalls++;
+    await beforeWrite();
+    return super.update(
+      id,
+      enteredTime: enteredTime,
+      name: name,
+      amount: amount,
+      amountUnit: amountUnit,
       notes: notes,
     );
   }
