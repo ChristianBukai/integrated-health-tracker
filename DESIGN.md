@@ -186,7 +186,7 @@ Rules:
 | **Welcome** (first launch) | `screens/onboarding/` | Shows the disclaimer (FR-56) with an "I understand" button. Shown until it is acknowledged. It then offers to connect Apple Health ⚠, which can be skipped. | US-29, US-05 |
 | **Dashboard (Today tab)** | `screens/dashboard/` | Date header with previous/next, date picker and Today; daily overview; glucose day graph ⚠; chronological timeline; "Add" button; type filter (Could). | US-01 – US-04, US-08 |
 | **Add-entry chooser** | `screens/entry_forms/` | Pick a record type: meal, insulin, exercise, water, sleep, weight, supplement. | US-03 |
-| **Meal form** | `screens/entry_forms/` | Time, meal type, name, food items list, live totals, "Use saved meal", "Save as saved meal", servings. | US-10, US-11 |
+| **Meal form** | `screens/entry_forms/` | Time, meal type, name and, for a new or one-item meal, the nutrition values directly ("simple meal", SPEC §6.3, stored as one item); for a meal with two or more items, the food items list and live totals. "Use saved meal", "Save as saved meal", servings. | US-10, US-11 |
 | **Food item form** | `screens/entry_forms/` | Name, quantity + unit, kcal, macros, and a collapsible "More nutrients" section with the 14 micronutrients. | US-10 |
 | **Insulin / Exercise / Water / Sleep / Weight / Supplement forms** | `screens/entry_forms/` | One simple form per type, using `validation.dart`. Water has quick-add buttons; supplement has a saved-supplement picker (Should). | US-14 – US-18, US-20, US-21 |
 | **Entry detail** | `screens/entry_detail/` | Read-only view of any record. Manual records offer Edit and Delete (with confirmation); imported glucose offers neither. | US-26 |
@@ -444,6 +444,12 @@ Values are **stored** in one canonical unit and converted only for display and i
 - If **no** item has a value: the result is "not recorded". It is shown as "—", never as 0.
 - Otherwise the total is the sum of the values present, and it is marked **incomplete** if at least one item has no value (AC-10.6).
 - Meal total = its items. Daily total = all items of all meals with that `local_date`.
+
+**Calorie check** (validation, SPEC §6.3; owner decision 2026-12-14). Input only: no table or database constraint changes.
+- macro kcal = 4 × protein + 4 × carbs + 9 × fat, over the values filled in; margin = the larger of 20 and 10 % of kcal.
+- Refused if kcal is entered and (a) macro kcal > kcal + margin, or (b) protein, carbs and fat are all filled in and kcal > macro kcal + 2 × fibre + margin. Exactly on the margin is accepted.
+- {sum} in the message is macro kcal for (a), and macro kcal + 2 × fibre for (b), rounded to a whole number.
+- Runs after the per-field limits, on: the simple meal form, the food item form, every item when a meal or saved meal is saved (naming the food that fails), saved-meal values before servings are applied, and the Targets screen (all values shown).
 
 **Servings** (saved meals): every `quantity` and every nutrient value is multiplied by the servings factor, 0 < factor ≤ 10, when the meal is copied (AC-11.3). The copy is a new, independent meal (snapshot).
 
@@ -1130,6 +1136,10 @@ If drift's snapshot command has a different name in the pinned version, follow d
 | AC-10.6 | U + W | `services/nutrition_calculator_test.dart`, `screens/entry_forms/meal_form_test.dart` | 10 |
 | AC-10.7 | W | `screens/dashboard/timeline_item_tile_test.dart` | 10 |
 | AC-10.8 | U + W | `services/validation_test.dart`, `screens/entry_forms/food_item_form_test.dart` | 10 |
+| AC-10.9 | U + W | `services/validation_test.dart`, meal form, food item form and saved meal tests | 14a |
+| AC-10.10 | U + W | `services/validation_test.dart`, `screens/entry_forms/meal_form_test.dart` | 14a |
+| AC-10.11 | U | `services/validation_test.dart` | 14a |
+| AC-10.12 | W | `screens/entry_forms/meal_form_test.dart` | 14a |
 | AC-11.1 | R + W | `data/repositories/saved_meal_repository_test.dart`, `screens/entry_forms/meal_form_test.dart` | 11 |
 | AC-11.2 | W | `screens/entry_forms/meal_form_test.dart` | 11 |
 | AC-11.3 | U | `services/nutrition_calculator_test.dart` | 11 |
@@ -1141,6 +1151,7 @@ If drift's snapshot command has a different name in the pinned version, follow d
 | AC-12.4 | U | `services/targets_service_test.dart` | 12 |
 | AC-12.5 | W + V | `screens/settings/targets_screen_test.dart`; R-01 | 12 |
 | AC-12.6 | U + W | `services/validation_test.dart`, `screens/settings/targets_screen_test.dart` | 12 |
+| AC-12.7 | U + W | `services/validation_test.dart`, `screens/settings/targets_screen_test.dart` | 14a |
 | AC-13.1 | W | `screens/dashboard/nutrition_review_screen_test.dart` | 13 |
 | AC-13.2 | U + W | `services/nutrition_calculator_test.dart`, `screens/dashboard/nutrition_review_screen_test.dart` | 13 |
 | AC-13.3 | U | `services/nutrition_calculator_test.dart` with the §17.4 test day | 13 |
@@ -1229,7 +1240,7 @@ If drift's snapshot command has a different name in the pinned version, follow d
 
 ### 17.4 Hand-calculated test data (fixtures)
 
-These synthetic records live in `test/test_support/fixtures.dart`. Unit tests (AC-13.3, AC-22.4) load them and compare with the figures below. The owner can also type them into the app to check by hand. They are invented values, not real health data. Time zone: `Europe/Bratislava`.
+These synthetic records live in `test/test_support/fixtures.dart`. With simple meals (step 14a), type each item in by hand as its own meal at that time; the daily totals are the same. Unit tests (AC-13.3, AC-22.4) load them and compare with the figures below. The owner can also type them into the app to check by hand. They are invented values, not real health data. Time zone: `Europe/Bratislava`.
 
 **Test day: Tuesday 2026-03-10**
 
@@ -1388,6 +1399,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 12 | Agent | Targets (v7): targets service (§6.7), Settings → Targets (nutrition + water). | AC-12.1 – 12.6, 16.3 |
 | 13 | Agent | Dashboard overview panel (nutrition and water against targets), nutrition review screen (from tapping the overview). | AC-02.1 – 02.3, 02.5, 02.6, 13.1 – 13.4, 16.4, 26.3 (overview) · MC-13 (without glucose, optional) |
 | 14 | Agent | Units formatter (§6.5), Settings → Units; applied to weight and water display and input. Glucose conversion is included and tested even before glucose screens exist. | AC-28.1 – 28.4, 18.1 (lb), 08.4 (unit part) |
+| 14a | Agent | *Owner changes of 2026-12-14:* simple meals (SPEC §6.3: name and nutrition directly on the meal and saved-meal forms, stored as one food item; meals with several items keep the list) and the calorie check (§6.7) on meals, food items, saved meals and targets. No database change. Not the common-foods list (SPEC §4.3). | AC-10.1, 10.2 (changed), 10.9 – 10.12, 12.7 |
 | 15 | Agent ⚠ | Glucose tables (v8), glucose repository, real HealthKit adapter, glucose sync service (initial import in 7-day batches, refresh window, sync state, source filter from SPIKE-01). No screens yet; tests use a fake adapter. | AC-06.1 – 06.4, 06.6 (logic), 06.7, 07.5 |
 | 16 | Agent → Owner ⚠ | Connect screen (explanation, Continue / Not now), Settings → Apple Health, initial import after Continue; remove the step-2 probe screen. **Then the owner** does MC-08. | AC-05.1, 05.3, 05.4, 05.5 · MC-08 |
 | 17 | Agent → Owner ⚠ | `fl_chart`; glucose day chart above the timeline; the Glucose tab (day chart, sync status, 3-hour note, Refresh, neutral message); refresh on open and foreground; read-only reading detail; glucose line in the overview. **Then the owner** does MC-09, MC-10, MC-13. | AC-01.8, 02.4, 06.5, 06.6 (message), 07.1 – 07.4, 07.6, 08.1 – 08.5, 26.4 · MC-09, MC-10, MC-13 |

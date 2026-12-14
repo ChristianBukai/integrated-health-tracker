@@ -378,16 +378,16 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 #### US-10 — Log a meal with nutritional values
 
 - **Epic:** EPIC-03 · **Priority:** Must have · **Spec:** FR-24 – FR-27, SPEC §10
-- **Story:** As a user, I want to record a meal with its food items, quantities and nutritional values, so that my nutrition intake is tracked.
+- **Story:** As a user, I want to record a meal by its name and nutritional values, so that my nutrition intake is tracked. *(Simple meals, owner decision 2026-12-14.)*
 - **Acceptance criteria:**
   - **AC-10.1:**
-    - *Given* the meal form,
-    - *when* the user enters a date/time, optionally a meal type (breakfast, lunch, dinner, snack) and optionally a name, and adds at least one food item,
-    - *then* the meal can be saved.
+    - *Given* the meal form for a new meal,
+    - *when* the user enters a date/time, a name, optionally a meal type (breakfast, lunch, dinner, snack) and any of the nutrition values,
+    - *then* the meal can be saved, without being asked for a food name, quantity or unit.
   - **AC-10.2:**
-    - *Given* a meal with no food items,
+    - *Given* a new meal with an empty name,
     - *when* the user taps Save,
-    - *then* the message "Add at least one food item." is shown and nothing is saved.
+    - *then* the message "Please enter a name." is shown and nothing is saved. (A meal saved earlier with several food items still needs at least one: "Add at least one food item.")
   - **AC-10.3:**
     - *Given* the food item form,
     - *when* the name, quantity or quantity unit is empty,
@@ -412,6 +412,22 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
     - *Given* the food item form,
     - *when* kcal is above 5,000 or a macronutrient is above 1,000 g,
     - *then* a message is shown next to the field and the item cannot be added.
+  - **AC-10.9:**
+    - *Given* 100 kcal and 200 g protein, on a meal, food item or saved meal,
+    - *when* the user saves,
+    - *then* the message of calorie check rule 1 (SPEC §10.1) is shown next to the calories and nothing is saved.
+  - **AC-10.10:**
+    - *Given* 500 kcal, 10 g protein, 10 g carbs and 2 g fat,
+    - *when* the user saves,
+    - *then* the message of calorie check rule 2 is shown and nothing is saved. With one of the three left empty, it is saved.
+  - **AC-10.11:**
+    - *Given* values within the margin (20 kcal or 10 % of the calories, whichever is more), including exactly on it, or no calories entered,
+    - *when* the user saves,
+    - *then* they are accepted.
+  - **AC-10.12:**
+    - *Given* a meal saved earlier,
+    - *when* the user opens it for editing,
+    - *then* with one food item it shows the simple form, and with two or more it shows the food list, where items can still be added, changed and removed. No stored value is lost by saving without changes.
 - **Dependencies:** US-01.
 
 #### US-11 — Save and reuse meals
@@ -471,6 +487,10 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
     - *Given* a target field,
     - *when* the user enters 0 or a negative number,
     - *then* the message "Enter a number greater than 0." is shown and nothing is saved.
+  - **AC-12.7:**
+    - *Given* a calorie target of 1,500 and targets of 200 g protein and 200 g carbs,
+    - *when* the user saves,
+    - *then* the calorie check (SPEC §6.3) refuses them with its message and nothing is saved.
 - **Dependencies:** none.
 
 #### US-13 — Review daily nutrition against targets
@@ -947,9 +967,9 @@ Excluded on purpose, based on the non-goals in `project.md` and `project_context
 | US-07 | EPIC-02 | Must* | **Yes** | FR-16 – FR-18 | AC-07.1 – 07.6 | 15 (logic), 17 (display) |
 | US-08 | EPIC-02 | Must* | **Yes** | FR-19, FR-20, FR-23 | AC-08.1 – 08.5 | 17 |
 | US-09 | EPIC-02 | Should* | **Yes** | FR-21 | AC-09.1 – 09.3 | 23 |
-| US-10 | EPIC-03 | Must | No | FR-24 – FR-27 | AC-10.1 – 10.8 | 10 |
+| US-10 | EPIC-03 | Must | No | FR-24 – FR-27 | AC-10.1 – 10.12 | 10, 14a |
 | US-11 | EPIC-03 | Must | No | FR-28 – FR-30 | AC-11.1 – 11.5 | 11 |
-| US-12 | EPIC-03 | Must | No | FR-31, FR-33 | AC-12.1 – 12.6 | 12 |
+| US-12 | EPIC-03 | Must | No | FR-31, FR-33 | AC-12.1 – 12.7 | 12, 14a |
 | US-13 | EPIC-03 | Must | No | FR-32 | AC-13.1 – 13.4 | 13 |
 | US-14 | EPIC-04 | Must | No | FR-34, FR-35 | AC-14.1 – 14.4 | 7 |
 | US-15 | EPIC-04 | Must | No | FR-36 | AC-15.1 – 15.3 | 7 |

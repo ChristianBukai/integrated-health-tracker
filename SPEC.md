@@ -56,7 +56,7 @@ The labels in brackets link each function to its user story in [`EPICS_AND_USER_
 - 2.5 I can view glucose over a week or a month. (US-09, Should)
 
 **3. Nutrition**
-- 3.1 I can log a meal with its foods, quantities, calories, macronutrients and selected micronutrients. (US-10)
+- 3.1 I can log a meal with its name, calories, macronutrients and selected micronutrients. (US-10)
 - 3.2 I can save meals I eat often and log them again in a few taps. (US-11)
 - 3.3 I can set my own daily nutrition targets. (US-12)
 - 3.4 I can compare the day's nutrition with my targets. (US-13)
@@ -149,6 +149,8 @@ There is one user per installation, with no login, accounts or sharing.
 
 These come from `project.md`: food database integration, automatic activity and sleep import, data export and more advanced historical analysis.
 
+**Common-foods list** *(requested by the owner on 2026-12-14; not designed or approved for building yet)*: a short list built into the app (for example a banana, an apple, an orange, 5 % fat ground beef, 100 g potatoes, 100 g rice) with their nutrition filled in, plus foods the user adds themselves. A meal could then hold several of them. The built-in values must come from a published source that is free to use, never guessed.
+
 ---
 
 ## 5. Functional requirements
@@ -194,8 +196,8 @@ All requirements in this section are **conditional** on SPIKE-01 confirming feas
 
 | ID | Requirement | Pri. | Story |
 |---|---|---|---|
-| FR-24 | The user shall be able to create a meal with a date/time, an optional meal type (breakfast, lunch, dinner, snack), an optional name and one or more food items. | M | US-10 |
-| FR-25 | Each food item shall have a name (required), a quantity with unit (required), and calories, protein, carbohydrates and fat (each optional). An empty value means "not recorded" and is never treated as zero. | M | US-10 |
+| FR-24 | The user shall be able to create a meal with a date/time, an optional meal type (breakfast, lunch, dinner, snack), a name (required) and its nutrition values, entered directly on the meal form *(simple meals, owner decision 2026-12-14)*. | M | US-10 |
+| FR-25 | A meal's calories, protein, carbohydrates and fat are each optional. An empty value means "not recorded" and is never treated as zero. A meal saved earlier with several food items keeps them, and they can still be edited: each item has a name (required), a quantity with unit (required) and its own values. Entered values must pass the calorie check (§6.3). | M | US-10 |
 | FR-26 | Each food item may record the selected micronutrients (all optional). List *(decided, OQ-9)*: fibre, sodium, potassium, calcium, magnesium, iron, and vitamins A, C, D, E, K, B6, B12 and folate (units in §9.3). | M | US-10 |
 | FR-27 | A meal shall show the totals of its items. Where some items lack a value, the total shall indicate that it is incomplete. | M | US-10 |
 | FR-28 | The user shall be able to save a meal (new or already logged) as a named saved meal. A saved meal may contain a single food item, which covers "saved food presets". | M | US-11 |
@@ -272,11 +274,19 @@ It also serves as the **daily summary** required by the source documents.
 
 ### 6.3 Nutrition model
 
+- **Simple meals** *(owner decision 2026-12-14)*: a new meal is a name (required), an optional meal type, a time and the nutrition values, all on one form. The user is not asked for a food name, quantity or unit.
+  - It is stored as **one food item** (the meal's name, quantity 1, unit "serving"), so the database does not change.
+  - A meal or saved meal with one food item uses the same form. Its stored quantity and unit are kept. The name field shows the meal's name, or the food's name if the meal has none; saving writes it to both.
+  - A meal or saved meal with **two or more** food items (saved earlier) keeps the list of foods, as before.
 - **Meal** → one or more **food items**. Each item has quantity + unit and its own nutrient values.
+- **Calorie check** *(owner decision 2026-12-14)*, so that values cannot contradict each other. Protein and carbohydrates count 4 kcal per gram and fat 9. The margin is 20 kcal or 10 % of the entered calories, whichever is more. The check runs only when calories are entered:
+  1. The protein, carbs and fat that are filled in may not add up to more than the calories plus the margin.
+  2. When all three are filled in, the calories may not be more than what they add up to (plus 2 kcal per gram of fibre, if entered) plus the margin.
+  - It applies to every food item, simple meal and saved meal, and to the daily targets. With a saved meal, the values of one serving are checked, before servings are applied. Records saved before this rule are not changed; they are checked when next saved.
 - **Totals:** meal total = sum of its items; daily total = sum of all meals that day.
 - **No food database.** Values are typed in or copied from a saved meal.
 - **Saved meals** are templates. Logging one creates an independent copy (a "snapshot"). This keeps history accurate when a saved meal is later edited.
-- **Servings:** when logging from a saved meal, the user may enter a multiplier (e.g., 1.5 servings), which scales all quantities and nutrient values *(proposed)*.
+- **Servings:** when logging from a saved meal, the user may enter a multiplier (e.g., 1.5 servings), which scales all quantities and nutrient values *(proposed)*. On the simple form, the fields show one serving, and what is saved is the fields × servings.
 
 ### 6.4 Targets
 
@@ -408,7 +418,7 @@ The authoritative, complete list of user stories with full acceptance criteria a
 | Record | Fields |
 |---|---|
 | Glucose reading ⚠ | value, unit, timestamp, source name, source identifier (for de-duplication) |
-| Meal | meal type (optional), name (optional), food items |
+| Meal | meal type (optional), name (required for simple meals), food items |
 | Food item | name, quantity, quantity unit, kcal, protein g, carbs g, fat g, micronutrients (optional) |
 | Saved meal | name, food items (same structure) |
 | Insulin event | amount (units), insulin type/name (optional) |
@@ -464,6 +474,8 @@ These messages are exact. They live in `lib/strings.dart`, and widget tests chec
 | Food item quantity | > 0 | "Enter a quantity greater than 0." |
 | Food item kcal | 0 – 5,000 per item | "Enter a value between 0 and 5,000 kcal." |
 | Macros per item | 0 – 1,000 g | "Enter a value between 0 and 1,000 g." |
+| Calorie check, rule 1 (§6.3), shown next to the calories | Protein, carbs and fat not above calories + margin | "Protein, carbs and fat add up to about {sum} kcal, which is more than the calories." |
+| Calorie check, rule 2 (§6.3), shown next to the calories | With all three filled in, calories not above their sum + margin | "The calories are much higher than the other values add up to (about {sum} kcal)." |
 | Meal | At least one food item | "Add at least one food item." |
 | Servings (saved meal) | > 0 and ≤ 10 | "Enter servings between 0 and 10." |
 | Water per entry | > 0 and ≤ 5,000 ml (converted from fl oz if needed) | "Enter an amount between 0 and 5,000 ml." |
