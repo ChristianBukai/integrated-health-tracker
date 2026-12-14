@@ -27,6 +27,15 @@ void main() {
       .setNutritionTarget(Nutrient.kcal, amount, effectiveFrom: day)
       .then((_) {});
 
+  test('AC-16.4 the water target in effect on a day is the one its total is '
+      'shown against', () async {
+    await service.setWaterTarget(2000, effectiveFrom: '2026-03-01');
+    await service.setWaterTarget(2500, effectiveFrom: '2026-03-11');
+
+    expect((await service.getOn('2026-03-10')).waterMl, 2000);
+    expect((await service.watchOn('2026-03-10').first).waterMl, 2000);
+  });
+
   group('AC-12.3 the target in effect on a day', () {
     test('AC-12.3 2,000 kcal since 1 March, changed to 1,800 on 10 March: 1 to '
         '9 March keep 2,000', () async {

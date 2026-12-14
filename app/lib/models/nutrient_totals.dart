@@ -138,3 +138,28 @@ class NutrientTotal {
   @override
   String toString() => 'NutrientTotal($amount, incomplete: $incomplete)';
 }
+
+/// How an amount consumed compares with the user's own daily target
+/// (DESIGN §6.7). It is arithmetic only: nothing here judges the result.
+sealed class Progress {
+  const Progress();
+}
+
+/// The user has set no target.
+final class NoTarget extends Progress {
+  const NoTarget();
+}
+
+/// The target is not yet passed: [amount] is left, and it may be 0.
+final class Remaining extends Progress {
+  const Remaining(this.amount);
+
+  final double amount;
+}
+
+/// The target is passed by [amount].
+final class Exceeded extends Progress {
+  const Exceeded(this.amount);
+
+  final double amount;
+}

@@ -5,7 +5,7 @@ import '../../strings.dart';
 import 'timeline_item_tile.dart';
 
 /// A day's items from top to bottom, or "Nothing logged" with a button to add
-/// an entry (FR-06).
+/// an entry (FR-06). It is a sliver: a part of the dashboard's scroll view.
 class TimelineList extends StatelessWidget {
   const TimelineList({
     super.key,
@@ -26,9 +26,11 @@ class TimelineList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return Center(
-        // Scrolls if large text does not fit.
-        child: SingleChildScrollView(
+      // In the middle of the room that is left, or below it if large text does
+      // not fit.
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -44,14 +46,16 @@ class TimelineList extends StatelessWidget {
         ),
       );
     }
-    return ListView.builder(
+    return SliverPadding(
       // Room to scroll the last item out from under the "Add" button.
       padding: const EdgeInsets.only(bottom: 88),
-      itemCount: items.length,
-      itemBuilder: (context, index) => TimelineItemTile(
-        items[index],
-        key: ValueKey(items[index].id),
-        onTap: () => onOpen(items[index]),
+      sliver: SliverList.builder(
+        itemCount: items.length,
+        itemBuilder: (context, index) => TimelineItemTile(
+          items[index],
+          key: ValueKey(items[index].id),
+          onTap: () => onOpen(items[index]),
+        ),
       ),
     );
   }

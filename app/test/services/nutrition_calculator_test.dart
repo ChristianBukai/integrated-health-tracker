@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/services/nutrition_calculator.dart';
+import 'package:integrated_health_tracker/strings.dart';
+
+import '../test_support/fixtures.dart';
+import '../test_support/test_app.dart';
 
 // All foods and values are invented. The meals are those of DESIGN §17.4.
 void main() {
@@ -174,5 +178,99 @@ void main() {
     expect(lunch[Nutrient.carbs]!.amount, closeTo(57.5, 1e-9));
     expect(lunch[Nutrient.carbs]!.incomplete, isFalse);
     expect(lunch[Nutrient.iron], const NutrientTotal.notRecorded());
+  });
+
+  test('AC-13.3 the daily totals of the hand-calculated test day, from its '
+      'stored records', () async {
+    final services = testServices();
+    await storeTestDay(services);
+
+    final totals = NutritionCalculator.dailyTotals(
+      await services.meal.watchByDate(testDay).first,
+    );
+
+    // The figures of the table in DESIGN §17.4, as the app shows them.
+    const expected = {
+      Nutrient.kcal: '897 kcal (incomplete)',
+      Nutrient.protein: '66.5 g (incomplete)',
+      Nutrient.carbs: '132.1 g',
+      Nutrient.fat: '13.2 g (incomplete)',
+      Nutrient.fibre: '13.4 g (incomplete)',
+      Nutrient.calcium: '240.0 mg (incomplete)',
+    };
+    expect(
+      {
+        for (final nutrient in Nutrient.values)
+          nutrient: Strings.nutrientTotal(nutrient, totals[nutrient]!),
+      },
+      {
+        for (final nutrient in Nutrient.values)
+          nutrient: expected[nutrient] ?? Strings.notRecorded,
+      },
+    );
+    // And before any rounding, apart from what binary addition leaves over.
+    for (final MapEntry(key: nutrient, value: amount) in {
+      Nutrient.kcal: 897.0,
+      Nutrient.protein: 66.5,
+      Nutrient.carbs: 132.1,
+      Nutrient.fat: 13.2,
+      Nutrient.fibre: 13.4,
+      Nutrient.calcium: 240.0,
+    }.entries) {
+      expect(totals[nutrient]!.amount, closeTo(amount, 1e-9));
+    }
+  });
+
+  test('AC-13.3 a day without meals has no total, not 0', () {
+    expect(NutritionCalculator.dailyTotals(const []).values.toSet(), {
+      const NutrientTotal.notRecorded(),
+    });
+  });
+
+  /// The line shown for a nutrient with this much consumed of this target.
+  String? line(double consumed, double? target, [Nutrient? nutrient]) =>
+      Strings.progressLine(
+        nutrient ?? Nutrient.kcal,
+        NutritionCalculator.progress(consumed, target),
+      );
+
+  test(
+    'AC-13.2 1,650 of 2,000 kcal leaves 350, and 2,150 exceeds it by 150',
+    () {
+      expect(
+        NutritionCalculator.progress(1650, 2000),
+        isA<Remaining>().having((p) => p.amount, 'amount', 350),
+      );
+      expect(
+        NutritionCalculator.progress(2150, 2000),
+        isA<Exceeded>().having((p) => p.amount, 'amount', 150),
+      );
+      expect(line(1650, 2000), 'remaining 350 kcal');
+      expect(line(2150, 2000), 'exceeded by 150 kcal');
+    },
+  );
+
+  test('AC-13.2 a target met exactly has 0 remaining, also when binary '
+      'addition leaves a hair over', () {
+    expect(line(2000, 2000), 'remaining 0 kcal');
+    // 0.1 + 0.2 is a little more than 0.3 as a binary number.
+    expect(line(0.1 + 0.2, 0.3, Nutrient.iron), 'remaining 0.0 mg');
+  });
+
+  test('AC-13.2 without a target there is nothing remaining or exceeded', () {
+    expect(NutritionCalculator.progress(1650, null), isA<NoTarget>());
+    expect(line(1650, null), isNull);
+  });
+
+  test('AC-13.2 the progress of the hand-calculated test day', () {
+    expect(line(897, 1800), 'remaining 903 kcal');
+    expect(
+      line(8.0 + 6.6 + 46.5 + 4.9 + 0.5, 120, Nutrient.protein),
+      'remaining 53.5 g',
+    );
+    expect(
+      line(40.0 + 9.6 + 51.5 + 6.0 + 25.0, 250, Nutrient.carbs),
+      'remaining 117.9 g',
+    );
   });
 }

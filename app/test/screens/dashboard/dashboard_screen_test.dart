@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/screens/dashboard/dashboard_screen.dart';
 import 'package:integrated_health_tracker/screens/dashboard/date_header.dart';
+import 'package:integrated_health_tracker/screens/dashboard/overview_panel.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
 import 'package:integrated_health_tracker/screens/entry_detail/entry_detail_screen.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
@@ -32,14 +33,18 @@ void main() {
     return services;
   }
 
+  /// Narrows [finder] to the timeline: the overview above it has figures too.
+  Finder onTimeline(Finder finder) =>
+      find.descendant(of: find.byType(TimelineList), matching: finder);
+
   /// Checks the date in the header and which of [threeDays] is listed.
   void expectDay(String date, String amount) {
     expect(
       find.descendant(of: find.byType(DateHeader), matching: find.text(date)),
       findsOneWidget,
     );
-    expect(find.text(amount), findsOneWidget);
-    expect(find.textContaining(' ml'), findsOneWidget);
+    expect(onTimeline(find.text(amount)), findsOneWidget);
+    expect(onTimeline(find.textContaining(' ml')), findsOneWidget);
   }
 
   Future<void> press(WidgetTester tester, Finder finder) async {
@@ -236,7 +241,7 @@ void main() {
       await drink(services, 10, 12, 500);
       await pumpApp(tester, services);
 
-      await press(tester, find.text('500 ml'));
+      await press(tester, onTimeline(find.text('500 ml')));
 
       expect(find.byType(EntryDetailScreen), findsOneWidget);
       expect(
@@ -277,6 +282,45 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('AC-02.5 the overview figures follow an entry that is added, '
+      'changed and deleted on the dashboard', (tester) async {
+    final services = testServices();
+    await services.targets.setWaterTarget(2000, effectiveFrom: '2026-03-01');
+    await pumpApp(tester, services);
+    Finder overview(String figures) => find.descendant(
+      of: find.byType(OverviewPanel),
+      matching: find.text(figures),
+    );
+    expect(overview('0 / 2,000 ml'), findsOneWidget);
+
+    await openWaterForm(tester, find.byType(FloatingActionButton));
+    await press(tester, find.widgetWithText(FilledButton, '500 ml'));
+    expect(overview('500 / 2,000 ml'), findsOneWidget);
+
+    await press(tester, onTimeline(find.text('500 ml')));
+    await press(tester, find.widgetWithText(FilledButton, Strings.edit));
+    await tester.enterText(
+      find.widgetWithText(TextField, Strings.amountLabel),
+      '330',
+    );
+    await tester.pumpAndSettle();
+    await press(tester, find.widgetWithText(FilledButton, Strings.save));
+    await press(tester, find.byType(BackButton));
+    expect(overview('330 / 2,000 ml'), findsOneWidget);
+
+    await press(tester, onTimeline(find.text('330 ml')));
+    await press(tester, find.widgetWithText(OutlinedButton, Strings.delete));
+    await press(
+      tester,
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(Strings.delete),
+      ),
+    );
+    expect(overview('0 / 2,000 ml'), findsOneWidget);
+    expect(find.text(Strings.nothingLogged), findsOneWidget);
+  });
+
   testWidgets('the timeline is in time order and follows changes', (
     tester,
   ) async {
@@ -314,6 +358,6 @@ void main() {
     await pumpApp(tester, services);
 
     expect(find.text(today), findsOneWidget);
-    expect(find.text('250 ml'), findsOneWidget);
+    expect(onTimeline(find.text('250 ml')), findsOneWidget);
   });
 }

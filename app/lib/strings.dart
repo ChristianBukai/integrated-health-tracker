@@ -173,7 +173,10 @@ abstract final class Strings {
 
   /// A nutrient amount with its unit, rounded for display only: energy to a
   /// whole number, everything else to one decimal (DESIGN §6.5).
-  static String nutrientAmount(Nutrient nutrient, double amount) {
+  static String nutrientAmount(Nutrient nutrient, double amount) =>
+      '${_nutrientNumber(nutrient, amount)} ${nutrientUnits[nutrient.unit]}';
+
+  static String _nutrientNumber(Nutrient nutrient, double amount) {
     final whole = nutrient.unit == NutrientUnit.kcal;
     final scale = whole ? 1 : 10;
     // Adding decimals in binary can leave 2.25 a hair below itself. Those last
@@ -181,11 +184,7 @@ abstract final class Strings {
     final rounded =
         double.parse((amount * scale).toStringAsFixed(6)).roundToDouble() /
         scale;
-    final number = NumberFormat(
-      whole ? '#,##0' : '#,##0.0',
-      'en_US',
-    ).format(rounded);
-    return '$number ${nutrientUnits[nutrient.unit]}';
+    return NumberFormat(whole ? '#,##0' : '#,##0.0', 'en_US').format(rounded);
   }
 
   /// One nutrient of one food item on a line, for example "Protein 8.0 g".
@@ -218,6 +217,48 @@ abstract final class Strings {
     final value = total.amount == null ? '—' : nutrientTotal(nutrient, total);
     return '$name $value';
   }
+
+  // The overview on the dashboard and the nutrition review. Figures are
+  // neutral numbers: nothing here rates or judges them (AC-02.6).
+  static const nutritionReviewTitle = 'Nutrition review';
+
+  /// A day's total in the overview against its target, for example
+  /// "1,650 / 2,000 kcal". Without a target it is the total alone.
+  static String overviewNutrient(
+    Nutrient nutrient,
+    NutrientTotal total,
+    double? target,
+  ) {
+    final amount = total.amount;
+    final figures = [
+      amount == null ? '—' : _nutrientNumber(nutrient, amount),
+      if (target != null) _nutrientNumber(nutrient, target),
+    ].join(' / ');
+    final text = '$figures ${nutrientUnits[nutrient.unit]}';
+    return total.incomplete ? '$text $incompleteMark' : text;
+  }
+
+  /// The day's water in the overview, for example "1,250 / 2,000 ml".
+  static String overviewWater(int ml, int? targetMl) => targetMl == null
+      ? waterAmount(ml)
+      : '${NumberFormat.decimalPattern('en_US').format(ml)} / '
+            '${waterAmount(targetMl)}';
+
+  // The lines of one nutrient in the nutrition review.
+  static String consumedLine(Nutrient nutrient, NutrientTotal total) =>
+      'consumed ${nutrientTotal(nutrient, total)}';
+  static String targetLine(Nutrient nutrient, double target) =>
+      'target ${nutrientAmount(nutrient, target)}';
+
+  /// "remaining 350 kcal" or "exceeded by 150 kcal"; null without a target.
+  static String? progressLine(Nutrient nutrient, Progress progress) =>
+      switch (progress) {
+        NoTarget() => null,
+        Remaining(:final amount) =>
+          'remaining ${nutrientAmount(nutrient, amount)}',
+        Exceeded(:final amount) =>
+          'exceeded by ${nutrientAmount(nutrient, amount)}',
+      };
 
   // Adding an entry: the button, the forms and saving them.
   static const add = 'Add';

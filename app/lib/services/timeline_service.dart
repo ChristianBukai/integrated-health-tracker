@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import '../data/repositories/exercise_repository.dart';
 import '../data/repositories/insulin_repository.dart';
 import '../data/repositories/meal_repository.dart';
@@ -95,7 +93,6 @@ int compareTimelineItems(TimelineItem a, TimelineItem b) {
 
 /// Merges several streams: each event holds the latest value of every source,
 /// in the order of [sources]. The first event comes once all have delivered.
-@visibleForTesting
 Stream<List<T>> latestOfEach<T>(List<Stream<T>> sources) {
   return Stream.multi((controller) {
     final latest = <int, T>{};

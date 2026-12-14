@@ -14,9 +14,12 @@ import '../entry_forms/supplement_form.dart';
 import '../entry_forms/water_form.dart';
 import '../entry_forms/weight_form.dart';
 import 'date_header.dart';
+import 'nutrition_review_screen.dart';
+import 'overview_panel.dart';
 import 'timeline_list.dart';
 
-/// The Today tab: one day's records on a timeline, starting with today (FR-01).
+/// The Today tab: one day's overview and its records on a timeline, starting
+/// with today (FR-01, FR-07).
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -85,6 +88,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  /// Shows the shown day's nutrition against the targets (FR-32).
+  void _openReview() {
+    final day = _day!;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => NutritionReviewScreen(day: day),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final day = _day!;
@@ -103,20 +116,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onDaySelected: (day) => setState(() => _show(day)),
             ),
             const Divider(height: 1),
+            // The overview scrolls together with the timeline, so that large
+            // text never squeezes the timeline off the screen.
             Expanded(
-              child: StreamBuilder<List<TimelineItem>>(
-                // A new day starts empty, never with the previous day's items.
+              child: CustomScrollView(
+                // A new day starts empty and at the top, never with the
+                // previous day's figures or items.
                 key: ValueKey(day),
-                stream: _items,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return const Center(child: Text(Strings.openDataFailed));
-                  }
-                  final items = snapshot.data;
-                  // Nothing yet: the first result takes only a moment.
-                  if (items == null) return const SizedBox.shrink();
-                  return TimelineList(items: items, onAdd: _add, onOpen: _open);
-                },
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: OverviewPanel(
+                      localDate: localDateOf(day),
+                      onTap: _openReview,
+                    ),
+                  ),
+                  StreamBuilder<List<TimelineItem>>(
+                    stream: _items,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) {
+                        return const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(child: Text(Strings.openDataFailed)),
+                        );
+                      }
+                      final items = snapshot.data;
+                      // Nothing yet: the first result takes only a moment.
+                      if (items == null) {
+                        return const SliverToBoxAdapter();
+                      }
+                      return TimelineList(
+                        items: items,
+                        onAdd: _add,
+                        onOpen: _open,
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ],
