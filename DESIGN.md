@@ -161,6 +161,7 @@ Rules:
 | Targets service | Watch targets on date | local date | stream of the nutrition and water targets in effect that day | Overview, nutrition review (FR-33) |
 | Targets service | Set target | measure, amount or none, effective date (= today) | stored target | Targets screen (FR-31, FR-38) |
 | Summary service | Watch summary | week or month, any date inside the period | stream of the summary figures with "n of N days" and glucose stats ⚠ | Summaries screen (FR-44 – FR-46) |
+| Glucose sync service ⚠ | Is available / Request read access | — | whether Apple Health is available; asks iOS for read access | Connect screen, Settings → Apple Health (FR-11, FR-12) |
 | Glucose sync service ⚠ | Initial import | — | number of readings imported, or an error | Connect flow (FR-13) |
 | Glucose sync service ⚠ | Refresh | — | updated sync status (last success, newest reading, last error) | App open / foreground / Refresh button (FR-16, FR-17) |
 | Glucose repository ⚠ | Watch readings in range | start and end local date | stream of readings | Glucose graphs (FR-19, FR-21) |
@@ -191,7 +192,7 @@ Rules:
 | **Insulin / Exercise / Water / Sleep / Weight / Supplement forms** | `screens/entry_forms/` | One simple form per type, using `validation.dart`. Water has quick-add buttons; supplement has a saved-supplement picker (Should). | US-14 – US-18, US-20, US-21 |
 | **Entry detail** | `screens/entry_detail/` | Read-only view of any record. Manual records offer Edit and Delete (with confirmation); imported glucose offers neither. | US-26 |
 | **Nutrition review** | `screens/dashboard/` | Opened by tapping the overview: per nutrient consumed / target / remaining or exceeded. | US-13 |
-| **Glucose tab** ❓ | `screens/glucose/` | Day graph (and week/month, Should), sync status, 3-hour note, Refresh. Added in step 17. | US-07 – US-09 |
+| **Glucose tab** ❓ | `screens/glucose/` | Day graph (and week/month, Should), sync status, delay note, Refresh. Added in step 17. | US-07 – US-09 |
 | **Summaries tab** | `screens/summaries/` | Week / month toggle, period navigation, figures, optional tap-through to a day. | US-22 – US-24 |
 | **Settings tab** | `screens/settings/` | Targets, units, reminders, Apple Health ⚠, saved meals, saved supplements, weight history (+ chart, Could), about. | US-12, US-16, US-18, US-19, US-21, US-27, US-28, US-29 |
 
@@ -436,7 +437,7 @@ Values are **stored** in one canonical unit and converted only for display and i
 6. **Future check:** a record (for sleep, its end) more than 5 minutes after the current time is rejected with "Time can't be in the future." (SPEC §10.1, AC-03.6). When editing, a date and time left unchanged (to the minute) is not checked again and counts as already confirmed (SPEC §10.1).
 7. **"Today"** is the device's current local date.
 8. **Weeks** run Monday – Sunday (SPEC OQ-14). **Months** are calendar months. Both use `local_date`.
-9. **Glucose readings** ⚠ get `utc_offset_min`, `time_zone` and `local_date` from the device's time zone at import time (trade-off in §14).
+9. **Glucose readings** ⚠ get `time_zone` from the device's time zone at import time, and `utc_offset_min` and `local_date` from that zone's offset **at the moment of the reading** (so a winter reading imported in summer keeps its winter time) (trade-off in §14).
 
 ### 6.7 Calculation rules
 
@@ -684,14 +685,14 @@ See §10.3.
 
 ## 10. HealthKit integration ❓ (UNVERIFIED)
 
-> Step 2 (2026-12-13) confirmed permission and reading on the iPhone: see [`docs/spikes/SPIKE-01.md`](docs/spikes/SPIKE-01.md). The observed delay was about **1 hour**, not the ~3 hours assumed below. The sync design itself (§10.2, §10.3) is not built or tested yet.
+> Step 2 (2026-12-13) confirmed permission and reading on the iPhone: see [`docs/spikes/SPIKE-01.md`](docs/spikes/SPIKE-01.md). The observed delay was about **1 hour**, not the ~3 hours assumed below. The app's note therefore says the data may be delayed by **up to** 3 hours (owner decision 2026-12-14). The sync design (§10.2, §10.3) was built in step 15.
 
 ### 10.1 Data path
 
 ```mermaid
 flowchart LR
     CGM[Dexcom G6 sensor] --> DX[Dexcom G6 app]
-    DX -->|shares, ~3 h delay| AH[(Apple Health)]
+    DX -->|shares, up to ~3 h delay| AH[(Apple Health)]
     AH -->|read-only query,<br/>after user permission| ADP[HealthKit adapter]
     ADP --> SYNC[Glucose sync service]
     SYNC -->|insert-or-ignore<br/>by healthkit_uuid| DB[(Local database)]
@@ -708,7 +709,7 @@ flowchart LR
 | **Platform bridge** | The free `health` package (version in §11.2), wrapped by `healthkit_adapter.dart`. | "Reuse existing technologies". Step 2 must confirm it returns sample IDs and source names. |
 | **Native configuration** | `ios/Runner/Info.plist`: `NSHealthShareUsageDescription` text. `ios/Runner/Runner.entitlements`: `com.apple.developer.healthkit` = true, linked from the Xcode project (`CODE_SIGN_ENTITLEMENTS`). | Required by Apple. These are plain text files, so they can be edited on Windows. **Whether the sideloading tool keeps the HealthKit entitlement is the key question of step 2.** |
 | **Initial import** | From *now − 90 days* to now (OQ-7), in 7-day batches. Each batch is saved in its own transaction. | Bounded first load. A failure keeps the finished batches (AC-06.7). |
-| **Refresh** | On app open, on return to the foreground and on Refresh, query from (newest stored reading − 48 h) to now. If nothing is stored yet, run the initial import instead. Insert each reading whose `healthkit_uuid` is new. | Simple to understand and test. The overlap catches readings that arrive late because of the 3-hour delay (AC-07.5). |
+| **Refresh** | On app open, on return to the foreground and on Refresh, query from (newest stored reading − 48 h) to now. If nothing is stored yet, run the initial import instead. A window longer than 7 days (after a long absence) is read in 7-day batches like the initial import. Insert each reading whose `healthkit_uuid` is new. | Simple to understand and test. The overlap catches readings that arrive late because of the 3-hour delay (AC-07.5). |
 | **De-duplication** | UNIQUE `healthkit_uuid` + insert-or-ignore. | Guarantees FR-15, even if the sync code has a bug. |
 | **Source filter** | Decided after step 2. If other glucose sources exist in Apple Health, keep only the Dexcom app's samples (by source name, recorded in `docs/spikes/SPIKE-01.md`). | Avoids mixing in unrelated entries. |
 | **Units** | Ask for mg/dL, store mg/dL, convert for display (§6.5). | Canonical storage. |
@@ -1402,7 +1403,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 14a | Agent | *Owner changes of 2026-12-14:* simple meals (SPEC §6.3: name and nutrition directly on the meal and saved-meal forms, stored as one food item; meals with several items keep the list) and the calorie check (§6.7) on meals, food items, saved meals and targets. No database change. Not the common-foods list (SPEC §4.3). | AC-10.1, 10.2 (changed), 10.9 – 10.12, 12.7 |
 | 15 | Agent ⚠ | Glucose tables (v8), glucose repository, real HealthKit adapter, glucose sync service (initial import in 7-day batches, refresh window, sync state, source filter from SPIKE-01). No screens yet; tests use a fake adapter. | AC-06.1 – 06.4, 06.6 (logic), 06.7, 07.5 |
 | 16 | Agent → Owner ⚠ | Connect screen (explanation, Continue / Not now), Settings → Apple Health, initial import after Continue; remove the step-2 probe screen. **Then the owner** does MC-08. | AC-05.1, 05.3, 05.4, 05.5 · MC-08 |
-| 17 | Agent → Owner ⚠ | `fl_chart`; glucose day chart above the timeline; the Glucose tab (day chart, sync status, 3-hour note, Refresh, neutral message); refresh on open and foreground; read-only reading detail; glucose line in the overview. **Then the owner** does MC-09, MC-10, MC-13. | AC-01.8, 02.4, 06.5, 06.6 (message), 07.1 – 07.4, 07.6, 08.1 – 08.5, 26.4 · MC-09, MC-10, MC-13 |
+| 17 | Agent → Owner ⚠ | `fl_chart`; glucose day chart above the timeline; the Glucose tab (day chart, sync status, delay note, Refresh, neutral message); refresh on open and foreground; read-only reading detail; glucose line in the overview. **Then the owner** does MC-09, MC-10, MC-13. | AC-01.8, 02.4, 06.5, 06.6 (message), 07.1 – 07.4, 07.6, 08.1 – 08.5, 26.4 · MC-09, MC-10, MC-13 |
 | 18 | Agent | Summary service (§6.7) and the Summaries tab with week/month and period navigation. | AC-22.1 – 22.6, 26.3 (summaries) |
 | 19 | Agent ⚠ | Glucose statistics in summaries. | AC-23.1 – 23.3 |
 | 20 | Agent → Owner | Reminders (v9): notifications adapter, reminder service (§8.4), Settings → Reminders, rescheduling at launch. **Then the owner** does MC-11, MC-12. | AC-27.1 – 27.8 · MC-11, MC-12 |

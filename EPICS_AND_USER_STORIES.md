@@ -219,7 +219,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 | **Related stories** | US-05, US-06, US-07, US-08, US-09 |
 | **Status** | **Conditional.** Every story in this epic depends on SPIKE-01 and SPIKE-02 (build step 2). If they fail, the whole epic, US-23 and every ⚠ criterion elsewhere are **removed from the MVP**, with no fallback (owner decision 2026-11-27, SPEC OQ-1). |
 
-> **Known limitation:** Dexcom documents a **three-hour delay** for data shared to Apple Health. The newest reading in the app will usually be about three hours old or more. This is expected behaviour, not a bug.
+> **Known limitation:** Dexcom documents a **three-hour delay** for data shared to Apple Health. The newest reading in the app can therefore be about three hours old or more (about 1 hour was seen on the owner's iPhone, so the app says "up to" three hours). This is expected behaviour, not a bug.
 
 ---
 
@@ -297,7 +297,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
   - **AC-07.2:**
     - *Given* the Glucose tab,
     - *when* it is shown,
-    - *then* it states that Dexcom data in Apple Health is delayed by about three hours.
+    - *then* it states that Dexcom data in Apple Health may be delayed by up to three hours.
   - **AC-07.3:**
     - *Given* access was granted,
     - *when* the app is opened or returns to the foreground,
@@ -1035,7 +1035,7 @@ Component names (Timeline service, repositories, etc.) refer to [`DESIGN.md`](DE
 |---|---|---|
 | US-05 Allow glucose access | T-05.1 HealthKit entitlement and usage text (done in step 2, kept) · T-05.2 Connect screen with explanation before the permission prompt · T-05.3 Apple Health status in Settings | 16 |
 | US-06 Import history | T-06.1 Glucose readings table with unique HealthKit ID · T-06.2 HealthKit adapter: read blood glucose for a date range · T-06.3 Initial 90-day import in 7-day batches | 15 |
-| US-07 Freshness and gaps | T-07.1 Refresh on app open, on return to foreground and on request (48 h overlap window) · T-07.2 Store sync status (last success, newest reading, last error) · T-07.3 Show status, 3-hour note and neutral "no data" message | 15 (T-07.3: 17) |
+| US-07 Freshness and gaps | T-07.1 Refresh on app open, on return to foreground and on request (48 h overlap window) · T-07.2 Store sync status (last success, newest reading, last error) · T-07.3 Show status, delay note and neutral "no data" message | 15 (T-07.3: 17) |
 | US-08 Day glucose graph | T-08.1 Day chart with gaps shown as breaks · T-08.2 Tap to see one reading · T-08.3 Chart on the dashboard above the timeline, Glucose tab | 17 |
 | US-09 Multi-day glucose | T-09.1 Week/month chart (simplified for drawing) · T-09.2 Open a day from the chart | 23 |
 

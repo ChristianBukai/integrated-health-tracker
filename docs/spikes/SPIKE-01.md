@@ -27,7 +27,7 @@
 
 - **Reading works.** The history of at least 90 days is available (older data was not tried).
 - **Speed is not a problem** for the 90-day first import (DESIGN §10.2).
-- **Delay:** about 1 hour was seen, while SPEC and DESIGN expect about 3 hours. This is one observation. Decide before step 17 what the Glucose tab's delay note should say.
+- **Delay:** about 1 hour was seen, while SPEC and DESIGN expect about 3 hours. This is one observation. Decided 2026-12-14 (owner): the Glucose tab's note says the data may be delayed by up to 3 hours.
 - **Source filter (DESIGN §10.2):** the Dexcom source name is `Dexcom G6`. Step 15 keeps samples from this source. No other source was reported.
 - Not tested: what happens when permission is refused, and reading while the phone is locked.
 

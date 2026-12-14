@@ -33,7 +33,7 @@ This short version is meant to be read by someone who has never heard of the pro
 | **Problem** | Glucose, meals, insulin, exercise, water, sleep, weight and supplements are spread over several apps, so it's hard to review one day as a whole. |
 | **Users and roles** | One role only: the owner, a single person using the app on their own iPhone. There is no admin role, no accounts and no other users. |
 | **Functions** | The list 1.1 – 6.5 below. Each is one sentence, from the user's point of view. |
-| **Constraints** | iPhone app tested on an iPhone 16 Pro. Built with Flutter on a Windows PC with no Mac. **Zero cost**: free tools only, free Apple ID, sideloaded install, no App Store. Data stays on the phone, in a local SQLite database. Glucose comes only from Apple Health (Dexcom G6, about 3 h delayed) and is **unverified**. English UI. |
+| **Constraints** | iPhone app tested on an iPhone 16 Pro. Built with Flutter on a Windows PC with no Mac. **Zero cost**: free tools only, free Apple ID, sideloaded install, no App Store. Data stays on the phone, in a local SQLite database. Glucose comes only from Apple Health (Dexcom G6, delayed by up to about 3 h) and is **unverified**. English UI. |
 | **Out of scope** | Real-time glucose and alerts, replacing Dexcom, insulin dose advice, diagnosis, predictions, AI recommendations, food photos, barcodes, food database, automatic import of other activities, multiple users, social features, workout planning, data export, cloud sync. These are deliberately left out of version 1. |
 | **Decided questions** *(owner, 2026-11-27)* | If HealthKit fails, glucose is dropped from the MVP (OQ-1). Data is stored only on the phone, and the risk of losing it is accepted (OQ-6). Micronutrients: fibre, sodium, potassium, calcium, magnesium, iron and the common vitamins A, C, D, E, K, B6, B12 and folate (OQ-9). Glucose is shown in mg/dL by default (OQ-10). One "saved meal" feature also covers saved foods (OQ-11). Glucose appears as a graph above the timeline, not one row per reading (OQ-12). Overnight sleep belongs to the wake-up day (OQ-13). Targets are dated, so past days keep their old targets (OQ-18). Edit and delete are in the MVP (OQ-20). *(2026-11-28)* The local database is SQLite through `drift` (OQ-6, DESIGN §9). |
 | **Open questions** | None are open for implementation: each has an adopted default that agents follow. Defaults the owner may still change: initial glucose import of 90 days (OQ-7, may be adjusted after the HealthKit test), weeks start on Monday (OQ-14), no in-app lock (OQ-15), English only (OQ-16), no glucose reference band (OQ-17), name "Integrated Health Tracker" (OQ-19). One question can only be answered by testing: does the sideloaded build keep HealthKit (OQ-3, build step 2). Full list in §17. |
@@ -184,7 +184,7 @@ All requirements in this section are **conditional** on SPIKE-01 confirming feas
 | FR-14 | Each imported reading shall be stored with its value, unit, timestamp, source name and a stable source identifier. | M | US-06 |
 | FR-15 | Repeated imports shall never create duplicate readings. | M | US-06 |
 | FR-16 | The app shall check for new readings when it is opened or returns to the foreground, and when the user requests a manual refresh. | M | US-07 |
-| FR-17 | The app shall display (a) the time of the last successful import and (b) the timestamp of the newest reading. It shall also state that Dexcom data in Apple Health is delayed by about three hours. | M | US-07 |
+| FR-17 | The app shall display (a) the time of the last successful import and (b) the timestamp of the newest reading. It shall also state that Dexcom data in Apple Health may be delayed by up to three hours. | M | US-07 |
 | FR-18 | Periods without readings shall be shown as gaps. If no data is found at all, the app shall show a neutral message that covers both "no data" and "access not granted". | M | US-07 |
 | FR-19 | For the selected day, the app shall show a glucose graph (local midnight to midnight). The user can identify individual readings' values and times, and gaps appear as breaks in the line. | M | US-08 |
 | FR-20 | The dashboard shall show the day's glucose as a graph above the timeline, so it can be viewed in the context of that day's records. Individual readings are shown on tap, not as separate timeline rows *(decided, OQ-12)*. | M | US-01, US-08 |
@@ -298,7 +298,7 @@ It also serves as the **daily summary** required by the source documents.
 ### 6.5 Glucose ⚠
 
 - **Source:** Dexcom G6 → Apple Health → app. The app does not talk to Dexcom directly.
-- **Read-only**, and **historical only**, with an approximately 3-hour delay.
+- **Read-only**, and **historical only**, with a delay of up to about 3 hours.
 - Readings are stored locally after import so that they persist and can be shown offline.
 - Displayed in the user's chosen unit. Conversion: mmol/L = mg/dL ÷ 18.016 (rounded to 1 decimal place for display) *(proposed)*.
 
@@ -324,7 +324,7 @@ The authoritative, complete list of user stories with full acceptance criteria a
 | US-04 | Filter timeline by type | EPIC-01 | Could | Toggle types; no data loss; filter indicated |
 | US-05 | Allow glucose read access ⚠ | EPIC-02 | Must* | Explanation first; read-only; skippable |
 | US-06 | Import glucose history ⚠ | EPIC-02 | Must* | Initial period; no duplicates; persists; not editable |
-| US-07 | Glucose freshness and gaps ⚠ | EPIC-02 | Must* | Last import + newest reading; 3-hour delay note; gaps shown |
+| US-07 | Glucose freshness and gaps ⚠ | EPIC-02 | Must* | Last import + newest reading; delay note (up to 3 hours); gaps shown |
 | US-08 | Daily glucose graph ⚠ | EPIC-02 | Must* | Midnight–midnight; individual readings; chosen unit; no predictions |
 | US-09 | Multi-day glucose history ⚠ | EPIC-02 | Should* | Week/month range; open a day |
 | US-10 | Log a meal | EPIC-03 | Must | Items, quantities, macros, optional micros; empty ≠ zero |
@@ -540,7 +540,7 @@ Validation messages shall appear next to the field. The Save button shall not su
 | Purpose | Read historical blood-glucose readings that Dexcom G6 shares to Apple Health. |
 | Data type | Blood glucose (HealthKit provides this type; whether Dexcom readings are accessible as expected must be verified). |
 | Access | Read-only, after explicit user authorisation. |
-| Known limitation | Dexcom documents a ~3-hour delay for Apple Health data. |
+| Known limitation | Dexcom documents a ~3-hour delay for Apple Health data. About 1 hour was seen on the owner's iPhone (2026-12-13), so the app says the data may be delayed by **up to** 3 hours (owner decision 2026-12-14). |
 | Privacy behaviour | iOS does not tell an app whether *read* permission was denied; it simply returns no data. The UI must therefore phrase "no data" messages neutrally (FR-18). |
 | Not used for | Writing data, real-time display, workouts, sleep, weight or any other type in the MVP. |
 | **Status** | **Unverified.** Tested in DESIGN §18 step 2 (SPIKE-01 and SPIKE-02) before any EPIC-02 work begins. |
