@@ -28,6 +28,17 @@ class FakeHealthKitAdapter implements HealthKitAdapter {
   /// The ranges read, in order.
   final List<({DateTime start, DateTime end})> reads = [];
 
+  /// How often access was asked for, and how much had been read by then.
+  int accessRequests = 0;
+  int readsAtLastRequest = 0;
+
+  /// What a request for access answers: false stands for one that did not
+  /// finish.
+  bool requestFinishes = true;
+
+  /// Thrown by a request for access, as the plug-in can.
+  Object? requestError;
+
   /// Set to a number to make that read and all later ones fail, counting from
   /// the first read of all. Null lets every read succeed.
   int? failFromRead;
@@ -36,7 +47,12 @@ class FakeHealthKitAdapter implements HealthKitAdapter {
   Future<void>? hold;
 
   @override
-  Future<bool> requestReadAccess() async => isAvailable;
+  Future<bool> requestReadAccess() async {
+    accessRequests++;
+    readsAtLastRequest = reads.length;
+    if (requestError case final error?) throw error;
+    return isAvailable && requestFinishes;
+  }
 
   @override
   Future<List<GlucoseSample>> readGlucose(DateTime start, DateTime end) async {

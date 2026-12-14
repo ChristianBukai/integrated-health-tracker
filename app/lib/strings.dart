@@ -390,26 +390,46 @@ abstract final class Strings {
       'Weekly and monthly summaries will appear here.';
   static const settingsPlaceholder = 'Your settings will appear here.';
 
-  // Temporary HealthKit test screen (DESIGN §18 step 2, removed in step 16).
-  static const probeTitle = 'HealthKit test';
-  static const probeSubtitle = 'Temporary check of the Apple Health connection';
-  static const probeRequestAccess = 'Request access';
-  static const probeLast24Hours = 'Last 24 h';
-  static const probeRead90Days = 'Read 90 days';
-  static const probeUnavailable =
-      'Apple Health is not available on this device.';
-  static const probeRequestFinished =
-      'The access request is finished. iOS does not tell apps whether reading '
-      'was allowed.';
-  static const probeRequestFailed = 'The access request did not finish.';
-  static const probeNoReadings =
-      'No readings came back. There may be none, or reading may not be '
+  // Connecting Apple Health: the connect screen and Settings → Apple Health
+  // (FR-11). iOS never says whether reading was allowed, so no text claims to
+  // know (AC-07.6).
+  static const appleHealthTitle = 'Apple Health';
+  static const connectTitle = 'Connect Apple Health';
+  static const connectReads =
+      'The app reads one thing from Apple Health: your blood glucose. It reads '
+      'nothing else.';
+  static const connectWhy =
+      'This is so that your glucose history can be kept next to your meals, '
+      'insulin, exercise and other records. The readings are stored only on '
+      'this phone.';
+  static const connectReadOnly =
+      'The app only reads. It never writes to Apple Health or changes '
+      'anything there.';
+  static const connectNext =
+      'If you tap Continue, iOS asks you to allow reading, unless you have '
+      'answered before. The app then imports the readings of the last 90 '
+      'days.';
+  static const continueConnect = 'Continue';
+  static const notNow = 'Not now';
+  static const done = 'Done';
+  static const importing = 'Importing readings. Keep the app open.';
+  static String readingsImported(int count) =>
+      'Readings imported: ${NumberFormat('#,##0', 'en_US').format(count)}';
+  static const noReadingsImported =
+      'No new readings came in. There may be none, or reading may not be '
       'allowed.';
-  static const probeFailed = 'Something went wrong.';
-  static String probeReadingCount(int count) => 'Readings: $count';
-  static String probeSeconds(String seconds) => 'Seconds: $seconds';
-  static String probeReading(String time, int mgPerDl) =>
-      '$time, $mgPerDl mg/dL';
-  static String probeReadingDetails(String sourceName, String uuid) =>
-      'Source: $sourceName\nID: $uuid';
+  static const accessRequestFailed = 'The access request did not finish.';
+  static const glucoseUpdateFailed =
+      "Couldn't update glucose data. Your existing data is unchanged.";
+  static const appleHealthUnavailable =
+      'Apple Health is not available on this device.';
+  static const connectNotTried = 'You have not tried to connect yet.';
+  static const connectTried = 'You have tried to connect.';
+  static const accessNotShown =
+      'iOS does not tell apps whether reading was allowed.';
+  static const changeAccessHelp =
+      "To change access, open the iPhone's Settings app, then Privacy & "
+      'Security, Health, $appTitle. Or open the Health app, tap your picture, '
+      'then Apps.';
+  static const connect = 'Connect';
 }

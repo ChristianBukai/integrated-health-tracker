@@ -6,9 +6,10 @@ import 'clock.dart';
 /// Copies glucose readings from Apple Health into the database (DESIGN §10).
 ///
 /// It only reads from Apple Health, and only adds to the database: a failed
-/// update never changes or removes a stored reading. It does not ask for
-/// permission; iOS does not say whether reading was allowed, so "no readings"
-/// is an ordinary, successful answer.
+/// update never changes or removes a stored reading. An update never asks for
+/// permission by itself; only [requestReadAccess] does. iOS does not say
+/// whether reading was allowed, so "no readings" is an ordinary, successful
+/// answer.
 class GlucoseSyncService {
   GlucoseSyncService(this._adapter, this._repository, this._clock);
 
@@ -31,6 +32,15 @@ class GlucoseSyncService {
 
   /// The update that was asked for last, while there has been one.
   Future<void>? _last;
+
+  /// Whether there is an Apple Health to connect to (iOS only).
+  bool get isAvailable => _adapter.isAvailable;
+
+  /// Asks iOS for permission to read blood glucose, and nothing else.
+  ///
+  /// True means only that the request finished, not that reading was allowed.
+  /// False means it did not finish, or there is no Apple Health.
+  Future<bool> requestReadAccess() => _adapter.requestReadAccess();
 
   /// Imports the readings of the last 90 days and returns how many were new.
   ///

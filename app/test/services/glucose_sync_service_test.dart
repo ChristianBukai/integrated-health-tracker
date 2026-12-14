@@ -302,6 +302,16 @@ void main() {
     expect(await storedIds(), ['one']);
   });
 
+  test('access is asked for only when requested, never by an update', () async {
+    await service.initialImport();
+    await service.refresh();
+    expect(health.accessRequests, 0);
+
+    expect(service.isAvailable, isTrue);
+    expect(await service.requestReadAccess(), isTrue);
+    expect(health.accessRequests, 1);
+  });
+
   test('does nothing where there is no Apple Health', () async {
     health = FakeHealthKitAdapter(isAvailable: false);
     service = GlucoseSyncService(health, repository, clock);

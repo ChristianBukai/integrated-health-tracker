@@ -14,6 +14,7 @@ import 'package:integrated_health_tracker/data/repositories/supplement_repositor
 import 'package:integrated_health_tracker/data/repositories/target_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
+import 'package:integrated_health_tracker/platform/healthkit_adapter.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 
 import 'fixed_clock.dart';
@@ -22,9 +23,11 @@ import 'fixed_clock.dart';
 ///
 /// [settings], [water], [insulin], [exercise], [sleep], [weight],
 /// [supplement], [meal], [savedMeal] and [target] replace a repository with a
-/// fake one.
+/// fake one. [healthKit] stands in for Apple Health; without it there is none,
+/// as on the PC.
 AppServices testServices({
   FixedClock? clock,
+  HealthKitAdapter? healthKit,
   SettingsRepository Function(AppDatabase database)? settings,
   WaterRepository Function(AppDatabase database, FixedClock clock)? water,
   InsulinRepository Function(AppDatabase database, FixedClock clock)? insulin,
@@ -51,6 +54,7 @@ AppServices testServices({
   return AppServices(
     database: database,
     clock: usedClock,
+    healthKit: healthKit,
     settings: settings?.call(database),
     water: water?.call(database, usedClock),
     insulin: insulin?.call(database, usedClock),

@@ -437,7 +437,8 @@ void main() {
     // Anything that does not fit fails the test by itself.
     await openTargets(tester, services);
     await press(tester, find.byType(BackButton));
-    await press(tester, find.text('HealthKit test'));
+    // The last entry of the list.
+    await press(tester, find.text('Weight history'));
 
     expect(find.byType(TargetsScreen), findsNothing);
   });

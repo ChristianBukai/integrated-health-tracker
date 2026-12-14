@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../strings.dart';
-import '../glucose/healthkit_probe_screen.dart';
+import 'health_settings_screen.dart';
 import 'saved_meals_screen.dart';
 import 'targets_screen.dart';
 import 'units_screen.dart';
@@ -41,6 +41,16 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               ListTile(
+                leading: const Icon(Icons.monitor_heart_outlined),
+                title: const Text(Strings.appleHealthTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const HealthSettingsScreen(),
+                  ),
+                ),
+              ),
+              ListTile(
                 leading: const Icon(Icons.bookmark_outline),
                 title: const Text(Strings.savedMealsTitle),
                 trailing: const Icon(Icons.chevron_right),
@@ -57,18 +67,6 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (context) => const WeightHistoryScreen(),
-                  ),
-                ),
-              ),
-              // Temporary (DESIGN §18 step 2); step 16 removes it.
-              ListTile(
-                leading: const Icon(Icons.monitor_heart_outlined),
-                title: const Text(Strings.probeTitle),
-                subtitle: const Text(Strings.probeSubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => const HealthKitProbeScreen(),
                   ),
                 ),
               ),
