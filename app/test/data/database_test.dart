@@ -8,6 +8,7 @@ import 'package:integrated_health_tracker/data/repositories/saved_meal_repositor
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/target_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
@@ -42,13 +43,13 @@ void main() {
     ];
   }
 
-  group('schema version 6', () {
+  group('schema version 7', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 6);
+        expect(database.schemaVersion, 7);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -228,6 +229,59 @@ void main() {
         ],
         ['saved_meals', 'saved_meal_id', 'id', 'CASCADE'],
       );
+    });
+
+    test('has the target tables with the designed columns', () async {
+      final database = inMemoryDatabase();
+
+      expect(await columnsOf(database, 'nutrition_targets'), [
+        'id TEXT',
+        'measure TEXT',
+        'daily_amount REAL?',
+        'effective_from TEXT',
+        'updated_at_utc INTEGER',
+      ]);
+      expect(await columnsOf(database, 'water_targets'), [
+        'id TEXT',
+        'daily_amount_ml INTEGER?',
+        'effective_from TEXT',
+        'updated_at_utc INTEGER',
+      ]);
+    });
+
+    test('refuses an unknown measure and a second target of one day', () async {
+      final database = inMemoryDatabase();
+      Future<void> nutrition(String id, String measure, [double? amount = 1]) =>
+          database.customStatement(
+            'INSERT INTO nutrition_targets (id, measure, daily_amount, '
+            'effective_from, updated_at_utc) '
+            "VALUES (?, ?, ?, '2026-03-10', 0)",
+            [id, measure, amount],
+          );
+      Future<void> water(String id, int? amountMl) => database.customStatement(
+        'INSERT INTO water_targets (id, daily_amount_ml, effective_from, '
+        "updated_at_utc) VALUES (?, ?, '2026-03-10', 0)",
+        [id, amountMl],
+      );
+      await nutrition('a', 'kcal');
+      await water('a', null);
+
+      for (final refused in [
+        () => nutrition('b', 'alcohol_g'),
+        () => nutrition('c', 'kcal'),
+        () => nutrition('d', 'protein_g', 0),
+        () => water('b', 250),
+      ]) {
+        await expectLater(refused(), throwsA(anything));
+      }
+      // No amount is allowed: it means "no target".
+      await nutrition('e', 'protein_g', null);
+
+      expect(
+        await database.select(database.nutritionTargets).get(),
+        hasLength(2),
+      );
+      expect(await database.select(database.waterTargets).get(), hasLength(1));
     });
 
     test('indexes local_date and switches foreign keys on', () async {
@@ -501,6 +555,33 @@ void main() {
       expect(items, hasLength(2));
       expect(await second.select(second.savedMeals).get(), meals);
       expect(await second.select(second.savedMealItems).get(), items);
+    });
+
+    test('AC-25.1 targets are all present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = TargetRepository(first, FixedClock());
+      await repository.setAll(
+        nutrition: {Nutrient.kcal: 2000, Nutrient.vitaminB12: 2.4},
+        water: (dailyAmountMl: 2000),
+        effectiveFrom: '2026-03-01',
+      );
+      await repository.setAll(
+        nutrition: {Nutrient.kcal: null},
+        water: (dailyAmountMl: null),
+        effectiveFrom: '2026-03-10',
+      );
+      final nutrition = await first.select(first.nutritionTargets).get();
+      final water = await first.select(first.waterTargets).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(nutrition, hasLength(3));
+      expect(water, hasLength(2));
+      expect(await second.select(second.nutritionTargets).get(), nutrition);
+      expect(await second.select(second.waterTargets).get(), water);
     });
 
     test('AC-25.1 settings are present and unchanged', () async {

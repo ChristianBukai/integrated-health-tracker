@@ -224,8 +224,22 @@ abstract final class Validation {
   static String? target(String? text) {
     if (_isBlank(text)) return null;
     final value = parseNumber(text);
-    return value != null && value > 0 ? null : Strings.targetNotPositive;
+    // Hundreds of digits read as infinity, which is not a number to store.
+    return value != null && value > 0 && value.isFinite
+        ? null
+        : Strings.targetNotPositive;
   }
+
+  static String? waterTarget(String? text) {
+    final error = target(text);
+    if (error != null || _isBlank(text)) return error;
+    return waterTargetMl(parseNumber(text)!);
+  }
+
+  /// The limit of the water target. It is stored in whole millilitres, so what
+  /// rounds to 0 is refused too.
+  static String? waterTargetMl(double ml) =>
+      ml.isFinite && ml.round() > 0 ? null : Strings.targetNotPositive;
 
   // Reminders. Times of day are minutes after midnight.
 

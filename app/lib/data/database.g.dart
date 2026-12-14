@@ -8432,6 +8432,737 @@ class SavedMealItemsCompanion extends UpdateCompanion<SavedMealItem> {
   }
 }
 
+class $NutritionTargetsTable extends NutritionTargets
+    with TableInfo<$NutritionTargetsTable, NutritionTarget> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NutritionTargetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _measureMeta = const VerificationMeta(
+    'measure',
+  );
+  @override
+  late final GeneratedColumn<String> measure = GeneratedColumn<String>(
+    'measure',
+    aliasedName,
+    false,
+    check: () => measure.isIn(TargetMeasure.all),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dailyAmountMeta = const VerificationMeta(
+    'dailyAmount',
+  );
+  @override
+  late final GeneratedColumn<double> dailyAmount = GeneratedColumn<double>(
+    'daily_amount',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(dailyAmount).isBiggerThanValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _effectiveFromMeta = const VerificationMeta(
+    'effectiveFrom',
+  );
+  @override
+  late final GeneratedColumn<String> effectiveFrom = GeneratedColumn<String>(
+    'effective_from',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    measure,
+    dailyAmount,
+    effectiveFrom,
+    updatedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'nutrition_targets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NutritionTarget> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('measure')) {
+      context.handle(
+        _measureMeta,
+        measure.isAcceptableOrUnknown(data['measure']!, _measureMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_measureMeta);
+    }
+    if (data.containsKey('daily_amount')) {
+      context.handle(
+        _dailyAmountMeta,
+        dailyAmount.isAcceptableOrUnknown(
+          data['daily_amount']!,
+          _dailyAmountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('effective_from')) {
+      context.handle(
+        _effectiveFromMeta,
+        effectiveFrom.isAcceptableOrUnknown(
+          data['effective_from']!,
+          _effectiveFromMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_effectiveFromMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {measure, effectiveFrom},
+  ];
+  @override
+  NutritionTarget map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NutritionTarget(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      measure: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}measure'],
+      )!,
+      dailyAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}daily_amount'],
+      ),
+      effectiveFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effective_from'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+    );
+  }
+
+  @override
+  $NutritionTargetsTable createAlias(String alias) {
+    return $NutritionTargetsTable(attachedDatabase, alias);
+  }
+}
+
+class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
+  /// UUID version 4.
+  final String id;
+  final String measure;
+
+  /// In the unit of the measure. Empty means "no target from this date on".
+  final double? dailyAmount;
+
+  /// `YYYY-MM-DD`.
+  final String effectiveFrom;
+  final int updatedAtUtc;
+  const NutritionTarget({
+    required this.id,
+    required this.measure,
+    this.dailyAmount,
+    required this.effectiveFrom,
+    required this.updatedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['measure'] = Variable<String>(measure);
+    if (!nullToAbsent || dailyAmount != null) {
+      map['daily_amount'] = Variable<double>(dailyAmount);
+    }
+    map['effective_from'] = Variable<String>(effectiveFrom);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    return map;
+  }
+
+  NutritionTargetsCompanion toCompanion(bool nullToAbsent) {
+    return NutritionTargetsCompanion(
+      id: Value(id),
+      measure: Value(measure),
+      dailyAmount: dailyAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dailyAmount),
+      effectiveFrom: Value(effectiveFrom),
+      updatedAtUtc: Value(updatedAtUtc),
+    );
+  }
+
+  factory NutritionTarget.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NutritionTarget(
+      id: serializer.fromJson<String>(json['id']),
+      measure: serializer.fromJson<String>(json['measure']),
+      dailyAmount: serializer.fromJson<double?>(json['dailyAmount']),
+      effectiveFrom: serializer.fromJson<String>(json['effectiveFrom']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'measure': serializer.toJson<String>(measure),
+      'dailyAmount': serializer.toJson<double?>(dailyAmount),
+      'effectiveFrom': serializer.toJson<String>(effectiveFrom),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+    };
+  }
+
+  NutritionTarget copyWith({
+    String? id,
+    String? measure,
+    Value<double?> dailyAmount = const Value.absent(),
+    String? effectiveFrom,
+    int? updatedAtUtc,
+  }) => NutritionTarget(
+    id: id ?? this.id,
+    measure: measure ?? this.measure,
+    dailyAmount: dailyAmount.present ? dailyAmount.value : this.dailyAmount,
+    effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+  );
+  NutritionTarget copyWithCompanion(NutritionTargetsCompanion data) {
+    return NutritionTarget(
+      id: data.id.present ? data.id.value : this.id,
+      measure: data.measure.present ? data.measure.value : this.measure,
+      dailyAmount: data.dailyAmount.present
+          ? data.dailyAmount.value
+          : this.dailyAmount,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NutritionTarget(')
+          ..write('id: $id, ')
+          ..write('measure: $measure, ')
+          ..write('dailyAmount: $dailyAmount, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('updatedAtUtc: $updatedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, measure, dailyAmount, effectiveFrom, updatedAtUtc);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NutritionTarget &&
+          other.id == this.id &&
+          other.measure == this.measure &&
+          other.dailyAmount == this.dailyAmount &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.updatedAtUtc == this.updatedAtUtc);
+}
+
+class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
+  final Value<String> id;
+  final Value<String> measure;
+  final Value<double?> dailyAmount;
+  final Value<String> effectiveFrom;
+  final Value<int> updatedAtUtc;
+  final Value<int> rowid;
+  const NutritionTargetsCompanion({
+    this.id = const Value.absent(),
+    this.measure = const Value.absent(),
+    this.dailyAmount = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NutritionTargetsCompanion.insert({
+    required String id,
+    required String measure,
+    this.dailyAmount = const Value.absent(),
+    required String effectiveFrom,
+    required int updatedAtUtc,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       measure = Value(measure),
+       effectiveFrom = Value(effectiveFrom),
+       updatedAtUtc = Value(updatedAtUtc);
+  static Insertable<NutritionTarget> custom({
+    Expression<String>? id,
+    Expression<String>? measure,
+    Expression<double>? dailyAmount,
+    Expression<String>? effectiveFrom,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (measure != null) 'measure': measure,
+      if (dailyAmount != null) 'daily_amount': dailyAmount,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NutritionTargetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? measure,
+    Value<double?>? dailyAmount,
+    Value<String>? effectiveFrom,
+    Value<int>? updatedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return NutritionTargetsCompanion(
+      id: id ?? this.id,
+      measure: measure ?? this.measure,
+      dailyAmount: dailyAmount ?? this.dailyAmount,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (measure.present) {
+      map['measure'] = Variable<String>(measure.value);
+    }
+    if (dailyAmount.present) {
+      map['daily_amount'] = Variable<double>(dailyAmount.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<String>(effectiveFrom.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NutritionTargetsCompanion(')
+          ..write('id: $id, ')
+          ..write('measure: $measure, ')
+          ..write('dailyAmount: $dailyAmount, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WaterTargetsTable extends WaterTargets
+    with TableInfo<$WaterTargetsTable, WaterTarget> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterTargetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dailyAmountMlMeta = const VerificationMeta(
+    'dailyAmountMl',
+  );
+  @override
+  late final GeneratedColumn<int> dailyAmountMl = GeneratedColumn<int>(
+    'daily_amount_ml',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(dailyAmountMl).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _effectiveFromMeta = const VerificationMeta(
+    'effectiveFrom',
+  );
+  @override
+  late final GeneratedColumn<String> effectiveFrom = GeneratedColumn<String>(
+    'effective_from',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    dailyAmountMl,
+    effectiveFrom,
+    updatedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_targets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterTarget> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('daily_amount_ml')) {
+      context.handle(
+        _dailyAmountMlMeta,
+        dailyAmountMl.isAcceptableOrUnknown(
+          data['daily_amount_ml']!,
+          _dailyAmountMlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('effective_from')) {
+      context.handle(
+        _effectiveFromMeta,
+        effectiveFrom.isAcceptableOrUnknown(
+          data['effective_from']!,
+          _effectiveFromMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_effectiveFromMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WaterTarget map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterTarget(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      dailyAmountMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_amount_ml'],
+      ),
+      effectiveFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effective_from'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+    );
+  }
+
+  @override
+  $WaterTargetsTable createAlias(String alias) {
+    return $WaterTargetsTable(attachedDatabase, alias);
+  }
+}
+
+class WaterTarget extends DataClass implements Insertable<WaterTarget> {
+  /// UUID version 4.
+  final String id;
+
+  /// Empty means "no target from this date on".
+  final int? dailyAmountMl;
+
+  /// `YYYY-MM-DD`.
+  final String effectiveFrom;
+  final int updatedAtUtc;
+  const WaterTarget({
+    required this.id,
+    this.dailyAmountMl,
+    required this.effectiveFrom,
+    required this.updatedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || dailyAmountMl != null) {
+      map['daily_amount_ml'] = Variable<int>(dailyAmountMl);
+    }
+    map['effective_from'] = Variable<String>(effectiveFrom);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    return map;
+  }
+
+  WaterTargetsCompanion toCompanion(bool nullToAbsent) {
+    return WaterTargetsCompanion(
+      id: Value(id),
+      dailyAmountMl: dailyAmountMl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dailyAmountMl),
+      effectiveFrom: Value(effectiveFrom),
+      updatedAtUtc: Value(updatedAtUtc),
+    );
+  }
+
+  factory WaterTarget.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterTarget(
+      id: serializer.fromJson<String>(json['id']),
+      dailyAmountMl: serializer.fromJson<int?>(json['dailyAmountMl']),
+      effectiveFrom: serializer.fromJson<String>(json['effectiveFrom']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'dailyAmountMl': serializer.toJson<int?>(dailyAmountMl),
+      'effectiveFrom': serializer.toJson<String>(effectiveFrom),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+    };
+  }
+
+  WaterTarget copyWith({
+    String? id,
+    Value<int?> dailyAmountMl = const Value.absent(),
+    String? effectiveFrom,
+    int? updatedAtUtc,
+  }) => WaterTarget(
+    id: id ?? this.id,
+    dailyAmountMl: dailyAmountMl.present
+        ? dailyAmountMl.value
+        : this.dailyAmountMl,
+    effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+  );
+  WaterTarget copyWithCompanion(WaterTargetsCompanion data) {
+    return WaterTarget(
+      id: data.id.present ? data.id.value : this.id,
+      dailyAmountMl: data.dailyAmountMl.present
+          ? data.dailyAmountMl.value
+          : this.dailyAmountMl,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterTarget(')
+          ..write('id: $id, ')
+          ..write('dailyAmountMl: $dailyAmountMl, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('updatedAtUtc: $updatedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, dailyAmountMl, effectiveFrom, updatedAtUtc);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterTarget &&
+          other.id == this.id &&
+          other.dailyAmountMl == this.dailyAmountMl &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.updatedAtUtc == this.updatedAtUtc);
+}
+
+class WaterTargetsCompanion extends UpdateCompanion<WaterTarget> {
+  final Value<String> id;
+  final Value<int?> dailyAmountMl;
+  final Value<String> effectiveFrom;
+  final Value<int> updatedAtUtc;
+  final Value<int> rowid;
+  const WaterTargetsCompanion({
+    this.id = const Value.absent(),
+    this.dailyAmountMl = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WaterTargetsCompanion.insert({
+    required String id,
+    this.dailyAmountMl = const Value.absent(),
+    required String effectiveFrom,
+    required int updatedAtUtc,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       effectiveFrom = Value(effectiveFrom),
+       updatedAtUtc = Value(updatedAtUtc);
+  static Insertable<WaterTarget> custom({
+    Expression<String>? id,
+    Expression<int>? dailyAmountMl,
+    Expression<String>? effectiveFrom,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (dailyAmountMl != null) 'daily_amount_ml': dailyAmountMl,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WaterTargetsCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? dailyAmountMl,
+    Value<String>? effectiveFrom,
+    Value<int>? updatedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return WaterTargetsCompanion(
+      id: id ?? this.id,
+      dailyAmountMl: dailyAmountMl ?? this.dailyAmountMl,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (dailyAmountMl.present) {
+      map['daily_amount_ml'] = Variable<int>(dailyAmountMl.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<String>(effectiveFrom.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterTargetsCompanion(')
+          ..write('id: $id, ')
+          ..write('dailyAmountMl: $dailyAmountMl, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8450,6 +9181,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MealItemsTable mealItems = $MealItemsTable(this);
   late final $SavedMealsTable savedMeals = $SavedMealsTable(this);
   late final $SavedMealItemsTable savedMealItems = $SavedMealItemsTable(this);
+  late final $NutritionTargetsTable nutritionTargets = $NutritionTargetsTable(
+    this,
+  );
+  late final $WaterTargetsTable waterTargets = $WaterTargetsTable(this);
   late final Index waterIntakesLocalDate = Index(
     'water_intakes_local_date',
     'CREATE INDEX water_intakes_local_date ON water_intakes (local_date)',
@@ -8502,6 +9237,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mealItems,
     savedMeals,
     savedMealItems,
+    nutritionTargets,
+    waterTargets,
     waterIntakesLocalDate,
     insulinEventsLocalDate,
     exerciseSessionsLocalDate,
@@ -12933,6 +13670,423 @@ typedef $$SavedMealItemsTableProcessedTableManager =
       SavedMealItem,
       PrefetchHooks Function({bool savedMealId})
     >;
+typedef $$NutritionTargetsTableCreateCompanionBuilder =
+    NutritionTargetsCompanion Function({
+      required String id,
+      required String measure,
+      Value<double?> dailyAmount,
+      required String effectiveFrom,
+      required int updatedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$NutritionTargetsTableUpdateCompanionBuilder =
+    NutritionTargetsCompanion Function({
+      Value<String> id,
+      Value<String> measure,
+      Value<double?> dailyAmount,
+      Value<String> effectiveFrom,
+      Value<int> updatedAtUtc,
+      Value<int> rowid,
+    });
+
+class $$NutritionTargetsTableFilterComposer
+    extends Composer<_$AppDatabase, $NutritionTargetsTable> {
+  $$NutritionTargetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get measure => $composableBuilder(
+    column: $table.measure,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get dailyAmount => $composableBuilder(
+    column: $table.dailyAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NutritionTargetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NutritionTargetsTable> {
+  $$NutritionTargetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get measure => $composableBuilder(
+    column: $table.measure,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get dailyAmount => $composableBuilder(
+    column: $table.dailyAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NutritionTargetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NutritionTargetsTable> {
+  $$NutritionTargetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get measure =>
+      $composableBuilder(column: $table.measure, builder: (column) => column);
+
+  GeneratedColumn<double> get dailyAmount => $composableBuilder(
+    column: $table.dailyAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+}
+
+class $$NutritionTargetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NutritionTargetsTable,
+          NutritionTarget,
+          $$NutritionTargetsTableFilterComposer,
+          $$NutritionTargetsTableOrderingComposer,
+          $$NutritionTargetsTableAnnotationComposer,
+          $$NutritionTargetsTableCreateCompanionBuilder,
+          $$NutritionTargetsTableUpdateCompanionBuilder,
+          (
+            NutritionTarget,
+            BaseReferences<
+              _$AppDatabase,
+              $NutritionTargetsTable,
+              NutritionTarget
+            >,
+          ),
+          NutritionTarget,
+          PrefetchHooks Function()
+        > {
+  $$NutritionTargetsTableTableManager(
+    _$AppDatabase db,
+    $NutritionTargetsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NutritionTargetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NutritionTargetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NutritionTargetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> measure = const Value.absent(),
+                Value<double?> dailyAmount = const Value.absent(),
+                Value<String> effectiveFrom = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NutritionTargetsCompanion(
+                id: id,
+                measure: measure,
+                dailyAmount: dailyAmount,
+                effectiveFrom: effectiveFrom,
+                updatedAtUtc: updatedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String measure,
+                Value<double?> dailyAmount = const Value.absent(),
+                required String effectiveFrom,
+                required int updatedAtUtc,
+                Value<int> rowid = const Value.absent(),
+              }) => NutritionTargetsCompanion.insert(
+                id: id,
+                measure: measure,
+                dailyAmount: dailyAmount,
+                effectiveFrom: effectiveFrom,
+                updatedAtUtc: updatedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NutritionTargetsTable, NutritionTarget>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $NutritionTargetsTable,
+                    NutritionTarget
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NutritionTargetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NutritionTargetsTable,
+      NutritionTarget,
+      $$NutritionTargetsTableFilterComposer,
+      $$NutritionTargetsTableOrderingComposer,
+      $$NutritionTargetsTableAnnotationComposer,
+      $$NutritionTargetsTableCreateCompanionBuilder,
+      $$NutritionTargetsTableUpdateCompanionBuilder,
+      (
+        NutritionTarget,
+        BaseReferences<_$AppDatabase, $NutritionTargetsTable, NutritionTarget>,
+      ),
+      NutritionTarget,
+      PrefetchHooks Function()
+    >;
+typedef $$WaterTargetsTableCreateCompanionBuilder =
+    WaterTargetsCompanion Function({
+      required String id,
+      Value<int?> dailyAmountMl,
+      required String effectiveFrom,
+      required int updatedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$WaterTargetsTableUpdateCompanionBuilder =
+    WaterTargetsCompanion Function({
+      Value<String> id,
+      Value<int?> dailyAmountMl,
+      Value<String> effectiveFrom,
+      Value<int> updatedAtUtc,
+      Value<int> rowid,
+    });
+
+class $$WaterTargetsTableFilterComposer
+    extends Composer<_$AppDatabase, $WaterTargetsTable> {
+  $$WaterTargetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dailyAmountMl => $composableBuilder(
+    column: $table.dailyAmountMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaterTargetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WaterTargetsTable> {
+  $$WaterTargetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dailyAmountMl => $composableBuilder(
+    column: $table.dailyAmountMl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaterTargetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WaterTargetsTable> {
+  $$WaterTargetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get dailyAmountMl => $composableBuilder(
+    column: $table.dailyAmountMl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+}
+
+class $$WaterTargetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WaterTargetsTable,
+          WaterTarget,
+          $$WaterTargetsTableFilterComposer,
+          $$WaterTargetsTableOrderingComposer,
+          $$WaterTargetsTableAnnotationComposer,
+          $$WaterTargetsTableCreateCompanionBuilder,
+          $$WaterTargetsTableUpdateCompanionBuilder,
+          (
+            WaterTarget,
+            BaseReferences<_$AppDatabase, $WaterTargetsTable, WaterTarget>,
+          ),
+          WaterTarget,
+          PrefetchHooks Function()
+        > {
+  $$WaterTargetsTableTableManager(_$AppDatabase db, $WaterTargetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaterTargetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaterTargetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaterTargetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> dailyAmountMl = const Value.absent(),
+                Value<String> effectiveFrom = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterTargetsCompanion(
+                id: id,
+                dailyAmountMl: dailyAmountMl,
+                effectiveFrom: effectiveFrom,
+                updatedAtUtc: updatedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> dailyAmountMl = const Value.absent(),
+                required String effectiveFrom,
+                required int updatedAtUtc,
+                Value<int> rowid = const Value.absent(),
+              }) => WaterTargetsCompanion.insert(
+                id: id,
+                dailyAmountMl: dailyAmountMl,
+                effectiveFrom: effectiveFrom,
+                updatedAtUtc: updatedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WaterTargetsTable, WaterTarget>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WaterTargetsTable,
+                    WaterTarget
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaterTargetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WaterTargetsTable,
+      WaterTarget,
+      $$WaterTargetsTableFilterComposer,
+      $$WaterTargetsTableOrderingComposer,
+      $$WaterTargetsTableAnnotationComposer,
+      $$WaterTargetsTableCreateCompanionBuilder,
+      $$WaterTargetsTableUpdateCompanionBuilder,
+      (
+        WaterTarget,
+        BaseReferences<_$AppDatabase, $WaterTargetsTable, WaterTarget>,
+      ),
+      WaterTarget,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12959,4 +14113,8 @@ class $AppDatabaseManager {
       $$SavedMealsTableTableManager(_db, _db.savedMeals);
   $$SavedMealItemsTableTableManager get savedMealItems =>
       $$SavedMealItemsTableTableManager(_db, _db.savedMealItems);
+  $$NutritionTargetsTableTableManager get nutritionTargets =>
+      $$NutritionTargetsTableTableManager(_db, _db.nutritionTargets);
+  $$WaterTargetsTableTableManager get waterTargets =>
+      $$WaterTargetsTableTableManager(_db, _db.waterTargets);
 }

@@ -8,6 +8,7 @@ import 'package:integrated_health_tracker/data/repositories/repository_support.d
 import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/target_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 
@@ -324,6 +325,27 @@ class FakeMealRepository extends MealRepository with ControlledWrites {
     deleteCalls++;
     await beforeWrite();
     return super.delete(id);
+  }
+}
+
+/// The real target repository, with [ControlledWrites] for saving several
+/// targets at once, as the Targets screen does.
+class FakeTargetRepository extends TargetRepository with ControlledWrites {
+  FakeTargetRepository(super.database, super.clock);
+
+  @override
+  Future<void> setAll({
+    Map<Nutrient, double?> nutrition = const {},
+    ({int? dailyAmountMl})? water,
+    required String effectiveFrom,
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.setAll(
+      nutrition: nutrition,
+      water: water,
+      effectiveFrom: effectiveFrom,
+    );
   }
 }
 

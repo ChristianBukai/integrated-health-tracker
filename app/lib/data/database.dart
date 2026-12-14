@@ -10,6 +10,7 @@ import 'tables/saved_meals.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
 import 'tables/supplements.dart';
+import 'tables/targets.dart';
 import 'tables/water.dart';
 import 'tables/weight.dart';
 
@@ -33,6 +34,8 @@ part 'database.g.dart';
     MealItems,
     SavedMeals,
     SavedMealItems,
+    NutritionTargets,
+    WaterTargets,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -43,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -103,6 +106,11 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createTable(schema.savedMeals);
       await migrator.createTable(schema.savedMealItems);
       await migrator.createIndex(schema.savedMealItemsSavedMealId);
+    },
+    // Step 12: nutrition and water targets.
+    from6To7: (migrator, schema) async {
+      await migrator.createTable(schema.nutritionTargets);
+      await migrator.createTable(schema.waterTargets);
     },
   );
 }

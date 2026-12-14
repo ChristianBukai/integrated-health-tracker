@@ -289,6 +289,29 @@ void main() {
     }
   });
 
+  test('AC-12.6 a target of 0 or less is refused, for nutrition and water', () {
+    const message = 'Enter a number greater than 0.';
+
+    for (final rule in [Validation.target, Validation.waterTarget]) {
+      for (final text in ['0', '0,0', '-0', '-5', '-0.5', 'x', '9' * 400]) {
+        expect(rule(text), message, reason: text);
+      }
+      for (final text in [null, '', '  ', '1', '2000', '12,5']) {
+        expect(rule(text), isNull, reason: '$text');
+      }
+    }
+  });
+
+  test('AC-12.6 a water target is in whole millilitres, so what rounds to 0 is '
+      'refused', () {
+    expect(Validation.waterTarget('0.4'), 'Enter a number greater than 0.');
+    expect(Validation.waterTarget('0.5'), isNull);
+    // No upper limit: a target is the user's own choice.
+    expect(Validation.waterTarget('100000'), isNull);
+    // A nutrient target may be any fraction.
+    expect(Validation.target('0.4'), isNull);
+  });
+
   test('SPEC 10.1 reminder times', () {
     const hours = 'The start time must be before the end time.';
     expect(Validation.reminderHours(480, 1200), isNull);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../strings.dart';
 import '../glucose/healthkit_probe_screen.dart';
 import 'saved_meals_screen.dart';
+import 'targets_screen.dart';
 import 'weight_history_screen.dart';
 
 /// The Settings tab. Later build steps add its entries.
@@ -13,41 +14,57 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text(Strings.tabSettings)),
-      body: Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.bookmark_outline),
-            title: const Text(Strings.savedMealsTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => const SavedMealsScreen(),
+      // Scrolls, because with large text the entries do not all fit.
+      body: CustomScrollView(
+        slivers: [
+          SliverList.list(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text(Strings.targetsTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const TargetsScreen(),
+                  ),
+                ),
               ),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.monitor_weight_outlined),
-            title: const Text(Strings.weightHistoryTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => const WeightHistoryScreen(),
+              ListTile(
+                leading: const Icon(Icons.bookmark_outline),
+                title: const Text(Strings.savedMealsTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const SavedMealsScreen(),
+                  ),
+                ),
               ),
-            ),
-          ),
-          // Temporary (DESIGN §18 step 2); step 16 removes it.
-          ListTile(
-            leading: const Icon(Icons.monitor_heart_outlined),
-            title: const Text(Strings.probeTitle),
-            subtitle: const Text(Strings.probeSubtitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => const HealthKitProbeScreen(),
+              ListTile(
+                leading: const Icon(Icons.monitor_weight_outlined),
+                title: const Text(Strings.weightHistoryTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const WeightHistoryScreen(),
+                  ),
+                ),
               ),
-            ),
+              // Temporary (DESIGN §18 step 2); step 16 removes it.
+              ListTile(
+                leading: const Icon(Icons.monitor_heart_outlined),
+                title: const Text(Strings.probeTitle),
+                subtitle: const Text(Strings.probeSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const HealthKitProbeScreen(),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const Expanded(
+          const SliverFillRemaining(
+            hasScrollBody: false,
             child: Center(
               child: Padding(
                 padding: EdgeInsets.all(24),

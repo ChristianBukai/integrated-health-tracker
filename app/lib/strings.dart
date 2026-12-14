@@ -231,6 +231,15 @@ abstract final class Strings {
   static const unitMl = 'ml';
   static const notesLabel = 'Notes';
 
+  // Settings → Targets. The nutrient fields are labelled with
+  // [nutrientFieldLabel].
+  static const targetsTitle = 'Targets';
+  static const targetsHelp =
+      'Daily targets of your own, all optional. Leave a field empty for no '
+      'target. A change applies from today; earlier days keep the target they '
+      'had.';
+  static const waterTargetLabel = '$typeWater ($unitMl)';
+
   // The supplement form.
   static const supplementNameLabel = 'Name';
   static const supplementAmountLabel = 'Amount (optional)';
