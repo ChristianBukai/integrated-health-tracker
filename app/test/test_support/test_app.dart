@@ -7,6 +7,7 @@ import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
@@ -17,8 +18,8 @@ import 'fixed_clock.dart';
 
 /// Services for widget tests: a fresh in-memory database and a fixed clock.
 ///
-/// [water], [insulin], [exercise], [sleep], [weight], [supplement] and [meal]
-/// replace a repository with a fake one.
+/// [water], [insulin], [exercise], [sleep], [weight], [supplement], [meal] and
+/// [savedMeal] replace a repository with a fake one.
 AppServices testServices({
   FixedClock? clock,
   WaterRepository Function(AppDatabase database, FixedClock clock)? water,
@@ -29,6 +30,8 @@ AppServices testServices({
   SupplementRepository Function(AppDatabase database, FixedClock clock)?
   supplement,
   MealRepository Function(AppDatabase database, FixedClock clock)? meal,
+  SavedMealRepository Function(AppDatabase database, FixedClock clock)?
+  savedMeal,
 }) {
   // Without the option, drift leaves a timer behind when a screen stops
   // listening, and `testWidgets` fails the test for it.
@@ -50,6 +53,7 @@ AppServices testServices({
     weight: weight?.call(database, usedClock),
     supplement: supplement?.call(database, usedClock),
     meal: meal?.call(database, usedClock),
+    savedMeal: savedMeal?.call(database, usedClock),
   );
 }
 

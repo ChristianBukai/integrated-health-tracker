@@ -4,6 +4,7 @@ import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
@@ -41,13 +42,13 @@ void main() {
     ];
   }
 
-  group('schema version 5', () {
+  group('schema version 6', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 5);
+        expect(database.schemaVersion, 6);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -200,6 +201,32 @@ void main() {
             reference.read<String>(column),
         ],
         ['meals', 'meal_id', 'id', 'CASCADE'],
+      );
+    });
+
+    test('has the saved meal tables with the designed columns', () async {
+      final database = inMemoryDatabase();
+
+      expect(await columnsOf(database, 'saved_meals'), [
+        'id TEXT',
+        'name TEXT',
+        'created_at_utc INTEGER',
+        'updated_at_utc INTEGER',
+      ]);
+      // The columns of meal_items, with the saved meal in place of the meal.
+      expect(await columnsOf(database, 'saved_meal_items'), [
+        for (final column in await columnsOf(database, 'meal_items'))
+          column.replaceFirst('meal_id', 'saved_meal_id'),
+      ]);
+      final reference = await database
+          .customSelect('PRAGMA foreign_key_list(saved_meal_items)')
+          .getSingle();
+      expect(
+        [
+          for (final column in ['table', 'from', 'to', 'on_delete'])
+            reference.read<String>(column),
+        ],
+        ['saved_meals', 'saved_meal_id', 'id', 'CASCADE'],
       );
     });
 
@@ -444,6 +471,36 @@ void main() {
       expect(items, hasLength(2));
       expect(await second.select(second.meals).get(), meals);
       expect(await second.select(second.mealItems).get(), items);
+    });
+
+    test('AC-25.1 saved meals and their food items are all present and '
+        'unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = SavedMealRepository(first, FixedClock());
+      await repository.save(
+        name: 'Test meal',
+        items: const [
+          FoodItem(
+            name: 'Test food',
+            quantity: 150,
+            quantityUnit: 'g',
+            nutrients: {Nutrient.kcal: 200, Nutrient.folate: 1.5},
+          ),
+          FoodItem(name: 'Other food', quantity: 1, quantityUnit: 'bowl'),
+        ],
+      );
+      final meals = await first.select(first.savedMeals).get();
+      final items = await first.select(first.savedMealItems).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(meals, hasLength(1));
+      expect(items, hasLength(2));
+      expect(await second.select(second.savedMeals).get(), meals);
+      expect(await second.select(second.savedMealItems).get(), items);
     });
 
     test('AC-25.1 settings are present and unchanged', () async {

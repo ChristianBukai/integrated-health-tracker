@@ -76,6 +76,33 @@ class FoodItem {
     },
   );
 
+  /// A food item of a saved meal.
+  factory FoodItem.fromSavedRow(SavedMealItem row) => FoodItem(
+    name: row.name,
+    quantity: row.quantity,
+    quantityUnit: row.quantityUnit,
+    nutrients: {
+      Nutrient.kcal: ?row.kcal,
+      Nutrient.protein: ?row.proteinG,
+      Nutrient.carbs: ?row.carbsG,
+      Nutrient.fat: ?row.fatG,
+      Nutrient.fibre: ?row.fibreG,
+      Nutrient.sodium: ?row.sodiumMg,
+      Nutrient.potassium: ?row.potassiumMg,
+      Nutrient.calcium: ?row.calciumMg,
+      Nutrient.magnesium: ?row.magnesiumMg,
+      Nutrient.iron: ?row.ironMg,
+      Nutrient.vitaminA: ?row.vitaminAUg,
+      Nutrient.vitaminC: ?row.vitaminCMg,
+      Nutrient.vitaminD: ?row.vitaminDUg,
+      Nutrient.vitaminE: ?row.vitaminEMg,
+      Nutrient.vitaminK: ?row.vitaminKUg,
+      Nutrient.vitaminB6: ?row.vitaminB6Mg,
+      Nutrient.vitaminB12: ?row.vitaminB12Ug,
+      Nutrient.folate: ?row.folateUg,
+    },
+  );
+
   final String name;
   final double quantity;
   final String quantityUnit;

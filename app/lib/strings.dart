@@ -114,6 +114,31 @@ abstract final class Strings {
   static String quantity(double quantity, String unit) =>
       '${plainNumber(quantity)} $unit';
 
+  // Saved meals: using one, saving one and Settings → Saved meals.
+  static const savedMealsTitle = 'Saved meals';
+  static const savedMealTitle = 'Saved meal';
+  static const useSavedMeal = 'Use saved meal';
+  static const chooseSavedMealTitle = 'Choose a saved meal';
+  static const saveAsSavedMeal = 'Save as saved meal';
+  static const savedMealNameLabel = 'Saved meal name';
+  static const savedMealCreated = 'Added to saved meals';
+  static const noSavedMeals =
+      'No saved meals yet. "$saveAsSavedMeal" on the meal form adds one.';
+  static const servingsLabel = 'Servings';
+  static const servingsHelp =
+      "Multiplies the saved meal's foods. Foods you add or change are not "
+      'multiplied.';
+  static const deleteSavedMeal = 'Delete saved meal';
+  static const deleteSavedMealTitle = 'Delete this saved meal?';
+  static const deleteSavedMealMessage =
+      'Meals already logged from it are kept.';
+
+  static String foodCount(int count) => count == 1 ? '1 food' : '$count foods';
+
+  /// A message about one food of a list, for example
+  /// "Oats: Enter a value between 0 and 5,000 kcal."
+  static String foodProblem(String food, String message) => '$food: $message';
+
   // Nutrients (SPEC §9.3).
   static const nutrientNames = {
     Nutrient.kcal: 'Calories',

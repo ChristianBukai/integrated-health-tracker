@@ -401,4 +401,382 @@ void main() {
 
     expect(find.byType(MealForm), findsNothing);
   });
+
+  group('saved meals', () {
+    final useSavedMeal = find.widgetWithText(OutlinedButton, 'Use saved meal');
+    final saveAsSavedMeal = find.text('Save as saved meal');
+
+    /// The "Save" button of the dialog that asks for a saved meal's name.
+    final dialogSave = find.widgetWithText(TextButton, Strings.save);
+
+    /// One food of 400 kcal and 20 g protein.
+    const porridge = FoodItem(
+      name: 'Oats',
+      quantity: 60,
+      quantityUnit: 'g',
+      nutrients: {Nutrient.kcal: 400, Nutrient.protein: 20},
+    );
+
+    Future<void> storeSaved(
+      AppServices services, {
+      String name = 'Test porridge',
+      List<FoodItem> items = const [porridge],
+    }) => services.savedMeal.save(name: name, items: items);
+
+    Future<void> pickSaved(
+      WidgetTester tester, [
+      String name = 'Test porridge',
+    ]) async {
+      await press(tester, useSavedMeal);
+      await press(tester, find.widgetWithText(ListTile, name));
+    }
+
+    String textOf(WidgetTester tester, String label) =>
+        tester.widget<TextField>(field(label)).controller!.text;
+
+    Future<List<SavedMeal>> savedMeals(AppServices services) =>
+        services.database.select(services.database.savedMeals).get();
+    Future<List<SavedMealItem>> savedItems(AppServices services) =>
+        services.database.select(services.database.savedMealItems).get();
+
+    testWidgets('AC-11.2 "Use saved meal" opens the form filled with its items '
+        'and values, ready to save', (tester) async {
+      final services = testServices();
+      await storeSaved(services);
+      await startForm(tester, services);
+      expect(field('Servings'), findsNothing);
+
+      await pickSaved(tester);
+
+      expect(find.byType(MealForm), findsOneWidget);
+      expect(textOf(tester, 'Name (optional)'), 'Test porridge');
+      expect(textOf(tester, 'Servings'), '1');
+      expect(inForm('Oats'), findsOneWidget);
+      expect(inForm('60 g · 400 kcal'), findsOneWidget);
+      expect(totals(tester).take(4), [
+        'Calories', '400 kcal', //
+        'Protein', '20.0 g',
+      ]);
+      // Filled in, but not stored before Save.
+      expect(await meals(services), isEmpty);
+
+      await press(tester, saveButton);
+
+      expect(find.byType(MealForm), findsNothing);
+      final meal = (await meals(services)).single;
+      expect(meal.name, 'Test porridge');
+      expect(enteredTimeOf(meal), '2026-03-10 18:00');
+      final item = (await items(services)).single;
+      expect(
+        (item.name, item.quantity, item.quantityUnit),
+        ('Oats', 60.0, 'g'),
+      );
+      expect((item.kcal, item.proteinG, item.carbsG), (400.0, 20.0, null));
+    });
+
+    testWidgets('AC-11.2 a name already typed is not replaced, and with no '
+        'saved meals the list says so', (tester) async {
+      final services = testServices();
+      await startForm(tester, services);
+
+      await press(tester, useSavedMeal);
+      expect(find.text(Strings.noSavedMeals), findsOneWidget);
+      await press(tester, find.byType(BackButton));
+      expect(field('Servings'), findsNothing);
+      expect(find.byType(MealTotalsList), findsNothing);
+
+      await storeSaved(services);
+      await tester.enterText(field('Name (optional)'), 'My breakfast');
+      await pickSaved(tester);
+
+      expect(textOf(tester, 'Name (optional)'), 'My breakfast');
+      expect(inForm('Oats'), findsOneWidget);
+    });
+
+    testWidgets('AC-11.2 "Use saved meal" is offered for a new meal without '
+        'food, not once there is one and not when editing', (tester) async {
+      final services = testServices();
+      await storeSaved(services);
+      await startForm(tester, services);
+      expect(useSavedMeal, findsOneWidget);
+
+      await addItem(tester);
+      expect(useSavedMeal, findsNothing);
+      await press(tester, find.byTooltip('Remove food item'));
+      expect(useSavedMeal, findsOneWidget);
+
+      await addItem(tester);
+      await press(tester, saveButton);
+      await press(tester, find.text('Meal'));
+      await press(tester, find.widgetWithText(FilledButton, Strings.edit));
+      await press(tester, find.byTooltip('Remove food item'));
+
+      expect(useSavedMeal, findsNothing);
+      expect(field('Servings'), findsNothing);
+    });
+
+    testWidgets('AC-11.3 with 1.5 servings every quantity and nutrient is '
+        'multiplied by 1.5', (tester) async {
+      final services = testServices();
+      await storeSaved(services);
+      await startForm(tester, services);
+      await pickSaved(tester);
+
+      await tester.enterText(field('Servings'), '1.5');
+      await tester.pumpAndSettle();
+
+      // Before saving, the form already shows what will be saved.
+      expect(inForm('90 g · 600 kcal'), findsOneWidget);
+      expect(totals(tester).take(4), [
+        'Calories', '600 kcal', //
+        'Protein', '30.0 g',
+      ]);
+
+      await press(tester, saveButton);
+
+      final item = (await items(services)).single;
+      expect((item.quantity, item.kcal, item.proteinG), (90.0, 600.0, 30.0));
+      // The saved meal is as it was.
+      final saved = (await savedItems(services)).single;
+      expect((saved.quantity, saved.kcal, saved.proteinG), (60.0, 400.0, 20.0));
+    });
+
+    testWidgets('AC-11.3 servings that are not more than 0 and at most 10 are '
+        'refused', (tester) async {
+      final services = testServices();
+      await storeSaved(services);
+      await startForm(tester, services);
+      await pickSaved(tester);
+
+      for (final (typed, message) in [
+        ('0', 'Enter servings between 0 and 10.'),
+        ('10.5', 'Enter servings between 0 and 10.'),
+        ('-1', 'Enter servings between 0 and 10.'),
+        ('', 'This field is required.'),
+        ('two', 'Enter a number of 0 or more.'),
+      ]) {
+        await tester.enterText(field('Servings'), typed);
+        await press(tester, saveButton);
+        expect(find.text(message), findsOneWidget, reason: typed);
+
+        await press(tester, saveAsSavedMeal);
+        expect(find.byType(AlertDialog), findsNothing, reason: typed);
+      }
+      expect(await meals(services), isEmpty);
+
+      await tester.enterText(field('Servings'), '10');
+      await press(tester, saveButton);
+      expect((await items(services)).single.kcal, 4000);
+    });
+
+    testWidgets('AC-11.3 servings that take a food over its limit are refused, '
+        'naming the food', (tester) async {
+      final services = testServices();
+      await storeSaved(
+        services,
+        items: const [
+          FoodItem(
+            name: 'Test food',
+            quantity: 1,
+            quantityUnit: 'piece',
+            nutrients: {Nutrient.kcal: 600},
+          ),
+        ],
+      );
+      await startForm(tester, services);
+      await pickSaved(tester);
+
+      // 10 servings of 600 kcal are over the 5,000 kcal of one food.
+      await tester.enterText(field('Servings'), '10');
+      await press(tester, saveButton);
+
+      expect(
+        find.text('Test food: Enter a value between 0 and 5,000 kcal.'),
+        findsOneWidget,
+      );
+      expect(await meals(services), isEmpty);
+    });
+
+    testWidgets('AC-11.3 a food that was only looked at is still multiplied; '
+        'one typed in or changed is saved as typed', (tester) async {
+      final services = testServices();
+      await storeSaved(
+        services,
+        items: const [
+          porridge,
+          FoodItem(
+            name: 'Milk',
+            quantity: 0.1,
+            quantityUnit: 'l',
+            nutrients: {Nutrient.kcal: 50},
+          ),
+        ],
+      );
+      await startForm(tester, services);
+      await pickSaved(tester);
+      await tester.enterText(field('Servings'), '3');
+      await tester.pumpAndSettle();
+
+      // Milk is opened and closed without a change (3 x 0.1 is not exact in
+      // binary); the oats are changed to 100 g.
+      await press(tester, inForm('Milk'));
+      await press(tester, find.widgetWithText(FilledButton, 'Update item'));
+      await press(tester, inForm('Oats'));
+      await tester.enterText(field('Quantity'), '100');
+      await press(tester, find.widgetWithText(FilledButton, 'Update item'));
+      await addItem(tester, name: 'Banana', kcal: '90');
+      await tester.enterText(field('Servings'), '2');
+      await press(tester, saveButton);
+
+      expect(
+        [
+          for (final item in await items(services))
+            (item.name, item.quantity, item.kcal),
+        ],
+        [('Oats', 100.0, 1200.0), ('Milk', 0.2, 100.0), ('Banana', 1.0, 90.0)],
+      );
+    });
+
+    testWidgets('AC-11.1 a new meal can be saved as a saved meal, but not '
+        'without a name', (tester) async {
+      final services = testServices();
+      await startForm(tester, services);
+      // Nothing to save yet.
+      expect(saveAsSavedMeal, findsNothing);
+      await addItem(tester, name: 'First food', kcal: '200', protein: '10');
+      await addItem(tester, name: 'Second food');
+
+      await press(tester, saveAsSavedMeal);
+      await press(tester, dialogSave);
+      expect(find.text('Please enter a name.'), findsOneWidget);
+      await tester.enterText(field('Saved meal name'), '   ');
+      await press(tester, dialogSave);
+      expect(find.text('Please enter a name.'), findsOneWidget);
+      expect(await savedMeals(services), isEmpty);
+
+      await tester.enterText(field('Saved meal name'), 'Test porridge');
+      await press(tester, dialogSave);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Added to saved meals'), findsOneWidget);
+      expect((await savedMeals(services)).single.name, 'Test porridge');
+      expect(
+        [
+          for (final item in await savedItems(services))
+            (item.name, item.quantity, item.quantityUnit, item.kcal),
+        ],
+        [
+          ('First food', 1.0, 'piece', 200.0),
+          ('Second food', 1.0, 'piece', null),
+        ],
+      );
+      // The meal itself is still only in the form.
+      expect(find.byType(MealForm), findsOneWidget);
+      expect(await meals(services), isEmpty);
+    });
+
+    testWidgets('AC-11.1 a logged meal can be saved as a saved meal, under its '
+        'own name unless another is typed', (tester) async {
+      final services = testServices();
+      await services.meal.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 8),
+        name: 'Test lunch',
+        items: const [porridge],
+      );
+      await pumpApp(tester, services);
+      await press(tester, find.text('Meal'));
+      await press(tester, find.widgetWithText(FilledButton, Strings.edit));
+
+      // Cancel creates nothing.
+      await press(tester, saveAsSavedMeal);
+      expect(textOf(tester, 'Saved meal name'), 'Test lunch');
+      await press(tester, find.widgetWithText(TextButton, 'Cancel'));
+      expect(await savedMeals(services), isEmpty);
+
+      await press(tester, saveAsSavedMeal);
+      await press(tester, dialogSave);
+
+      expect((await savedMeals(services)).single.name, 'Test lunch');
+      final saved = (await savedItems(services)).single;
+      expect((saved.name, saved.quantity, saved.kcal), ('Oats', 60.0, 400.0));
+      expect(await meals(services), hasLength(1));
+    });
+
+    testWidgets('AC-11.1 with servings set, the new saved meal holds the foods '
+        'as they are shown', (tester) async {
+      final services = testServices();
+      await storeSaved(services);
+      await startForm(tester, services);
+      await pickSaved(tester);
+      await tester.enterText(field('Servings'), '2');
+
+      await press(tester, saveAsSavedMeal);
+      await tester.enterText(field('Saved meal name'), 'Double porridge');
+      await press(tester, dialogSave);
+
+      final doubled = (await savedItems(services))
+          .singleWhere((item) => item.quantity == 120);
+      expect(doubled.kcal, 800);
+      expect(await savedMeals(services), hasLength(2));
+    });
+
+    testWidgets('AC-25.4 AC-25.5 the name dialog closes only after the saved '
+        'meal is stored, and keeps the name after a failure', (tester) async {
+      late FakeSavedMealRepository savedMeal;
+      final services = testServices(
+        savedMeal: (database, clock) =>
+            savedMeal = FakeSavedMealRepository(database, clock),
+      );
+      await startForm(tester, services);
+      await addItem(tester);
+      await press(tester, saveAsSavedMeal);
+      await tester.enterText(field('Saved meal name'), 'Test porridge');
+      savedMeal.failing = true;
+      await press(tester, dialogSave);
+
+      expect(find.text("Couldn't save. Please try again."), findsOneWidget);
+      expect(textOf(tester, 'Saved meal name'), 'Test porridge');
+      expect(find.text('Added to saved meals'), findsNothing);
+      expect(await savedMeals(services), isEmpty);
+
+      savedMeal
+        ..failing = false
+        ..hold = Completer<void>();
+      await press(tester, dialogSave);
+      // While saving, it cannot be saved twice or left.
+      await press(tester, dialogSave);
+      await press(tester, find.widgetWithText(TextButton, 'Cancel'));
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(savedMeal.saveCalls, 2);
+
+      savedMeal.hold!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(await savedMeals(services), hasLength(1));
+    });
+
+    testWidgets('a saved meal fits an iPhone 16 Pro with large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1179, 2556);
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final services = testServices();
+      final name = 'n' * 100;
+      await storeSaved(services, name: name);
+      await startForm(tester, services);
+
+      // Anything that does not fit fails the test by itself.
+      await pickSaved(tester, name);
+      await press(tester, saveAsSavedMeal);
+      await press(tester, dialogSave);
+
+      expect(await savedMeals(services), hasLength(2));
+    });
+  });
 }

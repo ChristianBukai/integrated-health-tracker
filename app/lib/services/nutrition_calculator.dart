@@ -12,6 +12,31 @@ abstract final class NutritionCalculator {
     };
   }
 
+  /// The most servings of a saved meal that can be logged at once (§6.7).
+  static const maxServings = 10.0;
+
+  /// Copies of [items] with every quantity and nutrient value multiplied by
+  /// [servings], 0 < servings ≤ 10 (AC-11.3). Nothing is rounded here, and a
+  /// value that is not recorded stays not recorded.
+  static List<FoodItem> scale(Iterable<FoodItem> items, double servings) {
+    if (!(servings > 0 && servings <= maxServings)) {
+      throw ArgumentError.value(servings, 'servings');
+    }
+    return [
+      for (final item in items)
+        FoodItem(
+          name: item.name,
+          quantity: item.quantity * servings,
+          quantityUnit: item.quantityUnit,
+          nutrients: {
+            for (final MapEntry(key: nutrient, value: amount)
+                in item.nutrients.entries)
+              nutrient: amount * servings,
+          },
+        ),
+    ];
+  }
+
   /// The sum of the values there are. It is "not recorded" if there are none,
   /// and incomplete if at least one item has none (AC-10.6).
   static NutrientTotal total(Iterable<FoodItem> items, Nutrient nutrient) {

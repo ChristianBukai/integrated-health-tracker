@@ -6,6 +6,7 @@ import 'tables/common.dart';
 import 'tables/exercise.dart';
 import 'tables/insulin.dart';
 import 'tables/meals.dart';
+import 'tables/saved_meals.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
 import 'tables/supplements.dart';
@@ -30,6 +31,8 @@ part 'database.g.dart';
     SupplementIntakes,
     Meals,
     MealItems,
+    SavedMeals,
+    SavedMealItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -40,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -94,6 +97,12 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createTable(schema.mealItems);
       await migrator.createIndex(schema.mealsLocalDate);
       await migrator.createIndex(schema.mealItemsMealId);
+    },
+    // Step 11: saved meals and their food items.
+    from5To6: (migrator, schema) async {
+      await migrator.createTable(schema.savedMeals);
+      await migrator.createTable(schema.savedMealItems);
+      await migrator.createIndex(schema.savedMealItemsSavedMealId);
     },
   );
 }

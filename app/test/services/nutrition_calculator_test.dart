@@ -72,6 +72,63 @@ void main() {
     expect(totals[Nutrient.carbs], const NutrientTotal(0, incomplete: false));
   });
 
+  test('AC-11.3 1.5 servings of 400 kcal and 20 g protein are 600 kcal and '
+      '30 g', () {
+    final scaled = NutritionCalculator.scale([
+      food({Nutrient.kcal: 400, Nutrient.protein: 20}),
+    ], 1.5);
+
+    final totals = NutritionCalculator.totals(scaled);
+    expect(totals[Nutrient.kcal], const NutrientTotal(600, incomplete: false));
+    expect(
+      totals[Nutrient.protein],
+      const NutrientTotal(30, incomplete: false),
+    );
+  });
+
+  test('AC-11.3 every quantity and nutrient of every item is multiplied, and '
+      'a missing value stays missing', () {
+    final items = [
+      FoodItem(
+        name: 'First food',
+        quantity: 60,
+        quantityUnit: 'g',
+        nutrients: {for (final nutrient in Nutrient.values) nutrient: 4},
+      ),
+      const FoodItem(name: 'Second food', quantity: 2, quantityUnit: 'piece'),
+    ];
+
+    final scaled = NutritionCalculator.scale(items, 2.5);
+
+    expect(
+      [
+        for (final item in scaled)
+          (item.name, item.quantity, item.quantityUnit),
+      ],
+      [('First food', 150.0, 'g'), ('Second food', 5.0, 'piece')],
+    );
+    expect(scaled.first.nutrients.keys, Nutrient.values);
+    expect(scaled.first.nutrients.values.toSet(), {10.0});
+    expect(scaled.last.nutrients, isEmpty);
+    // The items copied from are left as they were.
+    expect(items.first.quantity, 60);
+    expect(items.first.nutrients[Nutrient.kcal], 4);
+  });
+
+  test('AC-11.3 servings must be more than 0 and at most 10', () {
+    final items = [
+      food({Nutrient.kcal: 100}),
+    ];
+
+    expect(NutritionCalculator.scale(items, 10).single.quantity, 10);
+    for (final servings in [0.0, -1.0, 10.01, double.nan]) {
+      expect(
+        () => NutritionCalculator.scale(items, servings),
+        throwsArgumentError,
+      );
+    }
+  });
+
   test('AC-10.5 AC-10.6 the meals of the hand-calculated test day', () {
     final breakfast = NutritionCalculator.totals([
       food({

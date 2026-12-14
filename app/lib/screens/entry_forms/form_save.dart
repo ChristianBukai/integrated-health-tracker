@@ -13,19 +13,22 @@ mixin FormSave<T extends StatefulWidget> on State<T> {
   /// While true, the form's buttons are off.
   bool get saving => _saving;
 
-  /// Runs [write]. If it succeeds, the form closes and hands back what [write]
-  /// returned: the `local_date` of the saved record. If it returns null, it has
-  /// saved nothing and shown why, and the form stays open.
-  Future<void> saveAndClose(Future<String?> Function() write) async {
+  /// Runs [write]. If it succeeds, the form closes, shows [confirmation] and
+  /// hands back what [write] returned: for a record, its `local_date`. If it
+  /// returns null, it has saved nothing and shown why, and the form stays open.
+  Future<void> saveAndClose(
+    Future<String?> Function() write, {
+    String confirmation = Strings.saved,
+  }) async {
     // A second tap while the first is being saved must not save twice.
     if (_saving) return;
     setState(() {
       _saving = true;
       _saveFailed = false;
     });
-    final String? localDate;
+    final String? result;
     try {
-      localDate = await write();
+      result = await write();
     } on SaveFailed {
       if (mounted) {
         setState(() {
@@ -36,19 +39,19 @@ mixin FormSave<T extends StatefulWidget> on State<T> {
       return;
     }
     if (!mounted) return;
-    if (localDate == null) {
+    if (result == null) {
       setState(() => _saving = false);
       return;
     }
     final messenger = ScaffoldMessenger.of(context);
-    Navigator.of(context).pop(localDate);
+    Navigator.of(context).pop(result);
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text(Strings.saved),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(confirmation),
+        duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
         // Keeps the message clear of the dashboard's "Add" button.
-        margin: EdgeInsets.fromLTRB(16, 0, 16, 80),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
       ),
     );
   }

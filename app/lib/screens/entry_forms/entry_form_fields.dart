@@ -261,6 +261,7 @@ class EntryTextField extends StatelessWidget {
     required this.errorText,
     required this.onChanged,
     this.suffixText,
+    this.helperText,
     this.keyboardType,
     this.textCapitalization = TextCapitalization.none,
     this.minLines,
@@ -276,6 +277,9 @@ class EntryTextField extends StatelessWidget {
 
   /// The unit, after the typed value.
   final String? suffixText;
+
+  /// An explanation under the field. A message takes its place.
+  final String? helperText;
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
   final int? minLines;
@@ -293,6 +297,8 @@ class EntryTextField extends StatelessWidget {
         labelText: label,
         alignLabelWithHint: maxLines > 1,
         suffixText: suffixText,
+        helperText: helperText,
+        helperMaxLines: 4,
         errorText: errorText,
         errorMaxLines: 3,
         border: const OutlineInputBorder(),

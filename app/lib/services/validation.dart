@@ -165,6 +165,18 @@ abstract final class Validation {
         _ => optionalAmount(text),
       };
 
+  /// The limits of one food item's values, for a food that was not typed in
+  /// but calculated, by multiplying a saved meal by its servings.
+  static String? foodValues(FoodItem food) {
+    if ((food.nutrients[Nutrient.kcal] ?? 0) > 5000) {
+      return Strings.kcalOutOfRange;
+    }
+    const macros = [Nutrient.protein, Nutrient.carbs, Nutrient.fat];
+    return macros.any((macro) => (food.nutrients[macro] ?? 0) > 1000)
+        ? Strings.macroOutOfRange
+        : null;
+  }
+
   static String? mealItemCount(int count) =>
       count > 0 ? null : Strings.mealWithoutItems;
 

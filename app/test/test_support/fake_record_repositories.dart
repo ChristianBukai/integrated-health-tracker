@@ -5,6 +5,7 @@ import 'package:integrated_health_tracker/data/repositories/exercise_repository.
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
+import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
@@ -316,6 +317,40 @@ class FakeMealRepository extends MealRepository with ControlledWrites {
       name: name,
       notes: notes,
     );
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleteCalls++;
+    await beforeWrite();
+    return super.delete(id);
+  }
+}
+
+/// The real saved meal repository, with [ControlledWrites].
+class FakeSavedMealRepository extends SavedMealRepository
+    with ControlledWrites {
+  FakeSavedMealRepository(super.database, super.clock);
+
+  @override
+  Future<SavedMealWithItems> save({
+    required String name,
+    required List<FoodItem> items,
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.save(name: name, items: items);
+  }
+
+  @override
+  Future<SavedMealWithItems> update(
+    String id, {
+    required String name,
+    required List<FoodItem> items,
+  }) async {
+    updateCalls++;
+    await beforeWrite();
+    return super.update(id, name: name, items: items);
   }
 
   @override
