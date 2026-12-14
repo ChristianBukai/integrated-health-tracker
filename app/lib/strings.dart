@@ -36,10 +36,30 @@ abstract final class Strings {
   static String timeOfDay(DateTime time) =>
       DateFormat('HH:mm', 'en_US').format(time);
 
+  // Units (SPEC §9.3) and Settings → Units. The units formatter converts and
+  // rounds the numbers.
+  static const unitMgDl = 'mg/dL';
+  static const unitMmolL = 'mmol/L';
+  static const unitKg = 'kg';
+  static const unitLb = 'lb';
+  static const unitMl = 'ml';
+  static const unitFlOz = 'fl oz';
+  static const unitFlOzUs = 'fl oz (US)';
+  static const unitsTitle = 'Units';
+  static const unitsHelp =
+      'Changing a unit changes only how values are shown and typed. Saved '
+      'records stay as they are.';
+  static const glucoseUnitLabel = 'Glucose';
+
+  /// A number with its unit, for example "80.0 kg".
+  static String valueWithUnit(String number, String unit) => '$number $unit';
+
+  /// An amount against its target, for example "1,250 / 2,000 ml".
+  static String amountOfTarget(String amount, String target) =>
+      '$amount / $target';
+
   // Timeline items.
   static const typeWater = 'Water';
-  static String waterAmount(int ml) =>
-      '${NumberFormat.decimalPattern('en_US').format(ml)} ml';
   static const typeInsulin = 'Insulin';
   static const typeExercise = 'Exercise';
   static const typeSleep = 'Sleep';
@@ -50,14 +70,6 @@ abstract final class Strings {
   /// When a sleep began and ended, for example "23:00 – 07:00".
   static String sleepTimes(DateTime start, DateTime end) =>
       '${timeOfDay(start)} – ${timeOfDay(end)}';
-
-  /// A weight in kg with one decimal, for example "80.0 kg" (DESIGN §6.5).
-  static String weight(double kg) {
-    // Weights are stored with two decimals. Rounded in hundredths, so that a
-    // half goes up, as §6.5 says.
-    final tenths = ((kg * 100).round() + 5) ~/ 10;
-    return '${NumberFormat('#,##0.0', 'en_US').format(tenths / 10)} $unitKg';
-  }
 
   /// The amount of an insulin event exactly as recorded, for example
   /// "4.5 units".
@@ -238,12 +250,6 @@ abstract final class Strings {
     return total.incomplete ? '$text $incompleteMark' : text;
   }
 
-  /// The day's water in the overview, for example "1,250 / 2,000 ml".
-  static String overviewWater(int ml, int? targetMl) => targetMl == null
-      ? waterAmount(ml)
-      : '${NumberFormat.decimalPattern('en_US').format(ml)} / '
-            '${waterAmount(targetMl)}';
-
   // The lines of one nutrient in the nutrition review.
   static String consumedLine(Nutrient nutrient, NutrientTotal total) =>
       'consumed ${nutrientTotal(nutrient, total)}';
@@ -269,7 +275,6 @@ abstract final class Strings {
   static const timeLabel = 'Time';
   static const waterQuickAdd = 'Quick add';
   static const waterOtherAmount = 'Other amount';
-  static const unitMl = 'ml';
   static const notesLabel = 'Notes';
 
   // Settings → Targets. The nutrient fields are labelled with
@@ -279,7 +284,7 @@ abstract final class Strings {
       'Daily targets of your own, all optional. Leave a field empty for no '
       'target. A change applies from today; earlier days keep the target they '
       'had.';
-  static const waterTargetLabel = '$typeWater ($unitMl)';
+  static String waterTargetLabel(String unit) => '$typeWater ($unit)';
 
   // The supplement form.
   static const supplementNameLabel = 'Name';
@@ -295,7 +300,6 @@ abstract final class Strings {
 
   // The weight form and the weight history under Settings.
   static const weightLabel = 'Weight';
-  static const unitKg = 'kg';
   static const weightHistoryTitle = 'Weight history';
   static const noWeights = 'No weights logged yet';
 

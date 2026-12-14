@@ -4,6 +4,7 @@ import '../../strings.dart';
 import '../glucose/healthkit_probe_screen.dart';
 import 'saved_meals_screen.dart';
 import 'targets_screen.dart';
+import 'units_screen.dart';
 import 'weight_history_screen.dart';
 
 /// The Settings tab. Later build steps add its entries.
@@ -26,6 +27,16 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (context) => const TargetsScreen(),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.straighten),
+                title: const Text(Strings.unitsTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const UnitsScreen(),
                   ),
                 ),
               ),

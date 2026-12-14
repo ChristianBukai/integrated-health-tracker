@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
+import 'package:integrated_health_tracker/services/units_formatter.dart';
 
 import '../../test_support/test_database.dart';
 
@@ -23,6 +24,49 @@ void main() {
     expect(settings.disclaimerAccepted, isFalse);
     expect(settings.healthConnectAttempted, isFalse);
     expect(settings.notificationsRequested, isFalse);
+  });
+
+  test('AC-28.1 a new installation uses mg/dL, kg and ml', () async {
+    final units = Units.fromSettings(await repository.get());
+
+    expect(units.glucose, GlucoseUnit.mgDl);
+    expect(units.weight, WeightUnit.kg);
+    expect(units.water, WaterUnit.ml);
+    expect(units, const Units());
+  });
+
+  test('AC-28.1 the alternatives mmol/L, lb and fl oz are stored and read '
+      'back', () async {
+    final settings = await repository.update(
+      glucoseUnit: GlucoseUnit.mmolL.code,
+      weightUnit: WeightUnit.lb.code,
+      waterUnit: WaterUnit.flOz.code,
+    );
+
+    expect(
+      Units.fromSettings(settings),
+      const Units(
+        glucose: GlucoseUnit.mmolL,
+        weight: WeightUnit.lb,
+        water: WaterUnit.flOz,
+      ),
+    );
+  });
+
+  test('AC-28.1 the chosen units are kept when the database is closed and '
+      'opened again', () async {
+    final file = temporaryDatabaseFile();
+    final first = openDatabaseFile(file);
+    await SettingsRepository(first)
+        .update(weightUnit: 'lb', waterUnit: 'fl_oz');
+    await first.close();
+
+    final second = openDatabaseFile(file);
+    addTearDown(second.close);
+    final settings = await SettingsRepository(second).get();
+
+    expect(settings.weightUnit, 'lb');
+    expect(settings.waterUnit, 'fl_oz');
   });
 
   test('update changes only what is given, in the one row', () async {

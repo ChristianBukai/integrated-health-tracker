@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/units_formatter.dart';
 import '../services_scope.dart';
 import '../strings.dart';
 
@@ -29,6 +30,12 @@ class _DatabaseGateState extends State<DatabaseGate> {
   AppServices? _services;
   bool _failed = false;
 
+  /// The units as they were when the database was opened, and every change
+  /// since. Read before the app is shown, so that no screen starts in the
+  /// wrong unit.
+  late Units _openedWith;
+  late Stream<Units> _units;
+
   @override
   void initState() {
     super.initState();
@@ -38,7 +45,13 @@ class _DatabaseGateState extends State<DatabaseGate> {
   Future<void> _open() async {
     try {
       final services = await widget.openServices();
-      if (mounted) setState(() => _services = services);
+      final units = Units.fromSettings(await services.settings.get());
+      if (!mounted) return;
+      setState(() {
+        _services = services;
+        _openedWith = units;
+        _units = services.settings.watch().map(Units.fromSettings);
+      });
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
@@ -53,7 +66,17 @@ class _DatabaseGateState extends State<DatabaseGate> {
   Widget build(BuildContext context) {
     final services = _services;
     if (services != null) {
-      return ServicesScope(services: services, child: widget.child);
+      return ServicesScope(
+        services: services,
+        child: StreamBuilder<Units>(
+          stream: _units,
+          initialData: _openedWith,
+          builder: (context, snapshot) => UnitsScope(
+            units: snapshot.data ?? _openedWith,
+            child: widget.child,
+          ),
+        ),
+      );
     }
     return Scaffold(
       body: Center(

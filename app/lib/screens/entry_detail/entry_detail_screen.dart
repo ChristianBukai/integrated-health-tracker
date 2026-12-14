@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/repositories/repository_support.dart';
 import '../../models/nutrient_totals.dart';
 import '../../models/timeline_item.dart';
+import '../../services/units_formatter.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 import '../entry_forms/exercise_form.dart';
@@ -154,6 +155,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
         // Once the record is gone, the last version stays on screen while the
         // screen closes.
         final item = _item = snapshot.data ?? _item;
+        final units = UnitsScope.of(context);
         // A sleep's own date and time are those of its end, and what comes
         // before them is its start.
         final (before, dateLabel) = switch (item) {
@@ -206,7 +208,12 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
           WaterItem(:final entry) => (
             Strings.typeWater,
             Strings.timeLabel,
-            [(Strings.amountLabel, Strings.waterAmount(entry.amountMl))],
+            [
+              (
+                Strings.amountLabel,
+                UnitsFormatter.water(entry.amountMl, units.water),
+              ),
+            ],
             entry.notes,
           ),
           final SleepItem sleep => (
@@ -218,7 +225,12 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
           WeightItem(:final measurement) => (
             Strings.typeWeight,
             Strings.timeLabel,
-            [(Strings.weightLabel, Strings.weight(measurement.weightKg))],
+            [
+              (
+                Strings.weightLabel,
+                UnitsFormatter.weight(measurement.weightKg, units.weight),
+              ),
+            ],
             measurement.notes,
           ),
           SupplementItem(:final intake) => (

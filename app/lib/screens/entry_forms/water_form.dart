@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../data/database.dart';
+import '../../services/units_formatter.dart';
 import '../../services/validation.dart';
+import '../../services_scope.dart';
 import '../../strings.dart';
 import 'entry_form_fields.dart';
 import 'form_save.dart';
@@ -38,8 +40,15 @@ class _WaterFormState extends State<WaterForm>
 
   String? _amountError;
 
+  /// The unit the form was opened in. The amount is typed and read in it.
+  late WaterUnit _unit;
+
+  /// What the amount field was filled with, for a saved entry.
+  String? _filledAmount;
+
   @override
   void fillFields() {
+    _unit = UnitsScope.of(context).water;
     final entry = widget.entry;
     if (entry == null) {
       startNewRecord(widget.day!);
@@ -50,8 +59,10 @@ class _WaterFormState extends State<WaterForm>
       utcOffsetMin: entry.utcOffsetMin,
       notes: entry.notes,
     );
-    // Without a thousands separator: "1,500" would be read as 1.5.
-    _amount.text = entry.amountMl.toString();
+    _amount.text = _filledAmount = UnitsFormatter.waterFieldText(
+      entry.amountMl,
+      _unit,
+    );
   }
 
   @override
@@ -68,13 +79,25 @@ class _WaterFormState extends State<WaterForm>
   }
 
   void _saveTypedAmount() {
-    final error = Validation.waterAmount(_amount.text);
+    final entry = widget.entry;
+    // An amount that is left as it was keeps its stored value: converting the
+    // rounded figure back could change it.
+    final unchanged = entry != null && _amount.text.trim() == _filledAmount;
+    final error = unchanged
+        ? null
+        : Validation.waterAmount(_amount.text, unit: _unit);
     setState(() => _amountError = error);
+    final int? amountMl;
+    if (unchanged) {
+      amountMl = entry.amountMl;
+    } else if (error == null) {
+      final typed = Validation.parseNumber(_amount.text)!;
+      amountMl = UnitsFormatter.waterToMl(typed, _unit).round();
+    } else {
+      amountMl = null;
+    }
     // Checked even if the amount is wrong, so that both messages show.
-    _save(
-      enteredTime,
-      error == null ? Validation.parseNumber(_amount.text)!.round() : null,
-    );
+    _save(enteredTime, amountMl);
   }
 
   /// Saves [amountMl] at [entered], unless the time or the notes are refused
@@ -121,7 +144,7 @@ class _WaterFormState extends State<WaterForm>
               for (final amountMl in WaterForm.quickAmountsMl)
                 FilledButton.tonal(
                   onPressed: saving ? null : () => _quickAdd(amountMl),
-                  child: Text(Strings.waterAmount(amountMl)),
+                  child: Text(UnitsFormatter.water(amountMl, _unit)),
                 ),
             ],
           ),
@@ -132,7 +155,7 @@ class _WaterFormState extends State<WaterForm>
           label: widget.entry == null
               ? Strings.waterOtherAmount
               : Strings.amountLabel,
-          suffixText: Strings.unitMl,
+          suffixText: _unit.label,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           errorText: _amountError,
           onChanged: () {

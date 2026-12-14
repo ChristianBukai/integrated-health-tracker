@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../data/database.dart';
+import '../../services/units_formatter.dart';
 import '../../services/validation.dart';
+import '../../services_scope.dart';
 import '../../strings.dart';
 import 'entry_form_fields.dart';
 import 'form_save.dart';
 
-/// Records a body weight in kg (FR-40). With [WeightForm.edit] it changes a
-/// saved one instead (FR-53).
+/// Records a body weight, typed in kg or lb (FR-40, FR-55). With
+/// [WeightForm.edit] it changes a saved one instead (FR-53).
 ///
 /// Closes with the `local_date` of the saved weight, or with nothing if the
 /// user leaves without saving.
@@ -38,8 +40,15 @@ class _WeightFormState extends State<WeightForm>
 
   String? _weightError;
 
+  /// The unit the form was opened in. The weight is typed and read in it.
+  late WeightUnit _unit;
+
+  /// What the weight field was filled with, for a saved weight.
+  String? _filledWeight;
+
   @override
   void fillFields() {
+    _unit = UnitsScope.of(context).weight;
     final measurement = widget.measurement;
     if (measurement == null) {
       startNewRecord(widget.day!);
@@ -50,7 +59,10 @@ class _WeightFormState extends State<WeightForm>
       utcOffsetMin: measurement.utcOffsetMin,
       notes: measurement.notes,
     );
-    _weight.text = Strings.plainNumber(measurement.weightKg);
+    _weight.text = _filledWeight = UnitsFormatter.weightFieldText(
+      measurement.weightKg,
+      _unit,
+    );
   }
 
   @override
@@ -60,14 +72,25 @@ class _WeightFormState extends State<WeightForm>
   }
 
   void _save() {
-    final weightError = Validation.weight(_weight.text);
+    final measurement = widget.measurement;
+    // A weight that is left as it was keeps its stored value: converting the
+    // rounded figure back could change it.
+    final unchanged =
+        measurement != null && _weight.text.trim() == _filledWeight;
+    final weightError = unchanged
+        ? null
+        : Validation.weight(_weight.text, unit: _unit);
     setState(() => _weightError = weightError);
     // Checked even if the weight is wrong, so that all messages show.
     final entered = enteredTime;
     final timeAndNotesOk = checkTimeAndNotes(entered);
     if (!timeAndNotesOk || weightError != null) return;
-    final measurement = widget.measurement;
-    final weightKg = Validation.parseNumber(_weight.text)!;
+    final weightKg = unchanged
+        ? measurement.weightKg
+        : UnitsFormatter.weightToKg(
+            Validation.parseNumber(_weight.text)!,
+            _unit,
+          );
     final notes = notesController.text;
     saveAndClose(() async {
       final weight = services.weight;
@@ -96,7 +119,7 @@ class _WeightFormState extends State<WeightForm>
         EntryTextField(
           controller: _weight,
           label: Strings.weightLabel,
-          suffixText: Strings.unitKg,
+          suffixText: _unit.label,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           errorText: _weightError,
           onChanged: () {

@@ -6,6 +6,7 @@ import '../../models/nutrient_totals.dart';
 import '../../services/nutrition_calculator.dart';
 import '../../services/targets_service.dart';
 import '../../services/timeline_service.dart';
+import '../../services/units_formatter.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 
@@ -148,9 +149,10 @@ class OverviewPanel extends StatelessWidget {
                                 ),
                               _measure(
                                 Strings.typeWater,
-                                Strings.overviewWater(
+                                UnitsFormatter.waterProgress(
                                   figures.waterMl,
                                   figures.targets.waterMl,
+                                  UnitsScope.of(context).water,
                                 ),
                               ),
                             ],

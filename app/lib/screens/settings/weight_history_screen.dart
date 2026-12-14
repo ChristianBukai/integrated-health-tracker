@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/database.dart';
 import '../../services/record_time.dart';
+import '../../services/units_formatter.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 
@@ -40,6 +41,7 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
           if (weights.isEmpty) {
             return const Center(child: Text(Strings.noWeights));
           }
+          final unit = UnitsScope.of(context).weight;
           return ListView.builder(
             itemCount: weights.length,
             itemBuilder: (context, index) {
@@ -48,7 +50,9 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
               return MergeSemantics(
                 key: ValueKey(measurement.id),
                 child: ListTile(
-                  title: Text(Strings.weight(measurement.weightKg)),
+                  title: Text(
+                    UnitsFormatter.weight(measurement.weightKg, unit),
+                  ),
                   subtitle: Text(
                     Strings.dayAndTime(
                       wallTimeOf(

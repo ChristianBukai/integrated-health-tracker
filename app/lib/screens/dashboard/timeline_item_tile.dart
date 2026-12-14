@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../models/nutrient_totals.dart';
 import '../../models/timeline_item.dart';
 import '../../services/nutrition_calculator.dart';
+import '../../services/units_formatter.dart';
+import '../../services_scope.dart';
 import '../../strings.dart';
 
 /// One line of the timeline: the record type, the local time and the key
@@ -34,6 +36,7 @@ class TimelineItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final units = UnitsScope.of(context);
     // The type is named in words as well, not only shown as an icon.
     final (icon, type, details) = switch (item) {
       final MealTimelineItem meal => (
@@ -61,7 +64,7 @@ class TimelineItemTile extends StatelessWidget {
       WaterItem(:final entry) => (
         Icons.water_drop_outlined,
         Strings.typeWater,
-        Strings.waterAmount(entry.amountMl),
+        UnitsFormatter.water(entry.amountMl, units.water),
       ),
       final SleepItem sleep => (
         Icons.bedtime_outlined,
@@ -74,7 +77,7 @@ class TimelineItemTile extends StatelessWidget {
       WeightItem(:final measurement) => (
         Icons.monitor_weight_outlined,
         Strings.typeWeight,
-        Strings.weight(measurement.weightKg),
+        UnitsFormatter.weight(measurement.weightKg, units.weight),
       ),
       SupplementItem(:final intake) => (
         Icons.medication_outlined,

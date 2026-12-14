@@ -8,6 +8,7 @@ import 'package:integrated_health_tracker/data/repositories/exercise_repository.
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/target_repository.dart';
@@ -19,10 +20,12 @@ import 'fixed_clock.dart';
 
 /// Services for widget tests: a fresh in-memory database and a fixed clock.
 ///
-/// [water], [insulin], [exercise], [sleep], [weight], [supplement], [meal],
-/// [savedMeal] and [target] replace a repository with a fake one.
+/// [settings], [water], [insulin], [exercise], [sleep], [weight],
+/// [supplement], [meal], [savedMeal] and [target] replace a repository with a
+/// fake one.
 AppServices testServices({
   FixedClock? clock,
+  SettingsRepository Function(AppDatabase database)? settings,
   WaterRepository Function(AppDatabase database, FixedClock clock)? water,
   InsulinRepository Function(AppDatabase database, FixedClock clock)? insulin,
   ExerciseRepository Function(AppDatabase database, FixedClock clock)? exercise,
@@ -48,6 +51,7 @@ AppServices testServices({
   return AppServices(
     database: database,
     clock: usedClock,
+    settings: settings?.call(database),
     water: water?.call(database, usedClock),
     insulin: insulin?.call(database, usedClock),
     exercise: exercise?.call(database, usedClock),

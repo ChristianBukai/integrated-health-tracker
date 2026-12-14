@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
+import 'package:integrated_health_tracker/services/units_formatter.dart';
 import 'package:integrated_health_tracker/services/validation.dart';
 
 import '../test_support/fixed_clock.dart';
@@ -275,6 +276,63 @@ void main() {
       Validation.weightKg(401, enteredInPounds: true),
       'Enter a weight between 44.1 and 881.8 lb.',
     );
+  });
+
+  test('AC-18.2 the limits of a weight typed in lb apply to the kg it stands '
+      'for', () {
+    const inLb = 'Enter a weight between 44.1 and 881.8 lb.';
+    for (final accepted in ['44.1', '176.4', '881.8']) {
+      expect(
+        Validation.weight(accepted, unit: WeightUnit.lb),
+        isNull,
+        reason: accepted,
+      );
+    }
+    for (final refused in ['44', '881.9', '20', '0', '-176', '9' * 400]) {
+      expect(
+        Validation.weight(refused, unit: WeightUnit.lb),
+        inLb,
+        reason: refused,
+      );
+    }
+    expect(
+      Validation.weight('', unit: WeightUnit.lb),
+      'This field is required.',
+    );
+  });
+
+  test('AC-16.2 the limits of water typed in fl oz apply to the ml it stands '
+      'for', () {
+    const message = 'Enter an amount between 0 and 5,000 ml.';
+    for (final accepted in ['0.1', '8.5', '169']) {
+      expect(
+        Validation.waterAmount(accepted, unit: WaterUnit.flOz),
+        isNull,
+        reason: accepted,
+      );
+    }
+    // 0.01 fl oz is less than half a millilitre.
+    for (final refused in ['0', '0.01', '169.1', '-8', '9' * 400]) {
+      expect(
+        Validation.waterAmount(refused, unit: WaterUnit.flOz),
+        message,
+        reason: refused,
+      );
+    }
+  });
+
+  test('AC-12.6 a water target typed in fl oz is refused if it is 0 or rounds '
+      'to 0 ml', () {
+    const message = 'Enter a number greater than 0.';
+    for (final refused in ['0', '-5', '0.01', 'x', '9' * 400]) {
+      expect(
+        Validation.waterTarget(refused, unit: WaterUnit.flOz),
+        message,
+        reason: refused,
+      );
+    }
+    expect(Validation.waterTarget('', unit: WaterUnit.flOz), isNull);
+    expect(Validation.waterTarget('64', unit: WaterUnit.flOz), isNull);
   });
 
   test('SPEC 10.1 targets: empty means no target', () {

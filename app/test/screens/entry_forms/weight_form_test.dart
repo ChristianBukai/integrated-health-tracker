@@ -237,6 +237,99 @@ void main() {
     expect((await stored(services)).single.weightKg, 80);
   });
 
+  group('in lb', () {
+    Future<AppServices> poundServices() async {
+      final services = testServices();
+      await services.settings.update(weightUnit: 'lb');
+      return services;
+    }
+
+    /// Opens the only weight on the timeline in its form.
+    Future<void> edit(WidgetTester tester) async {
+      await press(tester, find.text(Strings.typeWeight));
+      await press(tester, find.text(Strings.edit));
+    }
+
+    testWidgets('AC-28.3 AC-18.1 176.4 lb is stored as 80.01 kg and shown as '
+        '176.4 lb', (tester) async {
+      final services = await poundServices();
+      await startForm(tester, services);
+      expect(inForm('lb'), findsOneWidget);
+      expect(inForm('kg'), findsNothing);
+
+      await tester.enterText(weightField, '176.4');
+      await press(tester, saveButton);
+
+      expect((await stored(services)).single.weightKg, 80.01);
+      expect(textsIn<TimelineList>(tester), ['Weight', '176.4 lb', '18:00']);
+    });
+
+    for (final (typed, kg) in [('44.1', 20.0), ('881.8', 399.98)]) {
+      testWidgets('AC-18.2 a weight of $typed lb is accepted', (tester) async {
+        final services = await poundServices();
+        await startForm(tester, services);
+
+        await tester.enterText(weightField, typed);
+        await press(tester, saveButton);
+
+        expect((await stored(services)).single.weightKg, kg);
+      });
+    }
+
+    for (final typed in ['44', '881.9', '-176.4']) {
+      testWidgets('AC-18.2 a weight of $typed lb shows the limits in lb and '
+          'saves nothing', (tester) async {
+        final services = await poundServices();
+        await startForm(tester, services);
+
+        await tester.enterText(weightField, typed);
+        await press(tester, saveButton);
+
+        expect(
+          inForm('Enter a weight between 44.1 and 881.8 lb.'),
+          findsOneWidget,
+        );
+        expect(await stored(services), isEmpty);
+      });
+    }
+
+    testWidgets('AC-28.2 editing shows a stored 80 kg in lb, and saving it '
+        'unchanged keeps exactly 80 kg', (tester) async {
+      final services = await poundServices();
+      await services.weight.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 7),
+        weightKg: 80,
+      );
+      await pumpApp(tester, services);
+      await edit(tester);
+      expect(typedIn(tester, weightField), '176.4');
+
+      await tester.enterText(notesField, 'Before breakfast');
+      await press(tester, saveButton);
+
+      final measurement = (await stored(services)).single;
+      expect(measurement.weightKg, 80);
+      expect(measurement.notes, 'Before breakfast');
+    });
+
+    testWidgets('AC-28.3 a weight changed while editing is converted from '
+        'lb', (tester) async {
+      final services = await poundServices();
+      await services.weight.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 7),
+        weightKg: 80,
+      );
+      await pumpApp(tester, services);
+      await edit(tester);
+
+      await tester.enterText(weightField, '175');
+      await press(tester, saveButton);
+
+      // 175 ÷ 2.20462262 = 79.3787…
+      expect((await stored(services)).single.weightKg, 79.38);
+    });
+  });
+
   testWidgets('the form fits an iPhone 16 Pro with large text', (tester) async {
     // 393 x 852 points at 3 pixels per point, text twice the normal size.
     tester.view.physicalSize = const Size(1179, 2556);

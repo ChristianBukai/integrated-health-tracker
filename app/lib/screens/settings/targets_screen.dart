@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/nutrient_totals.dart';
 import '../../services/record_time.dart';
 import '../../services/targets_service.dart';
+import '../../services/units_formatter.dart';
 import '../../services/validation.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
@@ -44,11 +45,15 @@ class _TargetsScreenState extends State<TargetsScreen>
   bool _loaded = false;
   bool _loadFailed = false;
 
+  /// The unit the water target is shown and typed in.
+  late WaterUnit _waterUnit;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_loadStarted) return;
     _loadStarted = true;
+    _waterUnit = UnitsScope.of(context).water;
     _load();
   }
 
@@ -76,18 +81,24 @@ class _TargetsScreenState extends State<TargetsScreen>
     }
     if (!mounted) return;
     setState(() {
-      _fill(_water, targets.waterMl?.toDouble());
+      final waterMl = targets.waterMl;
+      _fill(
+        _water,
+        waterMl == null
+            ? ''
+            : UnitsFormatter.waterFieldText(waterMl, _waterUnit),
+      );
       for (final MapEntry(key: nutrient, value: controller)
           in _nutrients.entries) {
-        _fill(controller, targets.nutrition[nutrient]);
+        final target = targets.nutrition[nutrient];
+        _fill(controller, target == null ? '' : Strings.plainNumber(target));
       }
       _showMore = targets.nutrition.keys.any(Nutrient.micronutrients.contains);
       _loaded = true;
     });
   }
 
-  void _fill(TextEditingController controller, double? target) {
-    final text = target == null ? '' : Strings.plainNumber(target);
+  void _fill(TextEditingController controller, String text) {
     controller.text = text;
     _shown[controller] = text;
   }
@@ -96,7 +107,11 @@ class _TargetsScreenState extends State<TargetsScreen>
       controller.text.trim() != _shown[controller];
 
   void _save() {
-    final waterError = Validation.waterTarget(_water.text);
+    // An unchanged target is not stored again, so it is not checked: 1 ml
+    // reads as "0" fl oz.
+    final waterError = _changed(_water)
+        ? Validation.waterTarget(_water.text, unit: _waterUnit)
+        : null;
     setState(() {
       _waterError = waterError;
       _nutrientErrors.clear();
@@ -119,8 +134,13 @@ class _TargetsScreenState extends State<TargetsScreen>
         if (_changed(controller))
           nutrient: Validation.parseNumber(controller.text),
     };
+    final typedWater = Validation.parseNumber(_water.text);
     final water = _changed(_water)
-        ? (dailyAmountMl: Validation.parseNumber(_water.text)?.round())
+        ? (
+            dailyAmountMl: typedWater == null
+                ? null
+                : UnitsFormatter.waterToMl(typedWater, _waterUnit).round(),
+          )
         : null;
     final today = localDateOf(services.clock.localNow());
     saveAndClose(() async {
@@ -173,7 +193,7 @@ class _TargetsScreenState extends State<TargetsScreen>
           _nutrientField(nutrient),
         _field(
           controller: _water,
-          label: Strings.waterTargetLabel,
+          label: Strings.waterTargetLabel(_waterUnit.label),
           errorText: _waterError,
           onChanged: () {
             if (_waterError != null) setState(() => _waterError = null);

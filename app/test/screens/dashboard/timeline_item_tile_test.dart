@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/models/timeline_item.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_item_tile.dart';
+import 'package:integrated_health_tracker/services/units_formatter.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 
 import '../../test_support/fixed_clock.dart';
@@ -21,8 +22,18 @@ void main() {
     );
   }
 
-  Future<void> showTile(WidgetTester tester, TimelineItem item) => tester
-      .pumpWidget(MaterialApp(home: Scaffold(body: TimelineItemTile(item))));
+  Future<void> showTile(
+    WidgetTester tester,
+    TimelineItem item, {
+    Units units = const Units(),
+  }) => tester.pumpWidget(
+    MaterialApp(
+      home: UnitsScope(
+        units: units,
+        child: Scaffold(body: TimelineItemTile(item)),
+      ),
+    ),
+  );
 
   testWidgets('AC-01.4 a water item shows its type, local time and amount', (
     tester,
@@ -33,6 +44,18 @@ void main() {
     expect(find.text('08:05'), findsOneWidget);
     expect(find.text('250 ml'), findsOneWidget);
     expect(find.byIcon(Icons.water_drop_outlined), findsOneWidget);
+  });
+
+  testWidgets('AC-28.4 a water item is shown in the chosen unit', (
+    tester,
+  ) async {
+    await showTile(
+      tester,
+      await waterAt(DateTime.utc(2026, 3, 10, 8, 5), 250),
+      units: const Units(water: WaterUnit.flOz),
+    );
+
+    expect(find.text('8.5 fl oz'), findsOneWidget);
   });
 
   testWidgets(

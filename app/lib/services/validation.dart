@@ -2,6 +2,7 @@ import '../models/nutrient_totals.dart';
 import '../strings.dart';
 import 'clock.dart';
 import 'record_time.dart';
+import 'units_formatter.dart';
 
 /// The input rules of SPEC §10.1 as pure functions (DESIGN §3).
 ///
@@ -110,7 +111,13 @@ abstract final class Validation {
 
   // Water.
 
-  static String? waterAmount(String? text) => _requiredNumber(text, waterMl);
+  /// An amount typed in [unit]. The limit applies to the millilitres it
+  /// stands for (DESIGN §6.5).
+  static String? waterAmount(String? text, {WaterUnit unit = WaterUnit.ml}) =>
+      _requiredNumber(
+        text,
+        (value) => waterMl(UnitsFormatter.waterToMl(value, unit)),
+      );
 
   /// The limit of one water entry. Water is stored in whole millilitres, so
   /// what rounds to 0 is refused too.
@@ -207,7 +214,16 @@ abstract final class Validation {
 
   // Weight.
 
-  static String? weight(String? text) => _requiredNumber(text, weightKg);
+  /// A weight typed in [unit]. The limit applies to the kilograms it stands
+  /// for, and the message names the limits in [unit].
+  static String? weight(String? text, {WeightUnit unit = WeightUnit.kg}) =>
+      _requiredNumber(
+        text,
+        (value) => weightKg(
+          UnitsFormatter.weightToKg(value, unit),
+          enteredInPounds: unit == WeightUnit.lb,
+        ),
+      );
 
   /// The limit of one weight, in kg. [enteredInPounds] only changes the
   /// wording of the message.
@@ -230,10 +246,10 @@ abstract final class Validation {
         : Strings.targetNotPositive;
   }
 
-  static String? waterTarget(String? text) {
+  static String? waterTarget(String? text, {WaterUnit unit = WaterUnit.ml}) {
     final error = target(text);
     if (error != null || _isBlank(text)) return error;
-    return waterTargetMl(parseNumber(text)!);
+    return waterTargetMl(UnitsFormatter.waterToMl(parseNumber(text)!, unit));
   }
 
   /// The limit of the water target. It is stored in whole millilitres, so what

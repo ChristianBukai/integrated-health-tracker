@@ -15,6 +15,7 @@ import 'platform/healthkit_adapter.dart';
 import 'services/clock.dart';
 import 'services/targets_service.dart';
 import 'services/timeline_service.dart';
+import 'services/units_formatter.dart';
 
 /// Everything the screens work with: the database, the repositories, the
 /// services and the platform adapters (DESIGN §2.1).
@@ -23,6 +24,7 @@ class AppServices {
     required this.database,
     this.clock = const SystemClock(),
     HealthKitAdapter? healthKit,
+    this._settings,
     this._water,
     this._insulin,
     this._exercise,
@@ -35,6 +37,7 @@ class AppServices {
   }) : healthKit = healthKit ?? HealthKitAdapter();
 
   /// Repositories a test passes in, for example ones that fail to save.
+  final SettingsRepository? _settings;
   final WaterRepository? _water;
   final InsulinRepository? _insulin;
   final ExerciseRepository? _exercise;
@@ -78,7 +81,8 @@ class AppServices {
   final Clock clock;
   final HealthKitAdapter healthKit;
 
-  late final SettingsRepository settings = SettingsRepository(database);
+  late final SettingsRepository settings =
+      _settings ?? SettingsRepository(database);
   late final WaterRepository water = _water ?? WaterRepository(database, clock);
   late final InsulinRepository insulin =
       _insulin ?? InsulinRepository(database, clock);
@@ -104,6 +108,21 @@ class AppServices {
     supplement,
     meal,
   );
+}
+
+/// Makes the chosen units available to every screen below it. A screen that
+/// shows or takes glucose, weight or water reads them here, and is redrawn when
+/// one of them is changed (FR-55).
+class UnitsScope extends InheritedWidget {
+  const UnitsScope({super.key, required this.units, required super.child});
+
+  final Units units;
+
+  static Units of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<UnitsScope>()!.units;
+
+  @override
+  bool updateShouldNotify(UnitsScope oldWidget) => units != oldWidget.units;
 }
 
 /// Makes the [AppServices] available to every screen below it.

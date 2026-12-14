@@ -315,6 +315,42 @@ void main() {
     expect(await nutritionRows(services), [('kcal', 2000.0, '2026-03-10')]);
   });
 
+  testWidgets('AC-16.3 AC-28.4 in fl oz the water target is typed and shown '
+      'in fl oz and stored in ml', (tester) async {
+    final services = testServices();
+    await services.settings.update(waterUnit: 'fl_oz');
+    await openTargets(tester, services);
+
+    await tester.enterText(field('Water (fl oz)'), '64');
+    await press(tester, saveButton);
+
+    // 64 × 29.5735295625 = 1892.7…
+    expect(await waterRows(services), [(1893, '2026-03-10')]);
+
+    await reopen(tester);
+    expect(shown(tester)['Water (fl oz)'], '64');
+  });
+
+  testWidgets('AC-28.4 saving in fl oz keeps a water target that was not '
+      'changed exactly as stored', (tester) async {
+    final services = testServices();
+    await services.targets.setTargets(
+      nutrition: {},
+      water: (dailyAmountMl: 2000),
+      effectiveFrom: '2026-03-01',
+    );
+    await services.settings.update(waterUnit: 'fl_oz');
+    await openTargets(tester, services);
+    // 67.6 fl oz would convert back to 1999 ml.
+    expect(shown(tester)['Water (fl oz)'], '67.6');
+
+    await tester.enterText(field('Calories (kcal)'), '1800');
+    await press(tester, saveButton);
+
+    expect(await waterRows(services), [(2000, '2026-03-01')]);
+    expect(await nutritionRows(services), [('kcal', 1800.0, '2026-03-10')]);
+  });
+
   testWidgets('leaving without Save stores nothing', (tester) async {
     final services = testServices();
     await openTargets(tester, services);

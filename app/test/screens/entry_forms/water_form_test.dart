@@ -453,6 +453,104 @@ void main() {
     },
   );
 
+  group('in fl oz', () {
+    Future<AppServices> ounceServices() async {
+      final services = testServices();
+      await services.settings.update(waterUnit: 'fl_oz');
+      return services;
+    }
+
+    String typedIn(WidgetTester tester, Finder field) =>
+        tester.widget<TextField>(field).controller!.text;
+
+    /// Saves [amountMl], opens the app and opens that entry in its form.
+    Future<AppServices> editEntry(WidgetTester tester, int amountMl) async {
+      final services = await ounceServices();
+      await services.water.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 8),
+        amountMl: amountMl,
+      );
+      await pumpApp(tester, services);
+      await press(tester, find.text('08:00'));
+      await press(tester, find.text(Strings.edit));
+      return services;
+    }
+
+    testWidgets('AC-28.4 the quick amounts are labelled in fl oz and still '
+        'store 250 ml and 500 ml', (tester) async {
+      final services = await ounceServices();
+      await startForm(tester, services);
+      expect(quickButton('8.5 fl oz'), findsOneWidget);
+      expect(inForm('fl oz'), findsOneWidget);
+
+      await press(tester, quickButton('16.9 fl oz'));
+
+      expect((await stored(services)).single.amountMl, 500);
+    });
+
+    testWidgets('AC-28.4 a typed amount is stored as whole ml', (tester) async {
+      final services = await ounceServices();
+      await startForm(tester, services);
+
+      await tester.enterText(amountField, '8,5');
+      await press(tester, saveButton);
+
+      // 8.5 × 29.5735295625 = 251.37…
+      expect((await stored(services)).single.amountMl, 251);
+    });
+
+    testWidgets('AC-16.2 the limit of 5,000 ml is checked after converting '
+        'from fl oz', (tester) async {
+      final services = await ounceServices();
+      await startForm(tester, services);
+
+      // 169.1 fl oz are 5,001 ml.
+      await tester.enterText(amountField, '169.1');
+      await press(tester, saveButton);
+
+      expect(inForm(amountMessage), findsOneWidget);
+      expect(await stored(services), isEmpty);
+
+      await tester.enterText(amountField, '169');
+      await press(tester, saveButton);
+
+      expect((await stored(services)).single.amountMl, 4998);
+    });
+
+    // 250 ml reads as 8.5 fl oz, which would convert back to 251 ml. 1 ml
+    // reads as 0.0 fl oz, and 5,000 ml as 169.1 fl oz, which are over the
+    // limit when converted back.
+    for (final (amountMl, shown) in [(250, '8.5'), (1, '0'), (5000, '169.1')]) {
+      testWidgets('AC-28.4 editing $amountMl ml and saving it unchanged keeps '
+          'the stored amount', (tester) async {
+        final services = await editEntry(tester, amountMl);
+        final field = find.widgetWithText(TextField, Strings.amountLabel);
+        expect(typedIn(tester, field), shown);
+
+        await tester.enterText(notesField, 'With lunch');
+        await press(tester, saveButton);
+
+        final entry = (await stored(services)).single;
+        expect(entry.amountMl, amountMl);
+        expect(entry.notes, 'With lunch');
+      });
+    }
+
+    testWidgets('AC-28.4 an amount changed while editing is converted from fl '
+        'oz', (tester) async {
+      final services = await editEntry(tester, 250);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, Strings.amountLabel),
+        '10',
+      );
+      await press(tester, saveButton);
+
+      // 10 × 29.5735295625 = 295.7…
+      expect((await stored(services)).single.amountMl, 296);
+    });
+  });
+
   testWidgets('the form fits an iPhone 16 Pro with large text', (tester) async {
     // 393 x 852 points at 3 pixels per point, text twice the normal size.
     tester.view.physicalSize = const Size(1179, 2556);
