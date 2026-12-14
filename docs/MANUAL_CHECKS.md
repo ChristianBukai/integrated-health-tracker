@@ -44,7 +44,7 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
   2. Restart the phone and open the app. The entry is still there.
   - Date / note: 2026-12-13. **Pass.** The water entry was still there after a force-quit and after a phone restart.
 - [ ] **MC-06:** Build and sideload the newer build over the old one. The entries are still there. Repeat after the next 7-day re-sign.
-  - Date / note: 2026-12-13. Newer build: **pass.** The step-6 build was installed over the step-5 build and the water entries were still there. After the weekly re-sign: *not tested yet*.
+  - Date / note: 2026-12-13. Newer build: **pass.** The step-6 build was installed over the step-5 build and the water entries were still there. 2026-12-14: the build with steps 7–9 (the first database upgrade, version 1 → 4) was reported as "everything works". After the weekly re-sign: *not tested yet*.
 - [x] **MC-07:**
   1. Log water at 08:00 today.
   2. In Settings → General → Date & Time, switch "Set Automatically" off, pick another time zone (for example London) and open the app. The entry still shows **08:00** on the same day.

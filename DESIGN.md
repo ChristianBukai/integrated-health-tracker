@@ -1383,7 +1383,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 7 | Agent | Insulin and exercise: tables (schema v2 + migration + snapshot), repositories, forms, chooser entries, item tiles, detail/edit/delete. | AC-14.1 – 14.4, 15.1 – 15.3, 01.4, 03.1, 25.1, 25.7, 26.1 (these types) |
 | 8 | Agent | Sleep and weight (v3): forms with the sleep rules (§6.4, AC-17), the weight history list under Settings. Weight in kg only until step 14. | AC-17.1 – 17.5, 18.1 (kg), 18.2 – 18.4, plus 01.4 / 03.1 / 25.x / 26.1 for these types |
 | 9 | Agent | Supplements (v4): form, tile, detail. | AC-20.1 – 20.3, plus 01.4 / 03.1 / 25.x / 26.1 |
-| 10 | Agent | Meals and food items (v5), nutrition calculator (meal totals, incomplete / not recorded), meal form, food item form with all 14 micronutrients under "More nutrients", meal tile. The chooser is now complete. | AC-10.1 – 10.8; AC-01.4, 03.1 and 26.1 complete |
+| 10 | Agent | Meals and food items (v5), nutrition calculator (meal totals, incomplete / not recorded), meal form, food item form with all 14 micronutrients under "More nutrients", meal tile. The chooser is now complete. | AC-10.1 – 10.8; AC-14.4 with a carb-heavy meal (owner decision 2026-12-14); AC-01.4, 03.1 and 26.1 complete |
 | 11 | Agent | Saved meals (v6): "Save as saved meal", "Use saved meal" with servings, Settings → Saved meals (rename, edit, delete). | AC-11.1 – 11.5 |
 | 12 | Agent | Targets (v7): targets service (§6.7), Settings → Targets (nutrition + water). | AC-12.1 – 12.6, 16.3 |
 | 13 | Agent | Dashboard overview panel (nutrition and water against targets), nutrition review screen (from tapping the overview). | AC-02.1 – 02.3, 02.5, 02.6, 13.1 – 13.4, 16.4, 26.3 (overview) · MC-13 (without glucose, optional) |
