@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 
 /// Lets a test hold back a fake repository's writes or make them fail.
 mixin ControlledWrites {
@@ -260,6 +262,58 @@ class FakeSupplementRepository extends SupplementRepository
       name: name,
       amount: amount,
       amountUnit: amountUnit,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleteCalls++;
+    await beforeWrite();
+    return super.delete(id);
+  }
+}
+
+/// The real meal repository, with [ControlledWrites].
+class FakeMealRepository extends MealRepository with ControlledWrites {
+  FakeMealRepository(super.database, super.clock);
+
+  @override
+  Future<MealWithItems> save({
+    required DateTime enteredTime,
+    required List<FoodItem> items,
+    String? mealType,
+    String? name,
+    String? notes,
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.save(
+      enteredTime: enteredTime,
+      items: items,
+      mealType: mealType,
+      name: name,
+      notes: notes,
+    );
+  }
+
+  @override
+  Future<MealWithItems> update(
+    String id, {
+    required DateTime enteredTime,
+    required List<FoodItem> items,
+    String? mealType,
+    String? name,
+    String? notes,
+  }) async {
+    updateCalls++;
+    await beforeWrite();
+    return super.update(
+      id,
+      enteredTime: enteredTime,
+      items: items,
+      mealType: mealType,
+      name: name,
       notes: notes,
     );
   }

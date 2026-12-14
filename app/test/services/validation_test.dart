@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/services/validation.dart';
 
 import '../test_support/fixed_clock.dart';
@@ -201,6 +202,38 @@ void main() {
     expect(Validation.servings('10.5'), servings);
     expect(Validation.servings('1,5'), isNull);
     expect(Validation.servings('10'), isNull);
+  });
+
+  test('AC-10.8 each nutrient field has its limit: kcal to 5,000 and each '
+      'macronutrient to 1,000 g', () {
+    String? check(Nutrient nutrient, String text) =>
+        Validation.nutrient(nutrient, text);
+
+    expect(check(Nutrient.kcal, '5000'), isNull);
+    expect(
+      check(Nutrient.kcal, '5000.5'),
+      'Enter a value between 0 and 5,000 kcal.',
+    );
+    for (final macro in [Nutrient.protein, Nutrient.carbs, Nutrient.fat]) {
+      expect(check(macro, '1000'), isNull, reason: macro.name);
+      expect(
+        check(macro, '1000.5'),
+        'Enter a value between 0 and 1,000 g.',
+        reason: macro.name,
+      );
+    }
+    for (final nutrient in Nutrient.values) {
+      expect(check(nutrient, ''), isNull, reason: nutrient.name);
+      expect(
+        check(nutrient, '-1'),
+        'Enter a number of 0 or more.',
+        reason: nutrient.name,
+      );
+    }
+    // Micronutrients have no upper limit.
+    for (final micro in Nutrient.micronutrients) {
+      expect(check(micro, '999999'), isNull, reason: micro.name);
+    }
   });
 
   test('AC-17.2 AC-17.4 sleep must end after it starts, last 24 h at most and '

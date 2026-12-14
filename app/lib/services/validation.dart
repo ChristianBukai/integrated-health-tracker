@@ -1,3 +1,4 @@
+import '../models/nutrient_totals.dart';
 import '../strings.dart';
 import 'clock.dart';
 import 'record_time.dart';
@@ -155,6 +156,14 @@ abstract final class Validation {
 
   /// Any other optional number: fibre, the micronutrients, supplement amounts.
   static String? optionalAmount(String? text) => _optionalNumber(text);
+
+  /// The field of one nutrient of a food item. Every one may be left empty.
+  static String? nutrient(Nutrient nutrient, String? text) =>
+      switch (nutrient) {
+        Nutrient.kcal => kcal(text),
+        Nutrient.protein || Nutrient.carbs || Nutrient.fat => macroGrams(text),
+        _ => optionalAmount(text),
+      };
 
   static String? mealItemCount(int count) =>
       count > 0 ? null : Strings.mealWithoutItems;

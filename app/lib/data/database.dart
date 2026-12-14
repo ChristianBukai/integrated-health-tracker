@@ -5,6 +5,7 @@ import 'database.steps.dart';
 import 'tables/common.dart';
 import 'tables/exercise.dart';
 import 'tables/insulin.dart';
+import 'tables/meals.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
 import 'tables/supplements.dart';
@@ -27,6 +28,8 @@ part 'database.g.dart';
     SleepRecords,
     WeightMeasurements,
     SupplementIntakes,
+    Meals,
+    MealItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -37,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +87,13 @@ class AppDatabase extends _$AppDatabase {
     from3To4: (migrator, schema) async {
       await migrator.createTable(schema.supplementIntakes);
       await migrator.createIndex(schema.supplementIntakesLocalDate);
+    },
+    // Step 10: meals and their food items.
+    from4To5: (migrator, schema) async {
+      await migrator.createTable(schema.meals);
+      await migrator.createTable(schema.mealItems);
+      await migrator.createIndex(schema.mealsLocalDate);
+      await migrator.createIndex(schema.mealItemsMealId);
     },
   );
 }

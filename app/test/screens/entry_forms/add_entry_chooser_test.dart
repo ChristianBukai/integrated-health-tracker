@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/exercise_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/meal_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/sleep_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/supplement_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
@@ -22,9 +23,8 @@ void main() {
 
   final addButton = find.widgetWithText(FloatingActionButton, Strings.add);
 
-  // This grows with each record type, up to the seven of AC-03.1 (step 10).
-  testWidgets('AC-03.1 on any day, "Add" opens a chooser that offers insulin, '
-      'exercise, water, sleep, weight and supplement', (tester) async {
+  testWidgets('AC-03.1 on any day, "Add" opens a chooser that offers meal, '
+      'insulin, exercise, water, sleep, weight and supplement', (tester) async {
     await pumpApp(tester, testServices());
 
     for (final direction in [
@@ -40,6 +40,7 @@ void main() {
 
       expect(find.byType(AddEntryChooser), findsOneWidget);
       expect(textsIn<AddEntryChooser>(tester), [
+        'Meal',
         'Insulin',
         'Exercise',
         'Water',
@@ -57,6 +58,7 @@ void main() {
   });
 
   for (final (name, form) in [
+    ('Meal', MealForm),
     ('Insulin', InsulinForm),
     ('Exercise', ExerciseForm),
     ('Water', WaterForm),
@@ -79,6 +81,33 @@ void main() {
       expect(find.byType(form), findsOneWidget);
     });
   }
+
+  testWidgets('AC-03.1 all seven types are visible at once on an iPhone 16 '
+      'Pro', (tester) async {
+    // 393 x 852 points at 3 pixels per point, with the notch at the top and
+    // the home indicator at the bottom.
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 177, bottom: 102);
+    tester.view.viewPadding = const FakeViewPadding(top: 177, bottom: 102);
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, testServices());
+
+    await press(tester, addButton);
+
+    for (final name in ['Meal', 'Supplement']) {
+      expect(
+        find
+            .descendant(
+              of: find.byType(AddEntryChooser),
+              matching: find.text(name),
+            )
+            .hitTestable(),
+        findsOneWidget,
+        reason: name,
+      );
+    }
+  });
 
   testWidgets('AC-03.1 the "Add" button stays visible below a long day', (
     tester,

@@ -1,9 +1,19 @@
 import '../data/database.dart';
+import '../data/repositories/meal_repository.dart';
 import '../services/record_time.dart';
+import 'nutrient_totals.dart';
 
 /// The record types a timeline can show, in the order the add-entry chooser
 /// offers them. Later build steps add theirs.
-enum TimelineItemType { insulin, exercise, water, sleep, weight, supplement }
+enum TimelineItemType {
+  meal,
+  insulin,
+  exercise,
+  water,
+  sleep,
+  weight,
+  supplement,
+}
 
 /// One record on a day's timeline, whatever its type (DESIGN §3).
 ///
@@ -26,6 +36,34 @@ sealed class TimelineItem {
 
   /// The time to show: the wall time as it was entered (DESIGN §6.6, rule 2).
   DateTime get time;
+}
+
+/// A meal with its food items.
+final class MealTimelineItem extends TimelineItem {
+  const MealTimelineItem(this.entry);
+
+  final MealWithItems entry;
+
+  /// The meal's food items, as the nutrition calculator takes them.
+  List<FoodItem> get foods => [
+    for (final item in entry.items) FoodItem.fromRow(item),
+  ];
+
+  @override
+  TimelineItemType get type => TimelineItemType.meal;
+
+  @override
+  String get id => entry.meal.id;
+
+  @override
+  int get sortTimeUtc => entry.meal.occurredAtUtc;
+
+  @override
+  int get createdAtUtc => entry.meal.createdAtUtc;
+
+  @override
+  DateTime get time =>
+      wallTimeOf(entry.meal.occurredAtUtc, entry.meal.utcOffsetMin);
 }
 
 /// An insulin event the user recorded.

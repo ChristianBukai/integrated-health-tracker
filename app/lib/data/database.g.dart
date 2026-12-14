@@ -4707,6 +4707,2047 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
   }
 }
 
+class $MealsTable extends Meals with TableInfo<$MealsTable, Meal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MealsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtUtcMeta = const VerificationMeta(
+    'occurredAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtUtc = GeneratedColumn<int>(
+    'occurred_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _utcOffsetMinMeta = const VerificationMeta(
+    'utcOffsetMin',
+  );
+  @override
+  late final GeneratedColumn<int> utcOffsetMin = GeneratedColumn<int>(
+    'utc_offset_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timeZoneMeta = const VerificationMeta(
+    'timeZone',
+  );
+  @override
+  late final GeneratedColumn<String> timeZone = GeneratedColumn<String>(
+    'time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtc = GeneratedColumn<int>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    check: () =>
+        source.isIn(const [RecordSource.manual, RecordSource.appleHealth]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(notes.length).isSmallerOrEqualValue(500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mealTypeMeta = const VerificationMeta(
+    'mealType',
+  );
+  @override
+  late final GeneratedColumn<String> mealType = GeneratedColumn<String>(
+    'meal_type',
+    aliasedName,
+    true,
+    check: () => mealType.isIn(MealType.all),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(name.length).isSmallerOrEqualValue(100),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    createdAtUtc,
+    updatedAtUtc,
+    source,
+    notes,
+    mealType,
+    name,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Meal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('occurred_at_utc')) {
+      context.handle(
+        _occurredAtUtcMeta,
+        occurredAtUtc.isAcceptableOrUnknown(
+          data['occurred_at_utc']!,
+          _occurredAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtUtcMeta);
+    }
+    if (data.containsKey('utc_offset_min')) {
+      context.handle(
+        _utcOffsetMinMeta,
+        utcOffsetMin.isAcceptableOrUnknown(
+          data['utc_offset_min']!,
+          _utcOffsetMinMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_utcOffsetMinMeta);
+    }
+    if (data.containsKey('time_zone')) {
+      context.handle(
+        _timeZoneMeta,
+        timeZone.isAcceptableOrUnknown(data['time_zone']!, _timeZoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timeZoneMeta);
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('meal_type')) {
+      context.handle(
+        _mealTypeMeta,
+        mealType.isAcceptableOrUnknown(data['meal_type']!, _mealTypeMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Meal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Meal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurredAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_utc'],
+      )!,
+      utcOffsetMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_min'],
+      )!,
+      timeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time_zone'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      mealType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meal_type'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+    );
+  }
+
+  @override
+  $MealsTable createAlias(String alias) {
+    return $MealsTable(attachedDatabase, alias);
+  }
+}
+
+class Meal extends DataClass implements Insertable<Meal> {
+  /// UUID version 4.
+  final String id;
+
+  /// When it happened (for sleep: the start).
+  final int occurredAtUtc;
+
+  /// Offset from UTC in minutes at that moment.
+  final int utcOffsetMin;
+
+  /// IANA name of the phone's time zone.
+  final String timeZone;
+
+  /// The calendar day the record belongs to, `YYYY-MM-DD`.
+  final String localDate;
+  final int createdAtUtc;
+  final int updatedAtUtc;
+  final String source;
+  final String? notes;
+  final String? mealType;
+  final String? name;
+  const Meal({
+    required this.id,
+    required this.occurredAtUtc,
+    required this.utcOffsetMin,
+    required this.timeZone,
+    required this.localDate,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    required this.source,
+    this.notes,
+    this.mealType,
+    this.name,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['occurred_at_utc'] = Variable<int>(occurredAtUtc);
+    map['utc_offset_min'] = Variable<int>(utcOffsetMin);
+    map['time_zone'] = Variable<String>(timeZone);
+    map['local_date'] = Variable<String>(localDate);
+    map['created_at_utc'] = Variable<int>(createdAtUtc);
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || mealType != null) {
+      map['meal_type'] = Variable<String>(mealType);
+    }
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    return map;
+  }
+
+  MealsCompanion toCompanion(bool nullToAbsent) {
+    return MealsCompanion(
+      id: Value(id),
+      occurredAtUtc: Value(occurredAtUtc),
+      utcOffsetMin: Value(utcOffsetMin),
+      timeZone: Value(timeZone),
+      localDate: Value(localDate),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      source: Value(source),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      mealType: mealType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mealType),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+    );
+  }
+
+  factory Meal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Meal(
+      id: serializer.fromJson<String>(json['id']),
+      occurredAtUtc: serializer.fromJson<int>(json['occurredAtUtc']),
+      utcOffsetMin: serializer.fromJson<int>(json['utcOffsetMin']),
+      timeZone: serializer.fromJson<String>(json['timeZone']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+      source: serializer.fromJson<String>(json['source']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      mealType: serializer.fromJson<String?>(json['mealType']),
+      name: serializer.fromJson<String?>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'occurredAtUtc': serializer.toJson<int>(occurredAtUtc),
+      'utcOffsetMin': serializer.toJson<int>(utcOffsetMin),
+      'timeZone': serializer.toJson<String>(timeZone),
+      'localDate': serializer.toJson<String>(localDate),
+      'createdAtUtc': serializer.toJson<int>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+      'source': serializer.toJson<String>(source),
+      'notes': serializer.toJson<String?>(notes),
+      'mealType': serializer.toJson<String?>(mealType),
+      'name': serializer.toJson<String?>(name),
+    };
+  }
+
+  Meal copyWith({
+    String? id,
+    int? occurredAtUtc,
+    int? utcOffsetMin,
+    String? timeZone,
+    String? localDate,
+    int? createdAtUtc,
+    int? updatedAtUtc,
+    String? source,
+    Value<String?> notes = const Value.absent(),
+    Value<String?> mealType = const Value.absent(),
+    Value<String?> name = const Value.absent(),
+  }) => Meal(
+    id: id ?? this.id,
+    occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+    utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+    timeZone: timeZone ?? this.timeZone,
+    localDate: localDate ?? this.localDate,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    source: source ?? this.source,
+    notes: notes.present ? notes.value : this.notes,
+    mealType: mealType.present ? mealType.value : this.mealType,
+    name: name.present ? name.value : this.name,
+  );
+  Meal copyWithCompanion(MealsCompanion data) {
+    return Meal(
+      id: data.id.present ? data.id.value : this.id,
+      occurredAtUtc: data.occurredAtUtc.present
+          ? data.occurredAtUtc.value
+          : this.occurredAtUtc,
+      utcOffsetMin: data.utcOffsetMin.present
+          ? data.utcOffsetMin.value
+          : this.utcOffsetMin,
+      timeZone: data.timeZone.present ? data.timeZone.value : this.timeZone,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      source: data.source.present ? data.source.value : this.source,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      mealType: data.mealType.present ? data.mealType.value : this.mealType,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Meal(')
+          ..write('id: $id, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('source: $source, ')
+          ..write('notes: $notes, ')
+          ..write('mealType: $mealType, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    createdAtUtc,
+    updatedAtUtc,
+    source,
+    notes,
+    mealType,
+    name,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Meal &&
+          other.id == this.id &&
+          other.occurredAtUtc == this.occurredAtUtc &&
+          other.utcOffsetMin == this.utcOffsetMin &&
+          other.timeZone == this.timeZone &&
+          other.localDate == this.localDate &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.source == this.source &&
+          other.notes == this.notes &&
+          other.mealType == this.mealType &&
+          other.name == this.name);
+}
+
+class MealsCompanion extends UpdateCompanion<Meal> {
+  final Value<String> id;
+  final Value<int> occurredAtUtc;
+  final Value<int> utcOffsetMin;
+  final Value<String> timeZone;
+  final Value<String> localDate;
+  final Value<int> createdAtUtc;
+  final Value<int> updatedAtUtc;
+  final Value<String> source;
+  final Value<String?> notes;
+  final Value<String?> mealType;
+  final Value<String?> name;
+  final Value<int> rowid;
+  const MealsCompanion({
+    this.id = const Value.absent(),
+    this.occurredAtUtc = const Value.absent(),
+    this.utcOffsetMin = const Value.absent(),
+    this.timeZone = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.source = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.mealType = const Value.absent(),
+    this.name = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MealsCompanion.insert({
+    required String id,
+    required int occurredAtUtc,
+    required int utcOffsetMin,
+    required String timeZone,
+    required String localDate,
+    required int createdAtUtc,
+    required int updatedAtUtc,
+    required String source,
+    this.notes = const Value.absent(),
+    this.mealType = const Value.absent(),
+    this.name = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       occurredAtUtc = Value(occurredAtUtc),
+       utcOffsetMin = Value(utcOffsetMin),
+       timeZone = Value(timeZone),
+       localDate = Value(localDate),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       source = Value(source);
+  static Insertable<Meal> custom({
+    Expression<String>? id,
+    Expression<int>? occurredAtUtc,
+    Expression<int>? utcOffsetMin,
+    Expression<String>? timeZone,
+    Expression<String>? localDate,
+    Expression<int>? createdAtUtc,
+    Expression<int>? updatedAtUtc,
+    Expression<String>? source,
+    Expression<String>? notes,
+    Expression<String>? mealType,
+    Expression<String>? name,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurredAtUtc != null) 'occurred_at_utc': occurredAtUtc,
+      if (utcOffsetMin != null) 'utc_offset_min': utcOffsetMin,
+      if (timeZone != null) 'time_zone': timeZone,
+      if (localDate != null) 'local_date': localDate,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (source != null) 'source': source,
+      if (notes != null) 'notes': notes,
+      if (mealType != null) 'meal_type': mealType,
+      if (name != null) 'name': name,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MealsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? occurredAtUtc,
+    Value<int>? utcOffsetMin,
+    Value<String>? timeZone,
+    Value<String>? localDate,
+    Value<int>? createdAtUtc,
+    Value<int>? updatedAtUtc,
+    Value<String>? source,
+    Value<String?>? notes,
+    Value<String?>? mealType,
+    Value<String?>? name,
+    Value<int>? rowid,
+  }) {
+    return MealsCompanion(
+      id: id ?? this.id,
+      occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+      utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+      timeZone: timeZone ?? this.timeZone,
+      localDate: localDate ?? this.localDate,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      source: source ?? this.source,
+      notes: notes ?? this.notes,
+      mealType: mealType ?? this.mealType,
+      name: name ?? this.name,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredAtUtc.present) {
+      map['occurred_at_utc'] = Variable<int>(occurredAtUtc.value);
+    }
+    if (utcOffsetMin.present) {
+      map['utc_offset_min'] = Variable<int>(utcOffsetMin.value);
+    }
+    if (timeZone.present) {
+      map['time_zone'] = Variable<String>(timeZone.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<int>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (mealType.present) {
+      map['meal_type'] = Variable<String>(mealType.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MealsCompanion(')
+          ..write('id: $id, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('source: $source, ')
+          ..write('notes: $notes, ')
+          ..write('mealType: $mealType, ')
+          ..write('name: $name, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MealItemsTable extends MealItems
+    with TableInfo<$MealItemsTable, MealItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MealItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mealIdMeta = const VerificationMeta('mealId');
+  @override
+  late final GeneratedColumn<String> mealId = GeneratedColumn<String>(
+    'meal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES meals (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(name.length).isSmallerOrEqualValue(100),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
+    'quantity',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(quantity).isBiggerThanValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityUnitMeta = const VerificationMeta(
+    'quantityUnit',
+  );
+  @override
+  late final GeneratedColumn<String> quantityUnit = GeneratedColumn<String>(
+    'quantity_unit',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(quantityUnit.length).isSmallerOrEqualValue(20),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kcalMeta = const VerificationMeta('kcal');
+  @override
+  late final GeneratedColumn<double> kcal = GeneratedColumn<double>(
+    'kcal',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(kcal).isBetweenValues(0, 5000),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _proteinGMeta = const VerificationMeta(
+    'proteinG',
+  );
+  @override
+  late final GeneratedColumn<double> proteinG = GeneratedColumn<double>(
+    'protein_g',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(proteinG).isBetweenValues(0, 1000),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _carbsGMeta = const VerificationMeta('carbsG');
+  @override
+  late final GeneratedColumn<double> carbsG = GeneratedColumn<double>(
+    'carbs_g',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(carbsG).isBetweenValues(0, 1000),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fatGMeta = const VerificationMeta('fatG');
+  @override
+  late final GeneratedColumn<double> fatG = GeneratedColumn<double>(
+    'fat_g',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(fatG).isBetweenValues(0, 1000),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fibreGMeta = const VerificationMeta('fibreG');
+  @override
+  late final GeneratedColumn<double> fibreG = GeneratedColumn<double>(
+    'fibre_g',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(fibreG).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sodiumMgMeta = const VerificationMeta(
+    'sodiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> sodiumMg = GeneratedColumn<double>(
+    'sodium_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(sodiumMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _potassiumMgMeta = const VerificationMeta(
+    'potassiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> potassiumMg = GeneratedColumn<double>(
+    'potassium_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(potassiumMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _calciumMgMeta = const VerificationMeta(
+    'calciumMg',
+  );
+  @override
+  late final GeneratedColumn<double> calciumMg = GeneratedColumn<double>(
+    'calcium_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(calciumMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _magnesiumMgMeta = const VerificationMeta(
+    'magnesiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> magnesiumMg = GeneratedColumn<double>(
+    'magnesium_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(magnesiumMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ironMgMeta = const VerificationMeta('ironMg');
+  @override
+  late final GeneratedColumn<double> ironMg = GeneratedColumn<double>(
+    'iron_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(ironMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminAUgMeta = const VerificationMeta(
+    'vitaminAUg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminAUg = GeneratedColumn<double>(
+    'vitamin_a_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminAUg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminCMgMeta = const VerificationMeta(
+    'vitaminCMg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminCMg = GeneratedColumn<double>(
+    'vitamin_c_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminCMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminDUgMeta = const VerificationMeta(
+    'vitaminDUg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminDUg = GeneratedColumn<double>(
+    'vitamin_d_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminDUg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminEMgMeta = const VerificationMeta(
+    'vitaminEMg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminEMg = GeneratedColumn<double>(
+    'vitamin_e_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminEMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminKUgMeta = const VerificationMeta(
+    'vitaminKUg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminKUg = GeneratedColumn<double>(
+    'vitamin_k_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminKUg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminB6MgMeta = const VerificationMeta(
+    'vitaminB6Mg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminB6Mg = GeneratedColumn<double>(
+    'vitamin_b6_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminB6Mg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminB12UgMeta = const VerificationMeta(
+    'vitaminB12Ug',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminB12Ug = GeneratedColumn<double>(
+    'vitamin_b12_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminB12Ug).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _folateUgMeta = const VerificationMeta(
+    'folateUg',
+  );
+  @override
+  late final GeneratedColumn<double> folateUg = GeneratedColumn<double>(
+    'folate_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(folateUg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    mealId,
+    position,
+    name,
+    quantity,
+    quantityUnit,
+    kcal,
+    proteinG,
+    carbsG,
+    fatG,
+    fibreG,
+    sodiumMg,
+    potassiumMg,
+    calciumMg,
+    magnesiumMg,
+    ironMg,
+    vitaminAUg,
+    vitaminCMg,
+    vitaminDUg,
+    vitaminEMg,
+    vitaminKUg,
+    vitaminB6Mg,
+    vitaminB12Ug,
+    folateUg,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meal_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MealItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('meal_id')) {
+      context.handle(
+        _mealIdMeta,
+        mealId.isAcceptableOrUnknown(data['meal_id']!, _mealIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mealIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityMeta);
+    }
+    if (data.containsKey('quantity_unit')) {
+      context.handle(
+        _quantityUnitMeta,
+        quantityUnit.isAcceptableOrUnknown(
+          data['quantity_unit']!,
+          _quantityUnitMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityUnitMeta);
+    }
+    if (data.containsKey('kcal')) {
+      context.handle(
+        _kcalMeta,
+        kcal.isAcceptableOrUnknown(data['kcal']!, _kcalMeta),
+      );
+    }
+    if (data.containsKey('protein_g')) {
+      context.handle(
+        _proteinGMeta,
+        proteinG.isAcceptableOrUnknown(data['protein_g']!, _proteinGMeta),
+      );
+    }
+    if (data.containsKey('carbs_g')) {
+      context.handle(
+        _carbsGMeta,
+        carbsG.isAcceptableOrUnknown(data['carbs_g']!, _carbsGMeta),
+      );
+    }
+    if (data.containsKey('fat_g')) {
+      context.handle(
+        _fatGMeta,
+        fatG.isAcceptableOrUnknown(data['fat_g']!, _fatGMeta),
+      );
+    }
+    if (data.containsKey('fibre_g')) {
+      context.handle(
+        _fibreGMeta,
+        fibreG.isAcceptableOrUnknown(data['fibre_g']!, _fibreGMeta),
+      );
+    }
+    if (data.containsKey('sodium_mg')) {
+      context.handle(
+        _sodiumMgMeta,
+        sodiumMg.isAcceptableOrUnknown(data['sodium_mg']!, _sodiumMgMeta),
+      );
+    }
+    if (data.containsKey('potassium_mg')) {
+      context.handle(
+        _potassiumMgMeta,
+        potassiumMg.isAcceptableOrUnknown(
+          data['potassium_mg']!,
+          _potassiumMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('calcium_mg')) {
+      context.handle(
+        _calciumMgMeta,
+        calciumMg.isAcceptableOrUnknown(data['calcium_mg']!, _calciumMgMeta),
+      );
+    }
+    if (data.containsKey('magnesium_mg')) {
+      context.handle(
+        _magnesiumMgMeta,
+        magnesiumMg.isAcceptableOrUnknown(
+          data['magnesium_mg']!,
+          _magnesiumMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('iron_mg')) {
+      context.handle(
+        _ironMgMeta,
+        ironMg.isAcceptableOrUnknown(data['iron_mg']!, _ironMgMeta),
+      );
+    }
+    if (data.containsKey('vitamin_a_ug')) {
+      context.handle(
+        _vitaminAUgMeta,
+        vitaminAUg.isAcceptableOrUnknown(
+          data['vitamin_a_ug']!,
+          _vitaminAUgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_c_mg')) {
+      context.handle(
+        _vitaminCMgMeta,
+        vitaminCMg.isAcceptableOrUnknown(
+          data['vitamin_c_mg']!,
+          _vitaminCMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_d_ug')) {
+      context.handle(
+        _vitaminDUgMeta,
+        vitaminDUg.isAcceptableOrUnknown(
+          data['vitamin_d_ug']!,
+          _vitaminDUgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_e_mg')) {
+      context.handle(
+        _vitaminEMgMeta,
+        vitaminEMg.isAcceptableOrUnknown(
+          data['vitamin_e_mg']!,
+          _vitaminEMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_k_ug')) {
+      context.handle(
+        _vitaminKUgMeta,
+        vitaminKUg.isAcceptableOrUnknown(
+          data['vitamin_k_ug']!,
+          _vitaminKUgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_b6_mg')) {
+      context.handle(
+        _vitaminB6MgMeta,
+        vitaminB6Mg.isAcceptableOrUnknown(
+          data['vitamin_b6_mg']!,
+          _vitaminB6MgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_b12_ug')) {
+      context.handle(
+        _vitaminB12UgMeta,
+        vitaminB12Ug.isAcceptableOrUnknown(
+          data['vitamin_b12_ug']!,
+          _vitaminB12UgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('folate_ug')) {
+      context.handle(
+        _folateUgMeta,
+        folateUg.isAcceptableOrUnknown(data['folate_ug']!, _folateUgMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MealItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MealItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      mealId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meal_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantity'],
+      )!,
+      quantityUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quantity_unit'],
+      )!,
+      kcal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}kcal'],
+      ),
+      proteinG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}protein_g'],
+      ),
+      carbsG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}carbs_g'],
+      ),
+      fatG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fat_g'],
+      ),
+      fibreG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fibre_g'],
+      ),
+      sodiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sodium_mg'],
+      ),
+      potassiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}potassium_mg'],
+      ),
+      calciumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}calcium_mg'],
+      ),
+      magnesiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}magnesium_mg'],
+      ),
+      ironMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}iron_mg'],
+      ),
+      vitaminAUg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_a_ug'],
+      ),
+      vitaminCMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_c_mg'],
+      ),
+      vitaminDUg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_d_ug'],
+      ),
+      vitaminEMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_e_mg'],
+      ),
+      vitaminKUg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_k_ug'],
+      ),
+      vitaminB6Mg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_b6_mg'],
+      ),
+      vitaminB12Ug: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_b12_ug'],
+      ),
+      folateUg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}folate_ug'],
+      ),
+    );
+  }
+
+  @override
+  $MealItemsTable createAlias(String alias) {
+    return $MealItemsTable(attachedDatabase, alias);
+  }
+}
+
+class MealItem extends DataClass implements Insertable<MealItem> {
+  /// UUID version 4.
+  final String id;
+  final String mealId;
+
+  /// The display order, from 0.
+  final int position;
+  final String name;
+  final double quantity;
+  final String quantityUnit;
+  final double? kcal;
+  final double? proteinG;
+  final double? carbsG;
+  final double? fatG;
+  final double? fibreG;
+  final double? sodiumMg;
+  final double? potassiumMg;
+  final double? calciumMg;
+  final double? magnesiumMg;
+  final double? ironMg;
+  final double? vitaminAUg;
+  final double? vitaminCMg;
+  final double? vitaminDUg;
+  final double? vitaminEMg;
+  final double? vitaminKUg;
+  final double? vitaminB6Mg;
+  final double? vitaminB12Ug;
+  final double? folateUg;
+  const MealItem({
+    required this.id,
+    required this.mealId,
+    required this.position,
+    required this.name,
+    required this.quantity,
+    required this.quantityUnit,
+    this.kcal,
+    this.proteinG,
+    this.carbsG,
+    this.fatG,
+    this.fibreG,
+    this.sodiumMg,
+    this.potassiumMg,
+    this.calciumMg,
+    this.magnesiumMg,
+    this.ironMg,
+    this.vitaminAUg,
+    this.vitaminCMg,
+    this.vitaminDUg,
+    this.vitaminEMg,
+    this.vitaminKUg,
+    this.vitaminB6Mg,
+    this.vitaminB12Ug,
+    this.folateUg,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['meal_id'] = Variable<String>(mealId);
+    map['position'] = Variable<int>(position);
+    map['name'] = Variable<String>(name);
+    map['quantity'] = Variable<double>(quantity);
+    map['quantity_unit'] = Variable<String>(quantityUnit);
+    if (!nullToAbsent || kcal != null) {
+      map['kcal'] = Variable<double>(kcal);
+    }
+    if (!nullToAbsent || proteinG != null) {
+      map['protein_g'] = Variable<double>(proteinG);
+    }
+    if (!nullToAbsent || carbsG != null) {
+      map['carbs_g'] = Variable<double>(carbsG);
+    }
+    if (!nullToAbsent || fatG != null) {
+      map['fat_g'] = Variable<double>(fatG);
+    }
+    if (!nullToAbsent || fibreG != null) {
+      map['fibre_g'] = Variable<double>(fibreG);
+    }
+    if (!nullToAbsent || sodiumMg != null) {
+      map['sodium_mg'] = Variable<double>(sodiumMg);
+    }
+    if (!nullToAbsent || potassiumMg != null) {
+      map['potassium_mg'] = Variable<double>(potassiumMg);
+    }
+    if (!nullToAbsent || calciumMg != null) {
+      map['calcium_mg'] = Variable<double>(calciumMg);
+    }
+    if (!nullToAbsent || magnesiumMg != null) {
+      map['magnesium_mg'] = Variable<double>(magnesiumMg);
+    }
+    if (!nullToAbsent || ironMg != null) {
+      map['iron_mg'] = Variable<double>(ironMg);
+    }
+    if (!nullToAbsent || vitaminAUg != null) {
+      map['vitamin_a_ug'] = Variable<double>(vitaminAUg);
+    }
+    if (!nullToAbsent || vitaminCMg != null) {
+      map['vitamin_c_mg'] = Variable<double>(vitaminCMg);
+    }
+    if (!nullToAbsent || vitaminDUg != null) {
+      map['vitamin_d_ug'] = Variable<double>(vitaminDUg);
+    }
+    if (!nullToAbsent || vitaminEMg != null) {
+      map['vitamin_e_mg'] = Variable<double>(vitaminEMg);
+    }
+    if (!nullToAbsent || vitaminKUg != null) {
+      map['vitamin_k_ug'] = Variable<double>(vitaminKUg);
+    }
+    if (!nullToAbsent || vitaminB6Mg != null) {
+      map['vitamin_b6_mg'] = Variable<double>(vitaminB6Mg);
+    }
+    if (!nullToAbsent || vitaminB12Ug != null) {
+      map['vitamin_b12_ug'] = Variable<double>(vitaminB12Ug);
+    }
+    if (!nullToAbsent || folateUg != null) {
+      map['folate_ug'] = Variable<double>(folateUg);
+    }
+    return map;
+  }
+
+  MealItemsCompanion toCompanion(bool nullToAbsent) {
+    return MealItemsCompanion(
+      id: Value(id),
+      mealId: Value(mealId),
+      position: Value(position),
+      name: Value(name),
+      quantity: Value(quantity),
+      quantityUnit: Value(quantityUnit),
+      kcal: kcal == null && nullToAbsent ? const Value.absent() : Value(kcal),
+      proteinG: proteinG == null && nullToAbsent
+          ? const Value.absent()
+          : Value(proteinG),
+      carbsG: carbsG == null && nullToAbsent
+          ? const Value.absent()
+          : Value(carbsG),
+      fatG: fatG == null && nullToAbsent ? const Value.absent() : Value(fatG),
+      fibreG: fibreG == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fibreG),
+      sodiumMg: sodiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sodiumMg),
+      potassiumMg: potassiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(potassiumMg),
+      calciumMg: calciumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(calciumMg),
+      magnesiumMg: magnesiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(magnesiumMg),
+      ironMg: ironMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ironMg),
+      vitaminAUg: vitaminAUg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminAUg),
+      vitaminCMg: vitaminCMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminCMg),
+      vitaminDUg: vitaminDUg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminDUg),
+      vitaminEMg: vitaminEMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminEMg),
+      vitaminKUg: vitaminKUg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminKUg),
+      vitaminB6Mg: vitaminB6Mg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminB6Mg),
+      vitaminB12Ug: vitaminB12Ug == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminB12Ug),
+      folateUg: folateUg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folateUg),
+    );
+  }
+
+  factory MealItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MealItem(
+      id: serializer.fromJson<String>(json['id']),
+      mealId: serializer.fromJson<String>(json['mealId']),
+      position: serializer.fromJson<int>(json['position']),
+      name: serializer.fromJson<String>(json['name']),
+      quantity: serializer.fromJson<double>(json['quantity']),
+      quantityUnit: serializer.fromJson<String>(json['quantityUnit']),
+      kcal: serializer.fromJson<double?>(json['kcal']),
+      proteinG: serializer.fromJson<double?>(json['proteinG']),
+      carbsG: serializer.fromJson<double?>(json['carbsG']),
+      fatG: serializer.fromJson<double?>(json['fatG']),
+      fibreG: serializer.fromJson<double?>(json['fibreG']),
+      sodiumMg: serializer.fromJson<double?>(json['sodiumMg']),
+      potassiumMg: serializer.fromJson<double?>(json['potassiumMg']),
+      calciumMg: serializer.fromJson<double?>(json['calciumMg']),
+      magnesiumMg: serializer.fromJson<double?>(json['magnesiumMg']),
+      ironMg: serializer.fromJson<double?>(json['ironMg']),
+      vitaminAUg: serializer.fromJson<double?>(json['vitaminAUg']),
+      vitaminCMg: serializer.fromJson<double?>(json['vitaminCMg']),
+      vitaminDUg: serializer.fromJson<double?>(json['vitaminDUg']),
+      vitaminEMg: serializer.fromJson<double?>(json['vitaminEMg']),
+      vitaminKUg: serializer.fromJson<double?>(json['vitaminKUg']),
+      vitaminB6Mg: serializer.fromJson<double?>(json['vitaminB6Mg']),
+      vitaminB12Ug: serializer.fromJson<double?>(json['vitaminB12Ug']),
+      folateUg: serializer.fromJson<double?>(json['folateUg']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'mealId': serializer.toJson<String>(mealId),
+      'position': serializer.toJson<int>(position),
+      'name': serializer.toJson<String>(name),
+      'quantity': serializer.toJson<double>(quantity),
+      'quantityUnit': serializer.toJson<String>(quantityUnit),
+      'kcal': serializer.toJson<double?>(kcal),
+      'proteinG': serializer.toJson<double?>(proteinG),
+      'carbsG': serializer.toJson<double?>(carbsG),
+      'fatG': serializer.toJson<double?>(fatG),
+      'fibreG': serializer.toJson<double?>(fibreG),
+      'sodiumMg': serializer.toJson<double?>(sodiumMg),
+      'potassiumMg': serializer.toJson<double?>(potassiumMg),
+      'calciumMg': serializer.toJson<double?>(calciumMg),
+      'magnesiumMg': serializer.toJson<double?>(magnesiumMg),
+      'ironMg': serializer.toJson<double?>(ironMg),
+      'vitaminAUg': serializer.toJson<double?>(vitaminAUg),
+      'vitaminCMg': serializer.toJson<double?>(vitaminCMg),
+      'vitaminDUg': serializer.toJson<double?>(vitaminDUg),
+      'vitaminEMg': serializer.toJson<double?>(vitaminEMg),
+      'vitaminKUg': serializer.toJson<double?>(vitaminKUg),
+      'vitaminB6Mg': serializer.toJson<double?>(vitaminB6Mg),
+      'vitaminB12Ug': serializer.toJson<double?>(vitaminB12Ug),
+      'folateUg': serializer.toJson<double?>(folateUg),
+    };
+  }
+
+  MealItem copyWith({
+    String? id,
+    String? mealId,
+    int? position,
+    String? name,
+    double? quantity,
+    String? quantityUnit,
+    Value<double?> kcal = const Value.absent(),
+    Value<double?> proteinG = const Value.absent(),
+    Value<double?> carbsG = const Value.absent(),
+    Value<double?> fatG = const Value.absent(),
+    Value<double?> fibreG = const Value.absent(),
+    Value<double?> sodiumMg = const Value.absent(),
+    Value<double?> potassiumMg = const Value.absent(),
+    Value<double?> calciumMg = const Value.absent(),
+    Value<double?> magnesiumMg = const Value.absent(),
+    Value<double?> ironMg = const Value.absent(),
+    Value<double?> vitaminAUg = const Value.absent(),
+    Value<double?> vitaminCMg = const Value.absent(),
+    Value<double?> vitaminDUg = const Value.absent(),
+    Value<double?> vitaminEMg = const Value.absent(),
+    Value<double?> vitaminKUg = const Value.absent(),
+    Value<double?> vitaminB6Mg = const Value.absent(),
+    Value<double?> vitaminB12Ug = const Value.absent(),
+    Value<double?> folateUg = const Value.absent(),
+  }) => MealItem(
+    id: id ?? this.id,
+    mealId: mealId ?? this.mealId,
+    position: position ?? this.position,
+    name: name ?? this.name,
+    quantity: quantity ?? this.quantity,
+    quantityUnit: quantityUnit ?? this.quantityUnit,
+    kcal: kcal.present ? kcal.value : this.kcal,
+    proteinG: proteinG.present ? proteinG.value : this.proteinG,
+    carbsG: carbsG.present ? carbsG.value : this.carbsG,
+    fatG: fatG.present ? fatG.value : this.fatG,
+    fibreG: fibreG.present ? fibreG.value : this.fibreG,
+    sodiumMg: sodiumMg.present ? sodiumMg.value : this.sodiumMg,
+    potassiumMg: potassiumMg.present ? potassiumMg.value : this.potassiumMg,
+    calciumMg: calciumMg.present ? calciumMg.value : this.calciumMg,
+    magnesiumMg: magnesiumMg.present ? magnesiumMg.value : this.magnesiumMg,
+    ironMg: ironMg.present ? ironMg.value : this.ironMg,
+    vitaminAUg: vitaminAUg.present ? vitaminAUg.value : this.vitaminAUg,
+    vitaminCMg: vitaminCMg.present ? vitaminCMg.value : this.vitaminCMg,
+    vitaminDUg: vitaminDUg.present ? vitaminDUg.value : this.vitaminDUg,
+    vitaminEMg: vitaminEMg.present ? vitaminEMg.value : this.vitaminEMg,
+    vitaminKUg: vitaminKUg.present ? vitaminKUg.value : this.vitaminKUg,
+    vitaminB6Mg: vitaminB6Mg.present ? vitaminB6Mg.value : this.vitaminB6Mg,
+    vitaminB12Ug: vitaminB12Ug.present ? vitaminB12Ug.value : this.vitaminB12Ug,
+    folateUg: folateUg.present ? folateUg.value : this.folateUg,
+  );
+  MealItem copyWithCompanion(MealItemsCompanion data) {
+    return MealItem(
+      id: data.id.present ? data.id.value : this.id,
+      mealId: data.mealId.present ? data.mealId.value : this.mealId,
+      position: data.position.present ? data.position.value : this.position,
+      name: data.name.present ? data.name.value : this.name,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      quantityUnit: data.quantityUnit.present
+          ? data.quantityUnit.value
+          : this.quantityUnit,
+      kcal: data.kcal.present ? data.kcal.value : this.kcal,
+      proteinG: data.proteinG.present ? data.proteinG.value : this.proteinG,
+      carbsG: data.carbsG.present ? data.carbsG.value : this.carbsG,
+      fatG: data.fatG.present ? data.fatG.value : this.fatG,
+      fibreG: data.fibreG.present ? data.fibreG.value : this.fibreG,
+      sodiumMg: data.sodiumMg.present ? data.sodiumMg.value : this.sodiumMg,
+      potassiumMg: data.potassiumMg.present
+          ? data.potassiumMg.value
+          : this.potassiumMg,
+      calciumMg: data.calciumMg.present ? data.calciumMg.value : this.calciumMg,
+      magnesiumMg: data.magnesiumMg.present
+          ? data.magnesiumMg.value
+          : this.magnesiumMg,
+      ironMg: data.ironMg.present ? data.ironMg.value : this.ironMg,
+      vitaminAUg: data.vitaminAUg.present
+          ? data.vitaminAUg.value
+          : this.vitaminAUg,
+      vitaminCMg: data.vitaminCMg.present
+          ? data.vitaminCMg.value
+          : this.vitaminCMg,
+      vitaminDUg: data.vitaminDUg.present
+          ? data.vitaminDUg.value
+          : this.vitaminDUg,
+      vitaminEMg: data.vitaminEMg.present
+          ? data.vitaminEMg.value
+          : this.vitaminEMg,
+      vitaminKUg: data.vitaminKUg.present
+          ? data.vitaminKUg.value
+          : this.vitaminKUg,
+      vitaminB6Mg: data.vitaminB6Mg.present
+          ? data.vitaminB6Mg.value
+          : this.vitaminB6Mg,
+      vitaminB12Ug: data.vitaminB12Ug.present
+          ? data.vitaminB12Ug.value
+          : this.vitaminB12Ug,
+      folateUg: data.folateUg.present ? data.folateUg.value : this.folateUg,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MealItem(')
+          ..write('id: $id, ')
+          ..write('mealId: $mealId, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('quantity: $quantity, ')
+          ..write('quantityUnit: $quantityUnit, ')
+          ..write('kcal: $kcal, ')
+          ..write('proteinG: $proteinG, ')
+          ..write('carbsG: $carbsG, ')
+          ..write('fatG: $fatG, ')
+          ..write('fibreG: $fibreG, ')
+          ..write('sodiumMg: $sodiumMg, ')
+          ..write('potassiumMg: $potassiumMg, ')
+          ..write('calciumMg: $calciumMg, ')
+          ..write('magnesiumMg: $magnesiumMg, ')
+          ..write('ironMg: $ironMg, ')
+          ..write('vitaminAUg: $vitaminAUg, ')
+          ..write('vitaminCMg: $vitaminCMg, ')
+          ..write('vitaminDUg: $vitaminDUg, ')
+          ..write('vitaminEMg: $vitaminEMg, ')
+          ..write('vitaminKUg: $vitaminKUg, ')
+          ..write('vitaminB6Mg: $vitaminB6Mg, ')
+          ..write('vitaminB12Ug: $vitaminB12Ug, ')
+          ..write('folateUg: $folateUg')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    mealId,
+    position,
+    name,
+    quantity,
+    quantityUnit,
+    kcal,
+    proteinG,
+    carbsG,
+    fatG,
+    fibreG,
+    sodiumMg,
+    potassiumMg,
+    calciumMg,
+    magnesiumMg,
+    ironMg,
+    vitaminAUg,
+    vitaminCMg,
+    vitaminDUg,
+    vitaminEMg,
+    vitaminKUg,
+    vitaminB6Mg,
+    vitaminB12Ug,
+    folateUg,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MealItem &&
+          other.id == this.id &&
+          other.mealId == this.mealId &&
+          other.position == this.position &&
+          other.name == this.name &&
+          other.quantity == this.quantity &&
+          other.quantityUnit == this.quantityUnit &&
+          other.kcal == this.kcal &&
+          other.proteinG == this.proteinG &&
+          other.carbsG == this.carbsG &&
+          other.fatG == this.fatG &&
+          other.fibreG == this.fibreG &&
+          other.sodiumMg == this.sodiumMg &&
+          other.potassiumMg == this.potassiumMg &&
+          other.calciumMg == this.calciumMg &&
+          other.magnesiumMg == this.magnesiumMg &&
+          other.ironMg == this.ironMg &&
+          other.vitaminAUg == this.vitaminAUg &&
+          other.vitaminCMg == this.vitaminCMg &&
+          other.vitaminDUg == this.vitaminDUg &&
+          other.vitaminEMg == this.vitaminEMg &&
+          other.vitaminKUg == this.vitaminKUg &&
+          other.vitaminB6Mg == this.vitaminB6Mg &&
+          other.vitaminB12Ug == this.vitaminB12Ug &&
+          other.folateUg == this.folateUg);
+}
+
+class MealItemsCompanion extends UpdateCompanion<MealItem> {
+  final Value<String> id;
+  final Value<String> mealId;
+  final Value<int> position;
+  final Value<String> name;
+  final Value<double> quantity;
+  final Value<String> quantityUnit;
+  final Value<double?> kcal;
+  final Value<double?> proteinG;
+  final Value<double?> carbsG;
+  final Value<double?> fatG;
+  final Value<double?> fibreG;
+  final Value<double?> sodiumMg;
+  final Value<double?> potassiumMg;
+  final Value<double?> calciumMg;
+  final Value<double?> magnesiumMg;
+  final Value<double?> ironMg;
+  final Value<double?> vitaminAUg;
+  final Value<double?> vitaminCMg;
+  final Value<double?> vitaminDUg;
+  final Value<double?> vitaminEMg;
+  final Value<double?> vitaminKUg;
+  final Value<double?> vitaminB6Mg;
+  final Value<double?> vitaminB12Ug;
+  final Value<double?> folateUg;
+  final Value<int> rowid;
+  const MealItemsCompanion({
+    this.id = const Value.absent(),
+    this.mealId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.name = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.quantityUnit = const Value.absent(),
+    this.kcal = const Value.absent(),
+    this.proteinG = const Value.absent(),
+    this.carbsG = const Value.absent(),
+    this.fatG = const Value.absent(),
+    this.fibreG = const Value.absent(),
+    this.sodiumMg = const Value.absent(),
+    this.potassiumMg = const Value.absent(),
+    this.calciumMg = const Value.absent(),
+    this.magnesiumMg = const Value.absent(),
+    this.ironMg = const Value.absent(),
+    this.vitaminAUg = const Value.absent(),
+    this.vitaminCMg = const Value.absent(),
+    this.vitaminDUg = const Value.absent(),
+    this.vitaminEMg = const Value.absent(),
+    this.vitaminKUg = const Value.absent(),
+    this.vitaminB6Mg = const Value.absent(),
+    this.vitaminB12Ug = const Value.absent(),
+    this.folateUg = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MealItemsCompanion.insert({
+    required String id,
+    required String mealId,
+    required int position,
+    required String name,
+    required double quantity,
+    required String quantityUnit,
+    this.kcal = const Value.absent(),
+    this.proteinG = const Value.absent(),
+    this.carbsG = const Value.absent(),
+    this.fatG = const Value.absent(),
+    this.fibreG = const Value.absent(),
+    this.sodiumMg = const Value.absent(),
+    this.potassiumMg = const Value.absent(),
+    this.calciumMg = const Value.absent(),
+    this.magnesiumMg = const Value.absent(),
+    this.ironMg = const Value.absent(),
+    this.vitaminAUg = const Value.absent(),
+    this.vitaminCMg = const Value.absent(),
+    this.vitaminDUg = const Value.absent(),
+    this.vitaminEMg = const Value.absent(),
+    this.vitaminKUg = const Value.absent(),
+    this.vitaminB6Mg = const Value.absent(),
+    this.vitaminB12Ug = const Value.absent(),
+    this.folateUg = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       mealId = Value(mealId),
+       position = Value(position),
+       name = Value(name),
+       quantity = Value(quantity),
+       quantityUnit = Value(quantityUnit);
+  static Insertable<MealItem> custom({
+    Expression<String>? id,
+    Expression<String>? mealId,
+    Expression<int>? position,
+    Expression<String>? name,
+    Expression<double>? quantity,
+    Expression<String>? quantityUnit,
+    Expression<double>? kcal,
+    Expression<double>? proteinG,
+    Expression<double>? carbsG,
+    Expression<double>? fatG,
+    Expression<double>? fibreG,
+    Expression<double>? sodiumMg,
+    Expression<double>? potassiumMg,
+    Expression<double>? calciumMg,
+    Expression<double>? magnesiumMg,
+    Expression<double>? ironMg,
+    Expression<double>? vitaminAUg,
+    Expression<double>? vitaminCMg,
+    Expression<double>? vitaminDUg,
+    Expression<double>? vitaminEMg,
+    Expression<double>? vitaminKUg,
+    Expression<double>? vitaminB6Mg,
+    Expression<double>? vitaminB12Ug,
+    Expression<double>? folateUg,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (mealId != null) 'meal_id': mealId,
+      if (position != null) 'position': position,
+      if (name != null) 'name': name,
+      if (quantity != null) 'quantity': quantity,
+      if (quantityUnit != null) 'quantity_unit': quantityUnit,
+      if (kcal != null) 'kcal': kcal,
+      if (proteinG != null) 'protein_g': proteinG,
+      if (carbsG != null) 'carbs_g': carbsG,
+      if (fatG != null) 'fat_g': fatG,
+      if (fibreG != null) 'fibre_g': fibreG,
+      if (sodiumMg != null) 'sodium_mg': sodiumMg,
+      if (potassiumMg != null) 'potassium_mg': potassiumMg,
+      if (calciumMg != null) 'calcium_mg': calciumMg,
+      if (magnesiumMg != null) 'magnesium_mg': magnesiumMg,
+      if (ironMg != null) 'iron_mg': ironMg,
+      if (vitaminAUg != null) 'vitamin_a_ug': vitaminAUg,
+      if (vitaminCMg != null) 'vitamin_c_mg': vitaminCMg,
+      if (vitaminDUg != null) 'vitamin_d_ug': vitaminDUg,
+      if (vitaminEMg != null) 'vitamin_e_mg': vitaminEMg,
+      if (vitaminKUg != null) 'vitamin_k_ug': vitaminKUg,
+      if (vitaminB6Mg != null) 'vitamin_b6_mg': vitaminB6Mg,
+      if (vitaminB12Ug != null) 'vitamin_b12_ug': vitaminB12Ug,
+      if (folateUg != null) 'folate_ug': folateUg,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MealItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? mealId,
+    Value<int>? position,
+    Value<String>? name,
+    Value<double>? quantity,
+    Value<String>? quantityUnit,
+    Value<double?>? kcal,
+    Value<double?>? proteinG,
+    Value<double?>? carbsG,
+    Value<double?>? fatG,
+    Value<double?>? fibreG,
+    Value<double?>? sodiumMg,
+    Value<double?>? potassiumMg,
+    Value<double?>? calciumMg,
+    Value<double?>? magnesiumMg,
+    Value<double?>? ironMg,
+    Value<double?>? vitaminAUg,
+    Value<double?>? vitaminCMg,
+    Value<double?>? vitaminDUg,
+    Value<double?>? vitaminEMg,
+    Value<double?>? vitaminKUg,
+    Value<double?>? vitaminB6Mg,
+    Value<double?>? vitaminB12Ug,
+    Value<double?>? folateUg,
+    Value<int>? rowid,
+  }) {
+    return MealItemsCompanion(
+      id: id ?? this.id,
+      mealId: mealId ?? this.mealId,
+      position: position ?? this.position,
+      name: name ?? this.name,
+      quantity: quantity ?? this.quantity,
+      quantityUnit: quantityUnit ?? this.quantityUnit,
+      kcal: kcal ?? this.kcal,
+      proteinG: proteinG ?? this.proteinG,
+      carbsG: carbsG ?? this.carbsG,
+      fatG: fatG ?? this.fatG,
+      fibreG: fibreG ?? this.fibreG,
+      sodiumMg: sodiumMg ?? this.sodiumMg,
+      potassiumMg: potassiumMg ?? this.potassiumMg,
+      calciumMg: calciumMg ?? this.calciumMg,
+      magnesiumMg: magnesiumMg ?? this.magnesiumMg,
+      ironMg: ironMg ?? this.ironMg,
+      vitaminAUg: vitaminAUg ?? this.vitaminAUg,
+      vitaminCMg: vitaminCMg ?? this.vitaminCMg,
+      vitaminDUg: vitaminDUg ?? this.vitaminDUg,
+      vitaminEMg: vitaminEMg ?? this.vitaminEMg,
+      vitaminKUg: vitaminKUg ?? this.vitaminKUg,
+      vitaminB6Mg: vitaminB6Mg ?? this.vitaminB6Mg,
+      vitaminB12Ug: vitaminB12Ug ?? this.vitaminB12Ug,
+      folateUg: folateUg ?? this.folateUg,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (mealId.present) {
+      map['meal_id'] = Variable<String>(mealId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<double>(quantity.value);
+    }
+    if (quantityUnit.present) {
+      map['quantity_unit'] = Variable<String>(quantityUnit.value);
+    }
+    if (kcal.present) {
+      map['kcal'] = Variable<double>(kcal.value);
+    }
+    if (proteinG.present) {
+      map['protein_g'] = Variable<double>(proteinG.value);
+    }
+    if (carbsG.present) {
+      map['carbs_g'] = Variable<double>(carbsG.value);
+    }
+    if (fatG.present) {
+      map['fat_g'] = Variable<double>(fatG.value);
+    }
+    if (fibreG.present) {
+      map['fibre_g'] = Variable<double>(fibreG.value);
+    }
+    if (sodiumMg.present) {
+      map['sodium_mg'] = Variable<double>(sodiumMg.value);
+    }
+    if (potassiumMg.present) {
+      map['potassium_mg'] = Variable<double>(potassiumMg.value);
+    }
+    if (calciumMg.present) {
+      map['calcium_mg'] = Variable<double>(calciumMg.value);
+    }
+    if (magnesiumMg.present) {
+      map['magnesium_mg'] = Variable<double>(magnesiumMg.value);
+    }
+    if (ironMg.present) {
+      map['iron_mg'] = Variable<double>(ironMg.value);
+    }
+    if (vitaminAUg.present) {
+      map['vitamin_a_ug'] = Variable<double>(vitaminAUg.value);
+    }
+    if (vitaminCMg.present) {
+      map['vitamin_c_mg'] = Variable<double>(vitaminCMg.value);
+    }
+    if (vitaminDUg.present) {
+      map['vitamin_d_ug'] = Variable<double>(vitaminDUg.value);
+    }
+    if (vitaminEMg.present) {
+      map['vitamin_e_mg'] = Variable<double>(vitaminEMg.value);
+    }
+    if (vitaminKUg.present) {
+      map['vitamin_k_ug'] = Variable<double>(vitaminKUg.value);
+    }
+    if (vitaminB6Mg.present) {
+      map['vitamin_b6_mg'] = Variable<double>(vitaminB6Mg.value);
+    }
+    if (vitaminB12Ug.present) {
+      map['vitamin_b12_ug'] = Variable<double>(vitaminB12Ug.value);
+    }
+    if (folateUg.present) {
+      map['folate_ug'] = Variable<double>(folateUg.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MealItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('mealId: $mealId, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('quantity: $quantity, ')
+          ..write('quantityUnit: $quantityUnit, ')
+          ..write('kcal: $kcal, ')
+          ..write('proteinG: $proteinG, ')
+          ..write('carbsG: $carbsG, ')
+          ..write('fatG: $fatG, ')
+          ..write('fibreG: $fibreG, ')
+          ..write('sodiumMg: $sodiumMg, ')
+          ..write('potassiumMg: $potassiumMg, ')
+          ..write('calciumMg: $calciumMg, ')
+          ..write('magnesiumMg: $magnesiumMg, ')
+          ..write('ironMg: $ironMg, ')
+          ..write('vitaminAUg: $vitaminAUg, ')
+          ..write('vitaminCMg: $vitaminCMg, ')
+          ..write('vitaminDUg: $vitaminDUg, ')
+          ..write('vitaminEMg: $vitaminEMg, ')
+          ..write('vitaminKUg: $vitaminKUg, ')
+          ..write('vitaminB6Mg: $vitaminB6Mg, ')
+          ..write('vitaminB12Ug: $vitaminB12Ug, ')
+          ..write('folateUg: $folateUg, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4721,6 +6762,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $WeightMeasurementsTable(this);
   late final $SupplementIntakesTable supplementIntakes =
       $SupplementIntakesTable(this);
+  late final $MealsTable meals = $MealsTable(this);
+  late final $MealItemsTable mealItems = $MealItemsTable(this);
   late final Index waterIntakesLocalDate = Index(
     'water_intakes_local_date',
     'CREATE INDEX water_intakes_local_date ON water_intakes (local_date)',
@@ -4745,6 +6788,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'supplement_intakes_local_date',
     'CREATE INDEX supplement_intakes_local_date ON supplement_intakes (local_date)',
   );
+  late final Index mealsLocalDate = Index(
+    'meals_local_date',
+    'CREATE INDEX meals_local_date ON meals (local_date)',
+  );
+  late final Index mealItemsMealId = Index(
+    'meal_items_meal_id',
+    'CREATE INDEX meal_items_meal_id ON meal_items (meal_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4757,13 +6808,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sleepRecords,
     weightMeasurements,
     supplementIntakes,
+    meals,
+    mealItems,
     waterIntakesLocalDate,
     insulinEventsLocalDate,
     exerciseSessionsLocalDate,
     sleepRecordsLocalDate,
     weightMeasurementsLocalDate,
     supplementIntakesLocalDate,
+    mealsLocalDate,
+    mealItemsMealId,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'meals',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('meal_items', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$WaterIntakesTableCreateCompanionBuilder =
@@ -7068,6 +9133,1117 @@ typedef $$SupplementIntakesTableProcessedTableManager =
       SupplementIntake,
       PrefetchHooks Function()
     >;
+typedef $$MealsTableCreateCompanionBuilder = MealsCompanion Function({
+  required String id,
+  required int occurredAtUtc,
+  required int utcOffsetMin,
+  required String timeZone,
+  required String localDate,
+  required int createdAtUtc,
+  required int updatedAtUtc,
+  required String source,
+  Value<String?> notes,
+  Value<String?> mealType,
+  Value<String?> name,
+  Value<int> rowid,
+});
+typedef $$MealsTableUpdateCompanionBuilder = MealsCompanion Function({
+  Value<String> id,
+  Value<int> occurredAtUtc,
+  Value<int> utcOffsetMin,
+  Value<String> timeZone,
+  Value<String> localDate,
+  Value<int> createdAtUtc,
+  Value<int> updatedAtUtc,
+  Value<String> source,
+  Value<String?> notes,
+  Value<String?> mealType,
+  Value<String?> name,
+  Value<int> rowid,
+});
+
+final class $$MealsTableReferences
+    extends BaseReferences<_$AppDatabase, $MealsTable, Meal> {
+  $$MealsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$MealItemsTable, List<MealItem>>
+  _mealItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.mealItems,
+    aliasName: 'meals__id__meal_items__meal_id',
+  );
+
+  $$MealItemsTableProcessedTableManager get mealItemsRefs {
+    final manager = $$MealItemsTableTableManager(
+      $_db,
+      $_db.mealItems,
+    ).filter((f) => f.mealId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_mealItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MealsTableFilterComposer extends Composer<_$AppDatabase, $MealsTable> {
+  $$MealsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mealType => $composableBuilder(
+    column: $table.mealType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> mealItemsRefs(
+    Expression<bool> Function($$MealItemsTableFilterComposer f) f,
+  ) {
+    final $$MealItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.mealItems,
+      getReferencedColumn: (t) => t.mealId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.mealItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MealsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MealsTable> {
+  $$MealsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mealType => $composableBuilder(
+    column: $table.mealType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MealsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MealsTable> {
+  $$MealsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timeZone =>
+      $composableBuilder(column: $table.timeZone, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get mealType =>
+      $composableBuilder(column: $table.mealType, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  Expression<T> mealItemsRefs<T extends Object>(
+    Expression<T> Function($$MealItemsTableAnnotationComposer a) f,
+  ) {
+    final $$MealItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.mealItems,
+      getReferencedColumn: (t) => t.mealId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.mealItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MealsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MealsTable,
+          Meal,
+          $$MealsTableFilterComposer,
+          $$MealsTableOrderingComposer,
+          $$MealsTableAnnotationComposer,
+          $$MealsTableCreateCompanionBuilder,
+          $$MealsTableUpdateCompanionBuilder,
+          (Meal, $$MealsTableReferences),
+          Meal,
+          PrefetchHooks Function({bool mealItemsRefs})
+        > {
+  $$MealsTableTableManager(_$AppDatabase db, $MealsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MealsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MealsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MealsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> occurredAtUtc = const Value.absent(),
+                Value<int> utcOffsetMin = const Value.absent(),
+                Value<String> timeZone = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<int> createdAtUtc = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> mealType = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MealsCompanion(
+                id: id,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                source: source,
+                notes: notes,
+                mealType: mealType,
+                name: name,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int occurredAtUtc,
+                required int utcOffsetMin,
+                required String timeZone,
+                required String localDate,
+                required int createdAtUtc,
+                required int updatedAtUtc,
+                required String source,
+                Value<String?> notes = const Value.absent(),
+                Value<String?> mealType = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MealsCompanion.insert(
+                id: id,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                source: source,
+                notes: notes,
+                mealType: mealType,
+                name: name,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MealsTable, Meal>(table),
+                  $$MealsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({mealItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (mealItemsRefs) db.mealItems],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (mealItemsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Meal,
+                      $MealsTable,
+                      MealItem,
+                      $MealItemsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$MealsTableReferences
+                          ._mealItemsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$MealsTableReferences(db, table, p0).mealItemsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'meal_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MealsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MealsTable,
+      Meal,
+      $$MealsTableFilterComposer,
+      $$MealsTableOrderingComposer,
+      $$MealsTableAnnotationComposer,
+      $$MealsTableCreateCompanionBuilder,
+      $$MealsTableUpdateCompanionBuilder,
+      (Meal, $$MealsTableReferences),
+      Meal,
+      PrefetchHooks Function({bool mealItemsRefs})
+    >;
+typedef $$MealItemsTableCreateCompanionBuilder = MealItemsCompanion Function({
+  required String id,
+  required String mealId,
+  required int position,
+  required String name,
+  required double quantity,
+  required String quantityUnit,
+  Value<double?> kcal,
+  Value<double?> proteinG,
+  Value<double?> carbsG,
+  Value<double?> fatG,
+  Value<double?> fibreG,
+  Value<double?> sodiumMg,
+  Value<double?> potassiumMg,
+  Value<double?> calciumMg,
+  Value<double?> magnesiumMg,
+  Value<double?> ironMg,
+  Value<double?> vitaminAUg,
+  Value<double?> vitaminCMg,
+  Value<double?> vitaminDUg,
+  Value<double?> vitaminEMg,
+  Value<double?> vitaminKUg,
+  Value<double?> vitaminB6Mg,
+  Value<double?> vitaminB12Ug,
+  Value<double?> folateUg,
+  Value<int> rowid,
+});
+typedef $$MealItemsTableUpdateCompanionBuilder = MealItemsCompanion Function({
+  Value<String> id,
+  Value<String> mealId,
+  Value<int> position,
+  Value<String> name,
+  Value<double> quantity,
+  Value<String> quantityUnit,
+  Value<double?> kcal,
+  Value<double?> proteinG,
+  Value<double?> carbsG,
+  Value<double?> fatG,
+  Value<double?> fibreG,
+  Value<double?> sodiumMg,
+  Value<double?> potassiumMg,
+  Value<double?> calciumMg,
+  Value<double?> magnesiumMg,
+  Value<double?> ironMg,
+  Value<double?> vitaminAUg,
+  Value<double?> vitaminCMg,
+  Value<double?> vitaminDUg,
+  Value<double?> vitaminEMg,
+  Value<double?> vitaminKUg,
+  Value<double?> vitaminB6Mg,
+  Value<double?> vitaminB12Ug,
+  Value<double?> folateUg,
+  Value<int> rowid,
+});
+
+final class $$MealItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $MealItemsTable, MealItem> {
+  $$MealItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MealsTable _mealIdTable(_$AppDatabase db) =>
+      db.meals.createAlias('meal_items__meal_id__meals__id');
+
+  $$MealsTableProcessedTableManager get mealId {
+    final $_column = $_itemColumn<String>('meal_id')!;
+
+    final manager = $$MealsTableTableManager(
+      $_db,
+      $_db.meals,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_mealIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MealItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $MealItemsTable> {
+  $$MealItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get quantityUnit => $composableBuilder(
+    column: $table.quantityUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get kcal => $composableBuilder(
+    column: $table.kcal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get proteinG => $composableBuilder(
+    column: $table.proteinG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get carbsG => $composableBuilder(
+    column: $table.carbsG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fatG => $composableBuilder(
+    column: $table.fatG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fibreG => $composableBuilder(
+    column: $table.fibreG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sodiumMg => $composableBuilder(
+    column: $table.sodiumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get calciumMg => $composableBuilder(
+    column: $table.calciumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ironMg => $composableBuilder(
+    column: $table.ironMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminAUg => $composableBuilder(
+    column: $table.vitaminAUg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminCMg => $composableBuilder(
+    column: $table.vitaminCMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminDUg => $composableBuilder(
+    column: $table.vitaminDUg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminEMg => $composableBuilder(
+    column: $table.vitaminEMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminKUg => $composableBuilder(
+    column: $table.vitaminKUg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminB6Mg => $composableBuilder(
+    column: $table.vitaminB6Mg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminB12Ug => $composableBuilder(
+    column: $table.vitaminB12Ug,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get folateUg => $composableBuilder(
+    column: $table.folateUg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MealsTableFilterComposer get mealId {
+    final $$MealsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableFilterComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MealItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MealItemsTable> {
+  $$MealItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get quantityUnit => $composableBuilder(
+    column: $table.quantityUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get kcal => $composableBuilder(
+    column: $table.kcal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get proteinG => $composableBuilder(
+    column: $table.proteinG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get carbsG => $composableBuilder(
+    column: $table.carbsG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fatG => $composableBuilder(
+    column: $table.fatG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fibreG => $composableBuilder(
+    column: $table.fibreG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sodiumMg => $composableBuilder(
+    column: $table.sodiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get calciumMg => $composableBuilder(
+    column: $table.calciumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ironMg => $composableBuilder(
+    column: $table.ironMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminAUg => $composableBuilder(
+    column: $table.vitaminAUg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminCMg => $composableBuilder(
+    column: $table.vitaminCMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminDUg => $composableBuilder(
+    column: $table.vitaminDUg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminEMg => $composableBuilder(
+    column: $table.vitaminEMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminKUg => $composableBuilder(
+    column: $table.vitaminKUg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminB6Mg => $composableBuilder(
+    column: $table.vitaminB6Mg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminB12Ug => $composableBuilder(
+    column: $table.vitaminB12Ug,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get folateUg => $composableBuilder(
+    column: $table.folateUg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MealsTableOrderingComposer get mealId {
+    final $$MealsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableOrderingComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MealItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MealItemsTable> {
+  $$MealItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<String> get quantityUnit => $composableBuilder(
+    column: $table.quantityUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get kcal =>
+      $composableBuilder(column: $table.kcal, builder: (column) => column);
+
+  GeneratedColumn<double> get proteinG =>
+      $composableBuilder(column: $table.proteinG, builder: (column) => column);
+
+  GeneratedColumn<double> get carbsG =>
+      $composableBuilder(column: $table.carbsG, builder: (column) => column);
+
+  GeneratedColumn<double> get fatG =>
+      $composableBuilder(column: $table.fatG, builder: (column) => column);
+
+  GeneratedColumn<double> get fibreG =>
+      $composableBuilder(column: $table.fibreG, builder: (column) => column);
+
+  GeneratedColumn<double> get sodiumMg =>
+      $composableBuilder(column: $table.sodiumMg, builder: (column) => column);
+
+  GeneratedColumn<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get calciumMg =>
+      $composableBuilder(column: $table.calciumMg, builder: (column) => column);
+
+  GeneratedColumn<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get ironMg =>
+      $composableBuilder(column: $table.ironMg, builder: (column) => column);
+
+  GeneratedColumn<double> get vitaminAUg => $composableBuilder(
+    column: $table.vitaminAUg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminCMg => $composableBuilder(
+    column: $table.vitaminCMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminDUg => $composableBuilder(
+    column: $table.vitaminDUg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminEMg => $composableBuilder(
+    column: $table.vitaminEMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminKUg => $composableBuilder(
+    column: $table.vitaminKUg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminB6Mg => $composableBuilder(
+    column: $table.vitaminB6Mg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminB12Ug => $composableBuilder(
+    column: $table.vitaminB12Ug,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get folateUg =>
+      $composableBuilder(column: $table.folateUg, builder: (column) => column);
+
+  $$MealsTableAnnotationComposer get mealId {
+    final $$MealsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.mealId,
+      referencedTable: $db.meals,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MealsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.meals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MealItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MealItemsTable,
+          MealItem,
+          $$MealItemsTableFilterComposer,
+          $$MealItemsTableOrderingComposer,
+          $$MealItemsTableAnnotationComposer,
+          $$MealItemsTableCreateCompanionBuilder,
+          $$MealItemsTableUpdateCompanionBuilder,
+          (MealItem, $$MealItemsTableReferences),
+          MealItem,
+          PrefetchHooks Function({bool mealId})
+        > {
+  $$MealItemsTableTableManager(_$AppDatabase db, $MealItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MealItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MealItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MealItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> mealId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<double> quantity = const Value.absent(),
+                Value<String> quantityUnit = const Value.absent(),
+                Value<double?> kcal = const Value.absent(),
+                Value<double?> proteinG = const Value.absent(),
+                Value<double?> carbsG = const Value.absent(),
+                Value<double?> fatG = const Value.absent(),
+                Value<double?> fibreG = const Value.absent(),
+                Value<double?> sodiumMg = const Value.absent(),
+                Value<double?> potassiumMg = const Value.absent(),
+                Value<double?> calciumMg = const Value.absent(),
+                Value<double?> magnesiumMg = const Value.absent(),
+                Value<double?> ironMg = const Value.absent(),
+                Value<double?> vitaminAUg = const Value.absent(),
+                Value<double?> vitaminCMg = const Value.absent(),
+                Value<double?> vitaminDUg = const Value.absent(),
+                Value<double?> vitaminEMg = const Value.absent(),
+                Value<double?> vitaminKUg = const Value.absent(),
+                Value<double?> vitaminB6Mg = const Value.absent(),
+                Value<double?> vitaminB12Ug = const Value.absent(),
+                Value<double?> folateUg = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MealItemsCompanion(
+                id: id,
+                mealId: mealId,
+                position: position,
+                name: name,
+                quantity: quantity,
+                quantityUnit: quantityUnit,
+                kcal: kcal,
+                proteinG: proteinG,
+                carbsG: carbsG,
+                fatG: fatG,
+                fibreG: fibreG,
+                sodiumMg: sodiumMg,
+                potassiumMg: potassiumMg,
+                calciumMg: calciumMg,
+                magnesiumMg: magnesiumMg,
+                ironMg: ironMg,
+                vitaminAUg: vitaminAUg,
+                vitaminCMg: vitaminCMg,
+                vitaminDUg: vitaminDUg,
+                vitaminEMg: vitaminEMg,
+                vitaminKUg: vitaminKUg,
+                vitaminB6Mg: vitaminB6Mg,
+                vitaminB12Ug: vitaminB12Ug,
+                folateUg: folateUg,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String mealId,
+                required int position,
+                required String name,
+                required double quantity,
+                required String quantityUnit,
+                Value<double?> kcal = const Value.absent(),
+                Value<double?> proteinG = const Value.absent(),
+                Value<double?> carbsG = const Value.absent(),
+                Value<double?> fatG = const Value.absent(),
+                Value<double?> fibreG = const Value.absent(),
+                Value<double?> sodiumMg = const Value.absent(),
+                Value<double?> potassiumMg = const Value.absent(),
+                Value<double?> calciumMg = const Value.absent(),
+                Value<double?> magnesiumMg = const Value.absent(),
+                Value<double?> ironMg = const Value.absent(),
+                Value<double?> vitaminAUg = const Value.absent(),
+                Value<double?> vitaminCMg = const Value.absent(),
+                Value<double?> vitaminDUg = const Value.absent(),
+                Value<double?> vitaminEMg = const Value.absent(),
+                Value<double?> vitaminKUg = const Value.absent(),
+                Value<double?> vitaminB6Mg = const Value.absent(),
+                Value<double?> vitaminB12Ug = const Value.absent(),
+                Value<double?> folateUg = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MealItemsCompanion.insert(
+                id: id,
+                mealId: mealId,
+                position: position,
+                name: name,
+                quantity: quantity,
+                quantityUnit: quantityUnit,
+                kcal: kcal,
+                proteinG: proteinG,
+                carbsG: carbsG,
+                fatG: fatG,
+                fibreG: fibreG,
+                sodiumMg: sodiumMg,
+                potassiumMg: potassiumMg,
+                calciumMg: calciumMg,
+                magnesiumMg: magnesiumMg,
+                ironMg: ironMg,
+                vitaminAUg: vitaminAUg,
+                vitaminCMg: vitaminCMg,
+                vitaminDUg: vitaminDUg,
+                vitaminEMg: vitaminEMg,
+                vitaminKUg: vitaminKUg,
+                vitaminB6Mg: vitaminB6Mg,
+                vitaminB12Ug: vitaminB12Ug,
+                folateUg: folateUg,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MealItemsTable, MealItem>(table),
+                  $$MealItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({mealId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (mealId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.mealId,
+                        referencedTable: $$MealItemsTableReferences
+                            ._mealIdTable(db),
+                        referencedColumn: $$MealItemsTableReferences
+                            ._mealIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MealItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MealItemsTable,
+      MealItem,
+      $$MealItemsTableFilterComposer,
+      $$MealItemsTableOrderingComposer,
+      $$MealItemsTableAnnotationComposer,
+      $$MealItemsTableCreateCompanionBuilder,
+      $$MealItemsTableUpdateCompanionBuilder,
+      (MealItem, $$MealItemsTableReferences),
+      MealItem,
+      PrefetchHooks Function({bool mealId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7086,4 +10262,8 @@ class $AppDatabaseManager {
       $$WeightMeasurementsTableTableManager(_db, _db.weightMeasurements);
   $$SupplementIntakesTableTableManager get supplementIntakes =>
       $$SupplementIntakesTableTableManager(_db, _db.supplementIntakes);
+  $$MealsTableTableManager get meals =>
+      $$MealsTableTableManager(_db, _db.meals);
+  $$MealItemsTableTableManager get mealItems =>
+      $$MealItemsTableTableManager(_db, _db.mealItems);
 }

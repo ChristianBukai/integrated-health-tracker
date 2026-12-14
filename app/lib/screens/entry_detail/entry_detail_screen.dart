@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/repository_support.dart';
+import '../../models/nutrient_totals.dart';
 import '../../models/timeline_item.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 import '../entry_forms/exercise_form.dart';
 import '../entry_forms/insulin_form.dart';
+import '../entry_forms/meal_form.dart';
 import '../entry_forms/sleep_form.dart';
 import '../entry_forms/supplement_form.dart';
 import '../entry_forms/water_form.dart';
@@ -43,6 +45,10 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
   }
 
   Stream<TimelineItem?> _watch(TimelineItem item) => switch (item) {
+    MealTimelineItem() =>
+      _services.meal
+          .watchById(item.id)
+          .map((meal) => meal == null ? null : MealTimelineItem(meal)),
     InsulinItem() =>
       _services.insulin
           .watchById(item.id)
@@ -77,6 +83,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<String>(
         builder: (context) => switch (item) {
+          MealTimelineItem(:final entry) => MealForm.edit(meal: entry),
           InsulinItem(:final event) => InsulinForm.edit(event: event),
           ExerciseItem(:final session) => ExerciseForm.edit(session: session),
           WaterItem(:final entry) => WaterForm.edit(entry: entry),
@@ -119,6 +126,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     });
     try {
       await switch (item) {
+        MealTimelineItem() => _services.meal.delete(item.id),
         InsulinItem() => _services.insulin.delete(item.id),
         ExerciseItem() => _services.exercise.delete(item.id),
         WaterItem() => _services.water.delete(item.id),
@@ -159,6 +167,16 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
           _ => (const <(String, String)>[], Strings.dateLabel),
         };
         final (title, timeLabel, fields, notes) = switch (item) {
+          MealTimelineItem(:final entry) => (
+            Strings.typeMeal,
+            Strings.timeLabel,
+            [
+              if (entry.meal.mealType case final mealType?)
+                (Strings.mealTypeName, Strings.mealTypes[mealType]!),
+              if (entry.meal.name case final name?) (Strings.customName, name),
+            ],
+            entry.meal.notes,
+          ),
           InsulinItem(:final event) => (
             Strings.typeInsulin,
             Strings.timeLabel,
@@ -230,6 +248,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                     _Field(dateLabel, Strings.day(item.time)),
                     _Field(timeLabel, Strings.timeOfDay(item.time)),
                     for (final (label, value) in fields) _Field(label, value),
+                    if (item is MealTimelineItem) ..._foods(item.foods),
                     if (notes != null) _Field(Strings.notesLabel, notes),
                     Padding(
                       padding: const EdgeInsets.all(16),
@@ -261,6 +280,29 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     );
   }
 
+  /// A meal's food items, each with what was recorded about it, and the
+  /// meal's totals (FR-27).
+  List<Widget> _foods(List<FoodItem> foods) => [
+    const _Heading(Strings.foodItemsTitle),
+    for (final food in foods)
+      _Field(
+        food.name,
+        Strings.lines([
+          Strings.quantity(food.quantity, food.quantityUnit),
+          Strings.details([
+            for (final nutrient in Nutrient.values)
+              if (food.nutrients[nutrient] case final amount?)
+                Strings.namedNutrient(nutrient, amount),
+          ]),
+        ]),
+      ),
+    const _Heading(Strings.totalTitle),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: MealTotalsList(foods),
+    ),
+  ];
+
   /// The record is kept, and the user is told (SPEC §10.2).
   Widget _failedMessage(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -271,6 +313,22 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
         Strings.deleteFailed,
         style: TextStyle(color: Theme.of(context).colorScheme.error),
       ),
+    ),
+  );
+}
+
+/// The title of a part of the screen.
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
     ),
   );
 }

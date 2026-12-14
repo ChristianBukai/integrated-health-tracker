@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
@@ -157,12 +158,22 @@ void main() {
     expect(await stored(services), isEmpty);
   });
 
-  // DESIGN §17.3 asks for a carb-heavy meal here. Meals arrive in step 10,
-  // which should add one; until then other records stand in for it.
   testWidgets('AC-14.4 the amount and name are empty on a new event, also with '
-      'records logged just before', (tester) async {
+      'a carb-heavy meal and other records logged just before', (tester) async {
     final services = testServices();
     final before = DateTime.utc(2026, 3, 10, 17, 50);
+    await services.meal.save(
+      enteredTime: before,
+      mealType: 'dinner',
+      items: const [
+        FoodItem(
+          name: 'Test pasta',
+          quantity: 400,
+          quantityUnit: 'g',
+          nutrients: {Nutrient.kcal: 900, Nutrient.carbs: 180},
+        ),
+      ],
+    );
     await services.insulin.save(
       enteredTime: before,
       units: 7,

@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 
 import '../test_support/fixed_clock.dart';
 import '../test_support/test_database.dart';
@@ -39,13 +41,13 @@ void main() {
     ];
   }
 
-  group('schema version 4', () {
+  group('schema version 5', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 4);
+        expect(database.schemaVersion, 5);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -143,6 +145,64 @@ void main() {
       ]);
     });
 
+    test('has the meal and food item tables with the designed '
+        'columns', () async {
+      final database = inMemoryDatabase();
+
+      expect(await columnsOf(database, 'meals'), [
+        'id TEXT',
+        'occurred_at_utc INTEGER',
+        'utc_offset_min INTEGER',
+        'time_zone TEXT',
+        'local_date TEXT',
+        'created_at_utc INTEGER',
+        'updated_at_utc INTEGER',
+        'source TEXT',
+        'notes TEXT?',
+        'meal_type TEXT?',
+        'name TEXT?',
+      ]);
+      expect(await columnsOf(database, 'meal_items'), [
+        'id TEXT',
+        'meal_id TEXT',
+        'position INTEGER',
+        'name TEXT',
+        'quantity REAL',
+        'quantity_unit TEXT',
+        for (final column in [
+          'kcal',
+          'protein_g',
+          'carbs_g',
+          'fat_g',
+          'fibre_g',
+          'sodium_mg',
+          'potassium_mg',
+          'calcium_mg',
+          'magnesium_mg',
+          'iron_mg',
+          'vitamin_a_ug',
+          'vitamin_c_mg',
+          'vitamin_d_ug',
+          'vitamin_e_mg',
+          'vitamin_k_ug',
+          'vitamin_b6_mg',
+          'vitamin_b12_ug',
+          'folate_ug',
+        ])
+          '$column REAL?',
+      ]);
+      final reference = await database
+          .customSelect('PRAGMA foreign_key_list(meal_items)')
+          .getSingle();
+      expect(
+        [
+          for (final column in ['table', 'from', 'to', 'on_delete'])
+            reference.read<String>(column),
+        ],
+        ['meals', 'meal_id', 'id', 'CASCADE'],
+      );
+    });
+
     test('indexes local_date and switches foreign keys on', () async {
       final database = inMemoryDatabase();
 
@@ -153,6 +213,7 @@ void main() {
         'sleep_records',
         'weight_measurements',
         'supplement_intakes',
+        'meals',
       ]) {
         final indexed = await database
             .customSelect('PRAGMA index_info(${table}_local_date)')
@@ -350,6 +411,39 @@ void main() {
 
       expect(before, hasLength(2));
       expect(await second.select(second.supplementIntakes).get(), before);
+    });
+
+    test('AC-25.1 meals and their food items are all present and '
+        'unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = MealRepository(first, FixedClock());
+      await repository.save(
+        enteredTime: eight,
+        mealType: 'lunch',
+        name: 'Test meal',
+        notes: 'note',
+        items: const [
+          FoodItem(
+            name: 'Test food',
+            quantity: 150,
+            quantityUnit: 'g',
+            nutrients: {Nutrient.kcal: 200, Nutrient.folate: 1.5},
+          ),
+          FoodItem(name: 'Other food', quantity: 1, quantityUnit: 'bowl'),
+        ],
+      );
+      final meals = await first.select(first.meals).get();
+      final items = await first.select(first.mealItems).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(meals, hasLength(1));
+      expect(items, hasLength(2));
+      expect(await second.select(second.meals).get(), meals);
+      expect(await second.select(second.mealItems).get(), items);
     });
 
     test('AC-25.1 settings are present and unchanged', () async {

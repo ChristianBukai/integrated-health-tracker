@@ -8,6 +8,7 @@ import '../entry_detail/entry_detail_screen.dart';
 import '../entry_forms/add_entry_chooser.dart';
 import '../entry_forms/exercise_form.dart';
 import '../entry_forms/insulin_form.dart';
+import '../entry_forms/meal_form.dart';
 import '../entry_forms/sleep_form.dart';
 import '../entry_forms/supplement_form.dart';
 import '../entry_forms/water_form.dart';
@@ -59,6 +60,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final savedDate = await Navigator.of(context).push(
       MaterialPageRoute<String>(
         builder: (context) => switch (type) {
+          TimelineItemType.meal => MealForm(day: day),
           TimelineItemType.insulin => InsulinForm(day: day),
           TimelineItemType.exercise => ExerciseForm(day: day),
           TimelineItemType.water => WaterForm(day: day),

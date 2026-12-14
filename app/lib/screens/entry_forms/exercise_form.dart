@@ -122,7 +122,7 @@ class _ExerciseFormState extends State<ExerciseForm>
       timeLabel: Strings.startTimeLabel,
       onSave: _save,
       fields: [
-        _ChoiceField(
+        EntryChoiceField(
           label: Strings.activityTypeLabel,
           choices: Strings.activityTypes,
           selected: _activityType,
@@ -159,7 +159,7 @@ class _ExerciseFormState extends State<ExerciseForm>
           },
         ),
         const SizedBox(height: 16),
-        _ChoiceField(
+        EntryChoiceField(
           label: Strings.intensityLabel,
           choices: Strings.intensities,
           selected: _intensity,
@@ -170,57 +170,6 @@ class _ExerciseFormState extends State<ExerciseForm>
                     setState(() => _intensity = selected ? value : null),
         ),
       ],
-    );
-  }
-}
-
-/// One of a few choices, each shown as a button.
-class _ChoiceField extends StatelessWidget {
-  const _ChoiceField({
-    required this.label,
-    required this.choices,
-    required this.selected,
-    required this.onSelected,
-    this.errorText,
-  });
-
-  final String label;
-
-  /// The stored value of each choice, and the name shown for it.
-  final Map<String, String> choices;
-
-  /// The stored value of the choice made, or null.
-  final String? selected;
-
-  /// Null while the choices are off.
-  final void Function(String value, bool selected)? onSelected;
-
-  final String? errorText;
-
-  @override
-  Widget build(BuildContext context) {
-    final onSelected = this.onSelected;
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: label,
-        errorText: errorText,
-        errorMaxLines: 3,
-        border: const OutlineInputBorder(),
-      ),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final MapEntry(key: value, value: name) in choices.entries)
-            ChoiceChip(
-              label: Text(name),
-              selected: value == selected,
-              onSelected: onSelected == null
-                  ? null
-                  : (nowSelected) => onSelected(value, nowSelected),
-            ),
-        ],
-      ),
     );
   }
 }

@@ -12,6 +12,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -617,6 +618,286 @@ void main() {
         isEmpty,
       );
       expect(raw.select('PRAGMA user_version').single['user_version'], 3);
+      expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
+    });
+  });
+
+  group('the upgrade to version 5 (meals)', () {
+    // 10 March 2026, 07:00 and 11:00 UTC.
+    const eight = 1773126000000;
+    const noon = 1773140400000;
+
+    test('AC-25.7 from version 4 keeps every record of every type and the '
+        'settings', () async {
+      const oldWater = [
+        v4.WaterIntakesData(
+          id: 'synthetic-water',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Glass',
+          amountMl: 250,
+        ),
+      ];
+      // Not the default values, so that adding the defaults again would show.
+      const oldSettings = [
+        v4.AppSettingsData(
+          id: 1,
+          glucoseUnit: 'mmol_l',
+          weightUnit: 'lb',
+          waterUnit: 'fl_oz',
+          disclaimerAccepted: 1,
+          healthConnectAttempted: 1,
+          notificationsRequested: 1,
+        ),
+      ];
+      const oldInsulin = [
+        v4.InsulinEventsData(
+          id: 'synthetic-insulin',
+          occurredAtUtc: noon,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: noon,
+          updatedAtUtc: noon,
+          source: 'manual',
+          units: 4.5,
+          insulinType: 'Test type A',
+        ),
+      ];
+      const oldExercise = [
+        v4.ExerciseSessionsData(
+          id: 'synthetic-exercise',
+          occurredAtUtc: noon,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: noon,
+          updatedAtUtc: noon,
+          source: 'manual',
+          activityType: 'cardio',
+          durationMin: 30,
+        ),
+      ];
+      const oldSleep = [
+        v4.SleepRecordsData(
+          id: 'synthetic-sleep',
+          occurredAtUtc: eight - 28800000,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          endUtc: eight,
+          endUtcOffsetMin: 60,
+        ),
+      ];
+      const oldWeight = [
+        v4.WeightMeasurementsData(
+          id: 'synthetic-weight',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          weightKg: 80.25,
+        ),
+      ];
+      const oldSupplements = [
+        v4.SupplementIntakesData(
+          id: 'synthetic-supplement',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          name: 'Test supplement',
+          amount: 1.5,
+          amountUnit: 'capsule',
+        ),
+      ];
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 4,
+        newVersion: 5,
+        createOld: v4.DatabaseAtV4.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.waterIntakes, oldWater);
+          batch.insertAll(oldDb.appSettings, oldSettings);
+          batch.insertAll(oldDb.insulinEvents, oldInsulin);
+          batch.insertAll(oldDb.exerciseSessions, oldExercise);
+          batch.insertAll(oldDb.sleepRecords, oldSleep);
+          batch.insertAll(oldDb.weightMeasurements, oldWeight);
+          batch.insertAll(oldDb.supplementIntakes, oldSupplements);
+        },
+        validateItems: (newDb) async {
+          Future<List<Map<String, dynamic>>> rows(
+            TableInfo<Table, DataClass> table,
+          ) async => [
+            for (final row in await newDb.select(table).get()) row.toJson(),
+          ];
+
+          expect(await rows(newDb.waterIntakes), [
+            for (final row in oldWater) row.toJson(),
+          ]);
+          expect(await rows(newDb.appSettings), [
+            for (final row in oldSettings) row.toJson(),
+          ]);
+          expect(await rows(newDb.insulinEvents), [
+            for (final row in oldInsulin) row.toJson(),
+          ]);
+          expect(await rows(newDb.exerciseSessions), [
+            for (final row in oldExercise) row.toJson(),
+          ]);
+          expect(await rows(newDb.sleepRecords), [
+            for (final row in oldSleep) row.toJson(),
+          ]);
+          expect(await rows(newDb.weightMeasurements), [
+            for (final row in oldWeight) row.toJson(),
+          ]);
+          expect(await rows(newDb.supplementIntakes), [
+            for (final row in oldSupplements) row.toJson(),
+          ]);
+          expect(await rows(newDb.meals), isEmpty);
+          expect(await rows(newDb.mealItems), isEmpty);
+        },
+      );
+    });
+
+    // The oldest database an iPhone can still hold: four versions behind.
+    test('AC-25.7 from version 1 keeps every water entry and the '
+        'settings', () async {
+      const oldWater = [
+        v1.WaterIntakesData(
+          id: 'synthetic-water',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Glass',
+          amountMl: 250,
+        ),
+      ];
+      const oldSettings = [
+        v1.AppSettingsData(
+          id: 1,
+          glucoseUnit: 'mmol_l',
+          weightUnit: 'lb',
+          waterUnit: 'fl_oz',
+          disclaimerAccepted: 1,
+          healthConnectAttempted: 1,
+          notificationsRequested: 1,
+        ),
+      ];
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 1,
+        newVersion: 5,
+        createOld: v1.DatabaseAtV1.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.waterIntakes, oldWater);
+          batch.insertAll(oldDb.appSettings, oldSettings);
+        },
+        validateItems: (newDb) async {
+          final water = await newDb.select(newDb.waterIntakes).get();
+          expect(
+            [for (final row in water) row.toJson()],
+            [for (final row in oldWater) row.toJson()],
+          );
+          final settings = await newDb.select(newDb.appSettings).get();
+          expect(
+            [for (final row in settings) row.toJson()],
+            [for (final row in oldSettings) row.toJson()],
+          );
+          expect(await newDb.select(newDb.meals).get(), isEmpty);
+        },
+      );
+    });
+
+    test('AC-25.7 an upgraded database refuses the same meal values as a new '
+        'one, deletes a meal\'s items with it, and is marked as version '
+        '5', () async {
+      final schema = await verifier.schemaAt(4);
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 5);
+      const columns =
+          'id, occurred_at_utc, utc_offset_min, time_zone, local_date, '
+          'created_at_utc, updated_at_utc, source';
+      const common = "'x', 0, 0, 'Europe/London', '2026-03-10', 0, 0, 'manual'";
+      const item = 'id, meal_id, position, name, quantity, quantity_unit';
+      await db.customStatement('INSERT INTO meals ($columns) VALUES ($common)');
+      await db.customStatement(
+        "INSERT INTO meal_items ($item) VALUES ('i', 'x', 0, 'n', 1, 'g')",
+      );
+
+      for (final insert in [
+        // An unknown meal type and a name that is too long.
+        'INSERT INTO meals ($columns, meal_type) '
+            "VALUES (${common.replaceFirst("'x'", "'y'")}, 'brunch')",
+        'INSERT INTO meals ($columns, name) '
+            "VALUES (${common.replaceFirst("'x'", "'z'")}, '${'n' * 101}')",
+        // An item of no meal, one without a quantity and too much energy.
+        "INSERT INTO meal_items ($item) VALUES ('a', 'no', 0, 'n', 1, 'g')",
+        "INSERT INTO meal_items ($item) VALUES ('b', 'x', 0, 'n', 0, 'g')",
+        'INSERT INTO meal_items ($item, kcal) '
+            "VALUES ('c', 'x', 0, 'n', 1, 'g', 5000.5)",
+        'INSERT INTO meal_items ($item, folate_ug) '
+            "VALUES ('d', 'x', 0, 'n', 1, 'g', -1)",
+      ]) {
+        await expectLater(db.customStatement(insert), throwsA(anything));
+      }
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 5);
+
+      await db.customStatement('DELETE FROM meals');
+      expect(await db.select(db.mealItems).get(), isEmpty);
+      await db.close();
+    });
+
+    test('AC-25.7 an upgrade from version 4 that fails part of the way changes '
+        'nothing', () async {
+      final schema = await verifier.schemaAt(4);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO water_intakes (id, occurred_at_utc, utc_offset_min, '
+          'time_zone, local_date, created_at_utc, updated_at_utc, source, '
+          "amount_ml) VALUES ('kept', 0, 0, 'Europe/London', '2026-03-10', 0, "
+          "0, 'manual', 250)",
+        )
+        // In the way of the upgrade's last statement.
+        ..execute(
+          'CREATE INDEX meal_items_meal_id ON water_intakes (amount_ml)',
+        );
+      final db = AppDatabase(schema.newConnection());
+
+      await expectLater(db.select(db.waterIntakes).get(), throwsA(anything));
+      await db.close();
+
+      final raw = schema.rawDatabase;
+      expect(
+        raw.select(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN "
+          "('meals', 'meal_items')",
+        ),
+        isEmpty,
+      );
+      expect(raw.select('PRAGMA user_version').single['user_version'], 4);
       expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
     });
   });

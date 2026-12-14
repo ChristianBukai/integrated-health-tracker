@@ -9,6 +9,10 @@ Future<TimelineItemType?> showAddEntryChooser(BuildContext context) =>
     showModalBottomSheet<TimelineItemType>(
       context: context,
       showDragHandle: true,
+      // As tall as the list needs, so that all types show at once. Without it
+      // the sheet stops at half the screen or so.
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (context) => const AddEntryChooser(),
     );
 
@@ -32,6 +36,7 @@ class AddEntryChooser extends StatelessWidget {
 
   Widget _tile(BuildContext context, TimelineItemType type) {
     final (icon, label) = switch (type) {
+      TimelineItemType.meal => (Icons.restaurant, Strings.typeMeal),
       TimelineItemType.insulin => (
         Icons.vaccines_outlined,
         Strings.typeInsulin,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../models/nutrient_totals.dart';
 import '../../models/timeline_item.dart';
+import '../../services/nutrition_calculator.dart';
 import '../../strings.dart';
 
 /// One line of the timeline: the record type, the local time and the key
@@ -13,10 +15,32 @@ class TimelineItemTile extends StatelessWidget {
   /// Opens the record's detail view.
   final VoidCallback? onTap;
 
+  /// The meal's name, or else its type, its energy and, on a second line, its
+  /// macronutrients (SPEC §6.1).
+  static String _mealDetails(MealTimelineItem item) {
+    final meal = item.entry.meal;
+    final totals = NutritionCalculator.totals(item.foods);
+    return Strings.lines([
+      Strings.details([
+        meal.name ?? Strings.mealTypes[meal.mealType],
+        Strings.mealEnergy(totals[Nutrient.kcal]!),
+      ]),
+      Strings.details([
+        for (final nutrient in [Nutrient.carbs, Nutrient.protein, Nutrient.fat])
+          Strings.mealMacro(nutrient, totals[nutrient]!),
+      ]),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     // The type is named in words as well, not only shown as an icon.
     final (icon, type, details) = switch (item) {
+      final MealTimelineItem meal => (
+        Icons.restaurant,
+        Strings.typeMeal,
+        _mealDetails(meal),
+      ),
       InsulinItem(:final event) => (
         Icons.vaccines_outlined,
         Strings.typeInsulin,

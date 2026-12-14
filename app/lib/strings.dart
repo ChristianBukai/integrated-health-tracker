@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 
 import 'data/tables/exercise.dart';
+import 'data/tables/meals.dart';
+import 'models/nutrient_totals.dart';
 
 /// ALL user-visible text of the app, in English (DESIGN §16, review R-07).
 ///
@@ -43,6 +45,7 @@ abstract final class Strings {
   static const typeSleep = 'Sleep';
   static const typeWeight = 'Weight';
   static const typeSupplement = 'Supplement';
+  static const typeMeal = 'Meal';
 
   /// When a sleep began and ended, for example "23:00 – 07:00".
   static String sleepTimes(DateTime start, DateTime end) =>
@@ -78,6 +81,118 @@ abstract final class Strings {
 
   /// Several details on one line. Those that are missing are left out.
   static String details(List<String?> parts) => parts.nonNulls.join(' · ');
+
+  /// Several lines of details. Empty ones are left out.
+  static String lines(List<String> parts) =>
+      parts.where((part) => part.isNotEmpty).join('\n');
+
+  // The meal form and the food item form. The meal types are listed in the
+  // order they are offered.
+  static const mealTypeLabel = 'Meal type (optional)';
+  static const mealTypeName = 'Meal type';
+  static const mealTypes = {
+    MealType.breakfast: 'Breakfast',
+    MealType.lunch: 'Lunch',
+    MealType.dinner: 'Dinner',
+    MealType.snack: 'Snack',
+  };
+  static const mealNameLabel = 'Name (optional)';
+  static const foodItemsTitle = 'Food items';
+  static const addFoodItem = 'Add food item';
+  static const removeFoodItem = 'Remove food item';
+  static const foodItemTitle = 'Food item';
+  static const foodNameLabel = 'Name';
+  static const quantityLabel = 'Quantity';
+  static const quantityUnitLabel = 'Unit';
+  static const nutrientsHeading = 'Nutrients (all optional)';
+  static const moreNutrients = 'More nutrients';
+  static const addItem = 'Add item';
+  static const updateItem = 'Update item';
+  static const totalTitle = 'Total';
+
+  /// A quantity of a food with the user's unit, for example "60 g".
+  static String quantity(double quantity, String unit) =>
+      '${plainNumber(quantity)} $unit';
+
+  // Nutrients (SPEC §9.3).
+  static const nutrientNames = {
+    Nutrient.kcal: 'Calories',
+    Nutrient.protein: 'Protein',
+    Nutrient.carbs: 'Carbohydrates',
+    Nutrient.fat: 'Fat',
+    Nutrient.fibre: 'Fibre',
+    Nutrient.sodium: 'Sodium',
+    Nutrient.potassium: 'Potassium',
+    Nutrient.calcium: 'Calcium',
+    Nutrient.magnesium: 'Magnesium',
+    Nutrient.iron: 'Iron',
+    Nutrient.vitaminA: 'Vitamin A',
+    Nutrient.vitaminC: 'Vitamin C',
+    Nutrient.vitaminD: 'Vitamin D',
+    Nutrient.vitaminE: 'Vitamin E',
+    Nutrient.vitaminK: 'Vitamin K',
+    Nutrient.vitaminB6: 'Vitamin B6',
+    Nutrient.vitaminB12: 'Vitamin B12',
+    Nutrient.folate: 'Folate',
+  };
+  static const nutrientUnits = {
+    NutrientUnit.kcal: 'kcal',
+    NutrientUnit.g: 'g',
+    NutrientUnit.mg: 'mg',
+    NutrientUnit.ug: 'µg',
+  };
+
+  /// The label of a nutrient's field, for example "Protein (g)".
+  static String nutrientFieldLabel(Nutrient nutrient) =>
+      '${nutrientNames[nutrient]} (${nutrientUnits[nutrient.unit]})';
+
+  /// A nutrient amount with its unit, rounded for display only: energy to a
+  /// whole number, everything else to one decimal (DESIGN §6.5).
+  static String nutrientAmount(Nutrient nutrient, double amount) {
+    final whole = nutrient.unit == NutrientUnit.kcal;
+    final scale = whole ? 1 : 10;
+    // Adding decimals in binary can leave 2.25 a hair below itself. Those last
+    // digits are dropped first, so that a half goes up, as §6.5 says.
+    final rounded =
+        double.parse((amount * scale).toStringAsFixed(6)).roundToDouble() /
+        scale;
+    final number = NumberFormat(
+      whole ? '#,##0' : '#,##0.0',
+      'en_US',
+    ).format(rounded);
+    return '$number ${nutrientUnits[nutrient.unit]}';
+  }
+
+  /// One nutrient of one food item on a line, for example "Protein 8.0 g".
+  /// Energy is named by its unit alone.
+  static String namedNutrient(Nutrient nutrient, double amount) =>
+      nutrient == Nutrient.kcal
+      ? nutrientAmount(nutrient, amount)
+      : '${nutrientNames[nutrient]} ${nutrientAmount(nutrient, amount)}';
+
+  // Totals. What is not recorded is shown as a dash, never as 0 (§6.7).
+  static const notRecorded = '— (not recorded)';
+  static const incompleteMark = '(incomplete)';
+
+  /// A total in a list of totals.
+  static String nutrientTotal(Nutrient nutrient, NutrientTotal total) {
+    final amount = total.amount;
+    if (amount == null) return notRecorded;
+    final text = nutrientAmount(nutrient, amount);
+    return total.incomplete ? '$text $incompleteMark' : text;
+  }
+
+  /// The energy of a meal on the timeline: "320 kcal", or "— kcal".
+  static String mealEnergy(NutrientTotal total) => total.amount == null
+      ? '— ${nutrientUnits[NutrientUnit.kcal]}'
+      : nutrientTotal(Nutrient.kcal, total);
+
+  /// A macronutrient of a meal on the timeline: "Carbs 49.6 g", or "Carbs —".
+  static String mealMacro(Nutrient nutrient, NutrientTotal total) {
+    final name = nutrient == Nutrient.carbs ? 'Carbs' : nutrientNames[nutrient];
+    final value = total.amount == null ? '—' : nutrientTotal(nutrient, total);
+    return '$name $value';
+  }
 
   // Adding an entry: the button, the forms and saving them.
   static const add = 'Add';

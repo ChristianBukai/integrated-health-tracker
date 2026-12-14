@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'data/database.dart';
 import 'data/repositories/exercise_repository.dart';
 import 'data/repositories/insulin_repository.dart';
+import 'data/repositories/meal_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/sleep_repository.dart';
 import 'data/repositories/supplement_repository.dart';
@@ -25,6 +26,7 @@ class AppServices {
     this._sleep,
     this._weight,
     this._supplement,
+    this._meal,
   }) : healthKit = healthKit ?? HealthKitAdapter();
 
   /// Repositories a test passes in, for example ones that fail to save.
@@ -34,6 +36,7 @@ class AppServices {
   final SleepRepository? _sleep;
   final WeightRepository? _weight;
   final SupplementRepository? _supplement;
+  final MealRepository? _meal;
 
   /// Opens the database and builds the services around it.
   ///
@@ -79,6 +82,7 @@ class AppServices {
       _weight ?? WeightRepository(database, clock);
   late final SupplementRepository supplement =
       _supplement ?? SupplementRepository(database, clock);
+  late final MealRepository meal = _meal ?? MealRepository(database, clock);
   late final TimelineService timeline = TimelineService(
     water,
     insulin,
@@ -86,6 +90,7 @@ class AppServices {
     sleep,
     weight,
     supplement,
+    meal,
   );
 }
 

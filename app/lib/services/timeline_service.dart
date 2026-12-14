@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/repositories/exercise_repository.dart';
 import '../data/repositories/insulin_repository.dart';
+import '../data/repositories/meal_repository.dart';
 import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/water_repository.dart';
@@ -20,6 +21,7 @@ class TimelineService {
     this._sleep,
     this._weight,
     this._supplement,
+    this._meal,
   );
 
   final WaterRepository _water;
@@ -28,6 +30,7 @@ class TimelineService {
   final SleepRepository _sleep;
   final WeightRepository _weight;
   final SupplementRepository _supplement;
+  final MealRepository _meal;
 
   /// The items of one `local_date` (`YYYY-MM-DD`), in time order. A new list
   /// arrives after every change.
@@ -39,6 +42,9 @@ class TimelineService {
   }) {
     // One stream per record type. Later build steps add theirs.
     final perType = <Stream<List<TimelineItem>>>[
+      _meal
+          .watchByDate(localDate)
+          .map((meals) => [for (final meal in meals) MealTimelineItem(meal)]),
       _water
           .watchByDate(localDate)
           .map((entries) => [for (final entry in entries) WaterItem(entry)]),

@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/models/timeline_item.dart';
 import 'package:integrated_health_tracker/services/timeline_service.dart';
 import 'package:integrated_health_tracker/strings.dart';
@@ -23,6 +25,7 @@ void main() {
   late SleepRepository sleep;
   late WeightRepository weight;
   late SupplementRepository supplement;
+  late MealRepository meal;
   late TimelineService timeline;
 
   setUp(() {
@@ -34,6 +37,7 @@ void main() {
     sleep = SleepRepository(database, clock);
     weight = WeightRepository(database, clock);
     supplement = SupplementRepository(database, clock);
+    meal = MealRepository(database, clock);
     timeline = TimelineService(
       water,
       insulin,
@@ -41,6 +45,7 @@ void main() {
       sleep,
       weight,
       supplement,
+      meal,
     );
   });
 
@@ -78,6 +83,31 @@ void main() {
     final items = await timeline.watchDay('2026-03-10').first;
 
     expect(amounts(items), [500, 250, 330]);
+  });
+
+  test('AC-01.2 a meal takes its place among the other records of its day, '
+      'and the list follows changes', () async {
+    const food = [
+      FoodItem(name: 'Test food', quantity: 1, quantityUnit: 'piece'),
+    ];
+    await drink(DateTime.utc(2026, 3, 10, 7));
+    await drink(DateTime.utc(2026, 3, 10, 19));
+    final saved = await meal.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 12, 30),
+      items: food,
+    );
+    await meal.save(enteredTime: DateTime.utc(2026, 3, 9, 12), items: food);
+
+    final items = await timeline.watchDay('2026-03-10').first;
+
+    expect(
+      [for (final item in items) item.type],
+      [TimelineItemType.water, TimelineItemType.meal, TimelineItemType.water],
+    );
+    expect(await timesOn('2026-03-10'), ['07:00', '12:30', '19:00']);
+
+    await meal.delete(saved.meal.id);
+    expect(await timesOn('2026-03-10'), ['07:00', '19:00']);
   });
 
   test('records with the same time and creation time are sorted by ID', () {

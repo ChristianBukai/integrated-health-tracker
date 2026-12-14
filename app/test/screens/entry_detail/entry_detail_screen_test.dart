@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_item_tile.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
 import 'package:integrated_health_tracker/screens/entry_detail/entry_detail_screen.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/exercise_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/insulin_form.dart';
+import 'package:integrated_health_tracker/screens/entry_forms/meal_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/sleep_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/supplement_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
@@ -26,6 +29,8 @@ void main() {
   const yesterday = 'Mon, 9 Mar 2026';
 
   Future<void> press(WidgetTester tester, Finder finder) async {
+    // A field that was just typed in scrolls itself into view first.
+    await tester.pumpAndSettle();
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
@@ -943,6 +948,185 @@ void main() {
 
       expect(find.text(Strings.deleteFailed), findsOneWidget);
       expect(await weightRows(services), [saved]);
+    });
+  });
+
+  group('meals', () {
+    Finder dialogButton(String text) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, text),
+    );
+
+    Future<MealWithItems> eat(AppServices services) => services.meal.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 8),
+      mealType: 'breakfast',
+      name: 'Test porridge',
+      notes: 'At home',
+      items: const [
+        FoodItem(
+          name: 'Oats',
+          quantity: 60,
+          quantityUnit: 'g',
+          nutrients: {
+            Nutrient.kcal: 228,
+            Nutrient.protein: 8,
+            Nutrient.fibre: 6,
+          },
+        ),
+        FoodItem(name: 'Milk', quantity: 200, quantityUnit: 'ml'),
+      ],
+    );
+
+    Future<List<Meal>> meals(AppServices services) =>
+        services.database.select(services.database.meals).get();
+    Future<List<MealItem>> items(AppServices services) =>
+        services.database.select(services.database.mealItems).get();
+
+    Finder field(String label) => find.widgetWithText(TextField, label);
+
+    testWidgets('AC-01.7 the detail view of a meal shows its items, their '
+        'values and the totals', (tester) async {
+      final services = testServices();
+      await eat(services);
+
+      await openDetail(tester, services);
+
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Date',
+        today,
+        'Time',
+        '08:00',
+        'Meal type',
+        'Breakfast',
+        'Name',
+        'Test porridge',
+        'Food items',
+        'Oats',
+        '60 g\n228 kcal · Protein 8.0 g · Fibre 6.0 g',
+        'Milk',
+        '200 ml',
+        'Total',
+        'Calories',
+        '228 kcal (incomplete)',
+        'Protein',
+        '8.0 g (incomplete)',
+        'Carbohydrates',
+        '— (not recorded)',
+        'Fat',
+        '— (not recorded)',
+        'Fibre',
+        '6.0 g (incomplete)',
+        'Notes',
+        'At home',
+        'Edit',
+        'Delete',
+        'Meal',
+      ]);
+    });
+
+    testWidgets('AC-26.1 a meal can be changed, with items added, changed and '
+        'removed, and shows the new values everywhere', (tester) async {
+      final services = testServices();
+      final saved = await eat(services);
+      await openDetail(tester, services);
+      await press(tester, editButton);
+
+      final form = find.byType(MealForm);
+      for (final text in [
+        today,
+        '08:00',
+        'Test porridge',
+        'At home',
+        'Oats',
+        'Milk',
+      ]) {
+        expect(
+          find.descendant(of: form, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Breakfast'))
+            .selected,
+        isTrue,
+      );
+
+      await press(tester, find.widgetWithText(ChoiceChip, 'Snack'));
+      await tester.enterText(field('Name (optional)'), '');
+      // Change the first item, remove the second and add another.
+      await press(tester, find.text('Oats'));
+      await tester.enterText(field('Calories (kcal)'), '300');
+      await press(tester, find.widgetWithText(FilledButton, 'Update item'));
+      await press(tester, find.byTooltip('Remove food item').last);
+      await press(tester, find.widgetWithText(OutlinedButton, 'Add food item'));
+      await tester.enterText(field('Name'), 'Honey');
+      await tester.enterText(field('Quantity'), '10');
+      await tester.enterText(field('Unit'), 'g');
+      await tester.enterText(field('Calories (kcal)'), '30');
+      await press(tester, find.widgetWithText(FilledButton, 'Add item'));
+      await press(tester, saveButton);
+
+      expect(form, findsNothing);
+      expect(inDetail('Snack'), findsOneWidget);
+      expect(inDetail('Test porridge'), findsNothing);
+      expect(inDetail('Milk'), findsNothing);
+      expect(inDetail('Honey'), findsOneWidget);
+      expect(inDetail('330 kcal'), findsOneWidget);
+      await back(tester);
+      expect(textsIn<TimelineList>(tester), [
+        'Meal',
+        'Snack · 330 kcal\n'
+            'Carbs — · Protein 8.0 g (incomplete) · Fat —',
+        '08:00',
+      ]);
+      final after = (await meals(services)).single;
+      expect(after.id, saved.meal.id);
+      expect(after.occurredAtUtc, saved.meal.occurredAtUtc);
+      expect(
+        [for (final item in await items(services)) item.name],
+        ['Oats', 'Honey'],
+      );
+    });
+
+    testWidgets(
+      'AC-26.2 a meal is deleted, with its items, only after "Delete" '
+      'in the dialog',
+      (tester) async {
+        final services = testServices();
+        final saved = await eat(services);
+        await openDetail(tester, services);
+
+        await press(tester, deleteButton);
+        await press(tester, dialogButton(Strings.cancel));
+        expect(await meals(services), [saved.meal]);
+        expect(await items(services), saved.items);
+
+        await press(tester, deleteButton);
+        await press(tester, dialogButton(Strings.delete));
+        expect(find.byType(EntryDetailScreen), findsNothing);
+        expect(await meals(services), isEmpty);
+        expect(await items(services), isEmpty);
+        expect(find.text(Strings.nothingLogged), findsOneWidget);
+      },
+    );
+
+    testWidgets('AC-26.2 a failed delete of a meal keeps it', (tester) async {
+      late FakeMealRepository meal;
+      final services = testServices(
+        meal: (database, clock) => meal = FakeMealRepository(database, clock),
+      );
+      final saved = await eat(services);
+      await openDetail(tester, services);
+      meal.failing = true;
+
+      await press(tester, deleteButton);
+      await press(tester, dialogButton(Strings.delete));
+
+      expect(find.text(Strings.deleteFailed), findsOneWidget);
+      expect(await meals(services), [saved.meal]);
+      expect(await items(services), saved.items);
     });
   });
 

@@ -345,3 +345,55 @@ class EntryPickerField extends StatelessWidget {
     );
   }
 }
+
+/// One of a few choices, each shown as a button.
+class EntryChoiceField extends StatelessWidget {
+  const EntryChoiceField({
+    super.key,
+    required this.label,
+    required this.choices,
+    required this.selected,
+    required this.onSelected,
+    this.errorText,
+  });
+
+  final String label;
+
+  /// The stored value of each choice, and the name shown for it.
+  final Map<String, String> choices;
+
+  /// The stored value of the choice made, or null.
+  final String? selected;
+
+  /// Null while the choices are off.
+  final void Function(String value, bool selected)? onSelected;
+
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final onSelected = this.onSelected;
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        errorText: errorText,
+        errorMaxLines: 3,
+        border: const OutlineInputBorder(),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final MapEntry(key: value, value: name) in choices.entries)
+            ChoiceChip(
+              label: Text(name),
+              selected: value == selected,
+              onSelected: onSelected == null
+                  ? null
+                  : (nowSelected) => onSelected(value, nowSelected),
+            ),
+        ],
+      ),
+    );
+  }
+}

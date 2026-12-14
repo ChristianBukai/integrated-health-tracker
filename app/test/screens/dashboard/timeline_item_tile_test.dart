@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/models/timeline_item.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_item_tile.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
@@ -199,6 +200,137 @@ void main() {
       await showTile(tester, await supplement(amount: amount, unit: unit));
       expect(find.text(shown), findsOneWidget);
     }
+  });
+
+  FoodItem food([Map<Nutrient, double> nutrients = const {}]) => FoodItem(
+    name: 'Test food',
+    quantity: 1,
+    quantityUnit: 'piece',
+    nutrients: nutrients,
+  );
+
+  Future<MealTimelineItem> meal(
+    List<FoodItem> items, {
+    String? mealType,
+    String? name,
+  }) async => MealTimelineItem(
+    await testServices().meal.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 7, 30),
+      items: items,
+      mealType: mealType,
+      name: name,
+    ),
+  );
+
+  /// The breakfast of the test day of DESIGN §17.4.
+  List<FoodItem> breakfast() => [
+    food({
+      Nutrient.kcal: 228,
+      Nutrient.protein: 8.0,
+      Nutrient.carbs: 40.0,
+      Nutrient.fat: 4.0,
+    }),
+    food({
+      Nutrient.kcal: 92,
+      Nutrient.protein: 6.6,
+      Nutrient.carbs: 9.6,
+      Nutrient.fat: 3.0,
+    }),
+  ];
+
+  testWidgets('AC-01.4 AC-10.7 a meal shows its type, local time, name, total '
+      'kcal and macros', (tester) async {
+    await showTile(
+      tester,
+      await meal(breakfast(), mealType: 'breakfast', name: 'Porridge'),
+    );
+
+    expect(find.text('Meal'), findsOneWidget);
+    expect(find.text('07:30'), findsOneWidget);
+    expect(
+      find.text(
+        'Porridge · 320 kcal\nCarbs 49.6 g · Protein 14.6 g · Fat 7.0 g',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.restaurant), findsOneWidget);
+  });
+
+  testWidgets('AC-10.7 a meal without a name shows its meal type, and one with '
+      'neither only its figures', (tester) async {
+    await showTile(tester, await meal(breakfast(), mealType: 'breakfast'));
+    expect(find.textContaining('Breakfast · 320 kcal'), findsOneWidget);
+
+    await showTile(tester, await meal(breakfast()));
+    expect(
+      find.text('320 kcal\nCarbs 49.6 g · Protein 14.6 g · Fat 7.0 g'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('AC-10.6 AC-10.7 on the timeline, a total is marked incomplete, '
+      'and one that was never recorded is a dash, not 0', (tester) async {
+    await showTile(
+      tester,
+      await meal([
+        food({Nutrient.kcal: 248, Nutrient.carbs: 0}),
+        food({Nutrient.carbs: 6}),
+      ], name: 'Lunch box'),
+    );
+
+    expect(
+      find.text(
+        'Lunch box · 248 kcal (incomplete)\n'
+        'Carbs 6.0 g · Protein — · Fat —',
+      ),
+      findsOneWidget,
+    );
+
+    await showTile(tester, await meal([food()]));
+    expect(find.text('— kcal\nCarbs — · Protein — · Fat —'), findsOneWidget);
+  });
+
+  testWidgets('AC-10.7 totals are rounded only when shown, a half going up', (
+    tester,
+  ) async {
+    // Added as binary numbers, 1.3 + 0.95 falls just short of 2.25, and
+    // 0.25 + 0.25 is exactly a half of a kilocalorie.
+    await showTile(
+      tester,
+      await meal([
+        food({Nutrient.kcal: 0.25, Nutrient.carbs: 1.3, Nutrient.fat: 0.04}),
+        food({Nutrient.kcal: 0.25, Nutrient.carbs: 0.95, Nutrient.fat: 0.04}),
+      ]),
+    );
+
+    expect(find.textContaining('1 kcal\nCarbs 2.3 g'), findsOneWidget);
+    // Not 0.0, as rounding each item first would give.
+    expect(find.textContaining('Fat 0.1 g'), findsOneWidget);
+  });
+
+  testWidgets('the longest meal name and large figures fit an iPhone 16 Pro '
+      'with large text', (tester) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    // Anything that does not fit fails the test by itself.
+    await showTile(
+      tester,
+      await meal([
+        food({
+          Nutrient.kcal: 5000,
+          Nutrient.protein: 1000,
+          Nutrient.carbs: 1000,
+          Nutrient.fat: 1000,
+        }),
+        food(),
+      ], name: 'n' * 100),
+    );
+
+    expect(find.byType(TimelineItemTile), findsOneWidget);
   });
 
   testWidgets('the longest names fit an iPhone 16 Pro with large text', (
