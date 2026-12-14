@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
+import 'package:integrated_health_tracker/platform/healthkit_adapter.dart';
 import 'package:integrated_health_tracker/screens/dashboard/nutrition_review_screen.dart';
 import 'package:integrated_health_tracker/screens/dashboard/overview_panel.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
+import '../../test_support/fake_healthkit_adapter.dart';
+import '../../test_support/fixed_clock.dart';
 import '../../test_support/fixtures.dart';
 import '../../test_support/test_app.dart';
 
@@ -90,6 +93,7 @@ void main() {
       '35.0 / 70.0 g',
       'Water',
       '0 / 2,000 ml',
+      'No glucose data available',
     ]);
   });
 
@@ -206,6 +210,84 @@ void main() {
     expect(figures(tester).last, '750 / 2,000 ml');
   });
 
+  // All readings are invented. The clock stands at 17:00 UTC, which is 18:00
+  // in Bratislava.
+  group('the glucose line', () {
+    GlucoseSample reading(int day, int hourUtc, int minute) => fakeSample(
+      'r-$day-$hourUtc-$minute',
+      DateTime.utc(2026, 3, day, hourUtc, minute),
+    );
+
+    testWidgets('AC-02.4 AC-07.1 says when glucose was last updated and when '
+        'the newest reading was taken, and follows a new update', (
+      tester,
+    ) async {
+      final clock = FixedClock(nowUtc: DateTime.utc(2026, 3, 10, 13, 5));
+      final services = testServices(clock: clock);
+      await services.glucose.importReadings([reading(10, 10, 2)]);
+      await services.glucose.recordSuccess();
+
+      await pumpApp(tester, services);
+
+      expect(
+        overview(tester).last,
+        'Last updated 14:05 · newest reading 11:02',
+      );
+
+      clock.nowUtc = DateTime.utc(2026, 3, 10, 16, 30);
+      await services.glucose.importReadings([reading(10, 15, 45)]);
+      await services.glucose.recordSuccess();
+      await tester.pumpAndSettle();
+
+      expect(
+        overview(tester).last,
+        'Last updated 17:30 · newest reading 16:45',
+      );
+    });
+
+    testWidgets('AC-02.4 a time from an earlier day is given with its date, on '
+        'every day of the dashboard', (tester) async {
+      final services = testServices(
+        clock: FixedClock(nowUtc: DateTime.utc(2026, 3, 9, 20)),
+      );
+      await services.glucose.importReadings([reading(9, 19, 30)]);
+      await services.glucose.recordSuccess();
+      (services.clock as FixedClock).nowUtc = DateTime.utc(2026, 3, 10, 7);
+      const line =
+          'Last updated Mon, 9 Mar 2026, 21:00 · '
+          'newest reading Mon, 9 Mar 2026, 20:30';
+
+      await pumpApp(tester, services);
+      expect(overview(tester).last, line);
+
+      await press(tester, find.byTooltip(Strings.previousDay));
+      expect(overview(tester).last, line);
+    });
+
+    testWidgets('AC-02.4 AC-07.6 without any glucose data it says so, also '
+        'after an update that brought nothing', (tester) async {
+      final services = testServices();
+      await pumpApp(tester, services);
+      expect(overview(tester).last, 'No glucose data available');
+
+      await services.glucose.recordSuccess();
+      await tester.pumpAndSettle();
+
+      expect(overview(tester).last, 'No glucose data available');
+    });
+
+    testWidgets('AC-02.4 readings left by a first import that stopped are not '
+        'called updated', (tester) async {
+      final services = testServices();
+      await services.glucose.importReadings([reading(10, 10, 2)]);
+      await services.glucose.recordFailure('synthetic failure');
+
+      await pumpApp(tester, services);
+
+      expect(overview(tester).last, 'Newest reading 11:02');
+    });
+  });
+
   testWidgets('AC-02.6 figures over a target look like any other: numbers '
       'only, with no colour or word of their own', (tester) async {
     final services = testServices();
@@ -226,6 +308,7 @@ void main() {
       '— / 70.0 g',
       'Water',
       '3,000 / 2,000 ml',
+      'No glucose data available',
     ]);
     Finder within(Type type) => find.descendant(
       of: find.byType(OverviewPanel),

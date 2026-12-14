@@ -13,13 +13,14 @@ import '../entry_forms/sleep_form.dart';
 import '../entry_forms/supplement_form.dart';
 import '../entry_forms/water_form.dart';
 import '../entry_forms/weight_form.dart';
+import '../glucose/glucose_day_chart.dart';
 import 'date_header.dart';
 import 'nutrition_review_screen.dart';
 import 'overview_panel.dart';
 import 'timeline_list.dart';
 
-/// The Today tab: one day's overview and its records on a timeline, starting
-/// with today (FR-01, FR-07).
+/// The Today tab: one day's overview, its glucose graph and its records on a
+/// timeline, starting with today (FR-01, FR-07, FR-20).
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -128,6 +129,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: OverviewPanel(
                       localDate: localDateOf(day),
                       onTap: _openReview,
+                    ),
+                  ),
+                  // Glucose is a graph above the timeline, never one row per
+                  // reading (FR-20). A day without readings has none.
+                  SliverToBoxAdapter(
+                    child: DayReadingsBuilder(
+                      localDate: localDateOf(day),
+                      builder: (context, readings) => readings.isEmpty
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                              child: GlucoseDayChart(readings: readings),
+                            ),
                     ),
                   ),
                   StreamBuilder<List<TimelineItem>>(

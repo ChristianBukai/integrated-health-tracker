@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
@@ -15,9 +16,11 @@ import 'package:integrated_health_tracker/screens/entry_forms/sleep_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/supplement_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/water_form.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/weight_form.dart';
+import 'package:integrated_health_tracker/screens/glucose/glucose_day_chart.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
+import '../../test_support/fake_healthkit_adapter.dart';
 import '../../test_support/fake_record_repositories.dart';
 import '../../test_support/fake_water_repository.dart';
 import '../../test_support/fixed_clock.dart';
@@ -1363,6 +1366,80 @@ void main() {
 
       expect(find.text(Strings.deleteFailed), findsOneWidget);
       expect(await rows(services), [saved]);
+    });
+  });
+
+  group('an imported glucose reading', () {
+    /// Opens the app on a day with one invented reading of 91 mg/dL at 08:00,
+    /// taps it on the graph and opens its detail.
+    Future<AppServices> openReading(
+      WidgetTester tester, {
+      String? glucoseUnit,
+    }) async {
+      final services = testServices();
+      await services.glucose.importReadings([
+        fakeSample('one', DateTime.utc(2026, 3, 10, 7), mgPerDl: 91),
+      ]);
+      await services.settings.update(glucoseUnit: glucoseUnit);
+      await pumpApp(tester, services);
+      final rect = tester.getRect(find.byType(LineChart));
+      const left = GlucoseDayChart.valueAxisWidth;
+      await tester.tapAt(
+        Offset(rect.left + left + (rect.width - left) * 8 / 24, rect.center.dy),
+      );
+      await tester.pumpAndSettle();
+      await press(tester, find.byIcon(Icons.chevron_right).last);
+      return services;
+    }
+
+    Finder onReading(Finder finder) => find.descendant(
+      of: find.byType(GlucoseReadingDetailScreen),
+      matching: finder,
+    );
+
+    testWidgets('AC-06.5 AC-26.4 shows what is stored, and offers no Edit and '
+        'no Delete', (tester) async {
+      await openReading(tester);
+
+      for (final text in [
+        'Glucose reading',
+        today,
+        '08:00',
+        '91 mg/dL',
+        'Dexcom G6',
+        'Imported from Apple Health',
+      ]) {
+        expect(onReading(find.text(text)), findsOneWidget);
+      }
+      expect(onReading(find.text(Strings.edit)), findsNothing);
+      expect(onReading(find.text(Strings.delete)), findsNothing);
+      // The way back is the only button.
+      expect(onReading(find.bySubtype<FilledButton>()), findsNothing);
+      expect(onReading(find.bySubtype<OutlinedButton>()), findsNothing);
+      expect(onReading(find.bySubtype<TextButton>()), findsNothing);
+      expect(onReading(find.byType(IconButton)), findsOneWidget);
+      expect(onReading(find.byType(BackButton)), findsOneWidget);
+      expect(onReading(find.byType(TextField)), findsNothing);
+    });
+
+    testWidgets('AC-26.4 the graph and the value on it offer no Edit and no '
+        'Delete either', (tester) async {
+      await openReading(tester);
+      await back(tester);
+
+      expect(find.text('91 mg/dL'), findsOneWidget);
+      expect(find.text(Strings.edit), findsNothing);
+      expect(find.text(Strings.delete), findsNothing);
+      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+      expect(find.byIcon(Icons.delete_outline), findsNothing);
+    });
+
+    testWidgets('AC-08.4 the reading is shown in the chosen unit', (
+      tester,
+    ) async {
+      await openReading(tester, glucoseUnit: 'mmol_l');
+
+      expect(onReading(find.text('5.1 mmol/L')), findsOneWidget);
     });
   });
 }

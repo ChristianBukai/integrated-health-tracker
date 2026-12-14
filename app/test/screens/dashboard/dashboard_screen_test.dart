@@ -3,12 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/screens/dashboard/dashboard_screen.dart';
 import 'package:integrated_health_tracker/screens/dashboard/date_header.dart';
 import 'package:integrated_health_tracker/screens/dashboard/overview_panel.dart';
+import 'package:integrated_health_tracker/screens/dashboard/timeline_item_tile.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
 import 'package:integrated_health_tracker/screens/entry_detail/entry_detail_screen.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
+import 'package:integrated_health_tracker/screens/glucose/glucose_day_chart.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
+import '../../test_support/fake_healthkit_adapter.dart';
 import '../../test_support/fixed_clock.dart';
 import '../../test_support/test_app.dart';
 
@@ -340,6 +343,52 @@ void main() {
       '500 ml',
       '12:00',
     ]);
+  });
+
+  testWidgets('AC-01.8 glucose is a graph above the timeline, marked as '
+      'imported in words, not one row per reading', (tester) async {
+    final services = testServices();
+    // Three invented readings of this morning, and one record by hand.
+    await services.glucose.importReadings([
+      for (final minute in [0, 5, 10])
+        fakeSample('r-$minute', DateTime.utc(2026, 3, 10, 7, minute)),
+    ]);
+    await drink(services, 10, 8, 250);
+
+    await pumpApp(tester, services);
+
+    final graph = find.byType(GlucoseDayChart);
+    expect(graph, findsOneWidget);
+    expect(
+      find.descendant(
+        of: graph,
+        matching: find.text('Imported from Apple Health'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getBottomLeft(graph).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(TimelineItemTile)).dy),
+    );
+    expect(textsIn<TimelineList>(tester), ['Water', '250 ml', '08:00']);
+  });
+
+  testWidgets('AC-01.8 the graph follows the day shown, and a day without '
+      'readings has none', (tester) async {
+    final services = testServices();
+    await services.glucose.importReadings([
+      fakeSample('yesterday', DateTime.utc(2026, 3, 9, 7)),
+    ]);
+
+    await pumpApp(tester, services);
+    expect(find.byType(GlucoseDayChart), findsNothing);
+    // Readings are not records: the timeline is still empty.
+    expect(find.text(Strings.nothingLogged), findsOneWidget);
+
+    await previousDay(tester);
+
+    expect(find.byType(GlucoseDayChart), findsOneWidget);
+    expect(find.text(Strings.nothingLogged), findsOneWidget);
   });
 
   testWidgets('the dashboard fits an iPhone 16 Pro with large text', (

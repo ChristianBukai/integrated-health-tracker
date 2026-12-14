@@ -14,6 +14,7 @@ abstract final class Strings {
 
   // Bottom navigation bar and screen titles.
   static const tabToday = 'Today';
+  static const tabGlucose = 'Glucose';
   static const tabSummaries = 'Summaries';
   static const tabSettings = 'Settings';
 
@@ -432,4 +433,45 @@ abstract final class Strings {
       'Security, Health, $appTitle. Or open the Health app, tap your picture, '
       'then Apps.';
   static const connect = 'Connect';
+
+  // Glucose: the day graph, one reading, the Glucose tab and the line in the
+  // overview. Numbers and times only: nothing rates or interprets a reading
+  // (AC-08.5), and no text claims to know whether reading is allowed
+  // (AC-07.6).
+  static const importedFromAppleHealth = 'Imported from Apple Health';
+  static const glucoseReadingTitle = 'Glucose reading';
+  static const sourceName = 'Source';
+
+  /// The heading of the graph, for example "Glucose (mg/dL)".
+  static String glucoseGraphTitle(String unit) => '$glucoseUnitLabel ($unit)';
+
+  /// What VoiceOver says for the graph.
+  static String glucoseGraphDescription(int readings) =>
+      'Glucose graph from midnight to midnight. Readings: '
+      '${NumberFormat('#,##0', 'en_US').format(readings)}';
+  static const tapGraph = 'Tap the graph to see a reading.';
+
+  /// A time of day on the graph's time axis, where the end of the day is
+  /// "24:00".
+  static String hourOfDay(int hour) => '${hour.toString().padLeft(2, '0')}:00';
+
+  /// When glucose was last updated and when the newest stored reading was
+  /// taken, for example "Last updated 14:05 · newest reading 11:02". Either
+  /// may be missing.
+  static String glucoseStatus({String? lastUpdated, String? newestReading}) =>
+      details([
+        if (lastUpdated != null) 'Last updated $lastUpdated',
+        if (newestReading != null)
+          '${lastUpdated == null ? 'Newest' : 'newest'} reading '
+              '$newestReading',
+      ]);
+  static const noGlucoseData = 'No glucose data available';
+  static const noGlucoseExplanation =
+      'There may be no readings yet, or reading Apple Health may not be '
+      'allowed.';
+  static const noReadingsThisDay = 'No glucose readings on this day.';
+  static const glucoseDelayNote =
+      'Dexcom data in Apple Health may be delayed by up to three hours.';
+  static const refresh = 'Refresh';
+  static const refreshing = 'Updating glucose data.';
 }

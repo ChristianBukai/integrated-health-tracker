@@ -9,6 +9,7 @@ import '../../services/timeline_service.dart';
 import '../../services/units_formatter.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
+import '../glucose/glucose_screen.dart';
 
 /// What one day's records add up to, with the targets in effect that day.
 typedef DayFigures = ({
@@ -89,8 +90,9 @@ class _DayFiguresBuilderState extends State<DayFiguresBuilder> {
 }
 
 /// The short overview of a day at the top of the dashboard: energy, the three
-/// macronutrients and water, each against its target if the user set one
-/// (FR-07). Tapping it opens the nutrition review.
+/// macronutrients and water, each against its target if the user set one, and
+/// how up to date the glucose data is (FR-07). Tapping it opens the nutrition
+/// review.
 ///
 /// It shows numbers only: no colour or wording rates them (AC-02.6).
 class OverviewPanel extends StatelessWidget {
@@ -153,6 +155,18 @@ class OverviewPanel extends StatelessWidget {
                                   figures.waterMl,
                                   figures.targets.waterMl,
                                   UnitsScope.of(context).water,
+                                ),
+                              ),
+                              // The same whatever day is shown: it is about
+                              // the data as a whole.
+                              GlucoseStatusBuilder(
+                                builder: (context, status) => Text(
+                                  status.newestReadingAtUtc == null
+                                      ? Strings.noGlucoseData
+                                      : glucoseStatusText(
+                                          status,
+                                          ServicesScope.of(context).clock,
+                                        ),
                                 ),
                               ),
                             ],

@@ -36,11 +36,22 @@ class GlucoseSyncService {
   /// Whether there is an Apple Health to connect to (iOS only).
   bool get isAvailable => _adapter.isAvailable;
 
+  /// True while iOS is being asked for permission.
+  bool get isAskingForAccess => _isAsking;
+  bool _isAsking = false;
+
   /// Asks iOS for permission to read blood glucose, and nothing else.
   ///
   /// True means only that the request finished, not that reading was allowed.
   /// False means it did not finish, or there is no Apple Health.
-  Future<bool> requestReadAccess() => _adapter.requestReadAccess();
+  Future<bool> requestReadAccess() async {
+    _isAsking = true;
+    try {
+      return await _adapter.requestReadAccess();
+    } finally {
+      _isAsking = false;
+    }
+  }
 
   /// Imports the readings of the last 90 days and returns how many were new.
   ///

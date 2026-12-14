@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../data/database.dart';
 import '../../data/repositories/repository_support.dart';
 import '../../models/nutrient_totals.dart';
 import '../../models/timeline_item.dart';
+import '../../services/record_time.dart';
 import '../../services/units_formatter.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
@@ -13,6 +15,47 @@ import '../entry_forms/sleep_form.dart';
 import '../entry_forms/supplement_form.dart';
 import '../entry_forms/water_form.dart';
 import '../entry_forms/weight_form.dart';
+
+/// One imported glucose reading with everything worth showing about it. It is
+/// read-only: there is no way from here to change or delete it (FR-22,
+/// AC-26.4).
+class GlucoseReadingDetailScreen extends StatelessWidget {
+  const GlucoseReadingDetailScreen({super.key, required this.reading});
+
+  final GlucoseReading reading;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = wallTimeOf(reading.occurredAtUtc, reading.utcOffsetMin);
+    return Scaffold(
+      appBar: AppBar(title: const Text(Strings.glucoseReadingTitle)),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Field(Strings.dateLabel, Strings.day(time)),
+              _Field(Strings.timeLabel, Strings.timeOfDay(time)),
+              _Field(
+                Strings.glucoseUnitLabel,
+                UnitsFormatter.glucose(
+                  reading.valueMgDl,
+                  UnitsScope.of(context).glucose,
+                ),
+              ),
+              _Field(Strings.sourceName, reading.sourceName),
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(Strings.importedFromAppleHealth),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// One record with everything stored about it (FR-09). From here it can be
 /// changed (FR-53) or, after a confirmation, deleted (FR-54).

@@ -39,6 +39,9 @@ class FakeHealthKitAdapter implements HealthKitAdapter {
   /// Thrown by a request for access, as the plug-in can.
   Object? requestError;
 
+  /// Waited for in a request for access, to leave the iOS sheet open.
+  Future<void>? holdRequest;
+
   /// Set to a number to make that read and all later ones fail, counting from
   /// the first read of all. Null lets every read succeed.
   int? failFromRead;
@@ -50,6 +53,7 @@ class FakeHealthKitAdapter implements HealthKitAdapter {
   Future<bool> requestReadAccess() async {
     accessRequests++;
     readsAtLastRequest = reads.length;
+    await holdRequest;
     if (requestError case final error?) throw error;
     return isAvailable && requestFinishes;
   }
