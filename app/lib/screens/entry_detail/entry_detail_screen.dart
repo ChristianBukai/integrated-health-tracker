@@ -260,7 +260,8 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                     _Field(dateLabel, Strings.day(item.time)),
                     _Field(timeLabel, Strings.timeOfDay(item.time)),
                     for (final (label, value) in fields) _Field(label, value),
-                    if (item is MealTimelineItem) ..._foods(item.foods),
+                    if (item is MealTimelineItem)
+                      ..._foods(item.entry.meal.name, item.foods),
                     if (notes != null) _Field(Strings.notesLabel, notes),
                     Padding(
                       padding: const EdgeInsets.all(16),
@@ -292,22 +293,36 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
     );
   }
 
+  /// Whether [foods] is just the one food that a simple meal is stored as: it
+  /// is named like the meal, and is 1 serving (SPEC §6.3).
+  static bool _isSimpleMeal(String? mealName, List<FoodItem> foods) =>
+      switch (foods) {
+        [final food] =>
+          food.name == mealName &&
+              food.quantity == 1 &&
+              food.quantityUnit == Strings.servingUnit,
+        _ => false,
+      };
+
   /// A meal's food items, each with what was recorded about it, and the
-  /// meal's totals (FR-27).
-  List<Widget> _foods(List<FoodItem> foods) => [
-    const _Heading(Strings.foodItemsTitle),
-    for (final food in foods)
-      _Field(
-        food.name,
-        Strings.lines([
-          Strings.quantity(food.quantity, food.quantityUnit),
-          Strings.details([
-            for (final nutrient in Nutrient.values)
-              if (food.nutrients[nutrient] case final amount?)
-                Strings.namedNutrient(nutrient, amount),
+  /// meal's totals (FR-27). A simple meal has the totals alone: its one food
+  /// would only repeat the meal.
+  List<Widget> _foods(String? mealName, List<FoodItem> foods) => [
+    if (!_isSimpleMeal(mealName, foods)) ...[
+      const _Heading(Strings.foodItemsTitle),
+      for (final food in foods)
+        _Field(
+          food.name,
+          Strings.lines([
+            Strings.quantity(food.quantity, food.quantityUnit),
+            Strings.details([
+              for (final nutrient in Nutrient.values)
+                if (food.nutrients[nutrient] case final amount?)
+                  Strings.namedNutrient(nutrient, amount),
+            ]),
           ]),
-        ]),
-      ),
+        ),
+    ],
     const _Heading(Strings.totalTitle),
     Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),

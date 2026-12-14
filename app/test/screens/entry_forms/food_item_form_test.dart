@@ -181,6 +181,8 @@ void main() {
     for (final (index, label) in [...macroLabels, ...microLabels].indexed) {
       await tester.enterText(field(label), '${index + 1}');
     }
+    // Calories that agree with the macronutrients typed: 4×2 + 4×3 + 9×4.
+    await tester.enterText(field('Calories (kcal)'), '60');
 
     await press(tester, addButton);
 
@@ -189,6 +191,7 @@ void main() {
     expect(added!.quantityUnit, 'cup');
     expect(added!.nutrients, {
       for (final nutrient in Nutrient.values) nutrient: nutrient.index + 1,
+      Nutrient.kcal: 60,
     });
   });
 
@@ -232,6 +235,86 @@ void main() {
     await press(tester, addButton);
 
     expect(added!.nutrients, {Nutrient.kcal: 5000, Nutrient.protein: 1000});
+  });
+
+  testWidgets('AC-10.9 100 kcal and 200 g protein are refused next to the '
+      'calories, and the item is not added', (tester) async {
+    await openForm(tester);
+    await fill(tester);
+    await tester.enterText(field('Calories (kcal)'), '100');
+    await tester.enterText(field('Protein (g)'), '200');
+
+    await press(tester, addButton);
+
+    const message =
+        'Protein, carbs and fat add up to about 800 kcal, which is more than '
+        'the calories.';
+    expect(errorOf(tester, 'Calories (kcal)'), message);
+    expect(errorOf(tester, 'Protein (g)'), isNull);
+    expect(closed, isFalse);
+
+    // The message goes once a value it is about is changed.
+    await tester.enterText(field('Protein (g)'), '20');
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+
+    await press(tester, addButton);
+    expect(added!.nutrients, {Nutrient.kcal: 100, Nutrient.protein: 20});
+  });
+
+  testWidgets('AC-10.10 calories much higher than protein, carbs and fat add '
+      'up to are refused', (tester) async {
+    await openForm(tester);
+    await fill(tester);
+    await tester.enterText(field('Calories (kcal)'), '500');
+    await tester.enterText(field('Protein (g)'), '10');
+    await tester.enterText(field('Carbohydrates (g)'), '10');
+    await tester.enterText(field('Fat (g)'), '2');
+
+    await press(tester, addButton);
+
+    expect(
+      errorOf(tester, 'Calories (kcal)'),
+      'The calories are much higher than the other values add up to (about '
+      '98 kcal).',
+    );
+    expect(closed, isFalse);
+  });
+
+  testWidgets('SPEC 10.1 the limit of a field is checked before the calorie '
+      'check', (tester) async {
+    await openForm(tester);
+    await fill(tester);
+    await tester.enterText(field('Calories (kcal)'), '100');
+    await tester.enterText(field('Protein (g)'), '1001');
+
+    await press(tester, addButton);
+
+    expect(errorOf(tester, 'Calories (kcal)'), isNull);
+    expect(
+      errorOf(tester, 'Protein (g)'),
+      'Enter a value between 0 and 1,000 g.',
+    );
+    expect(closed, isFalse);
+  });
+
+  testWidgets('AC-26.1 a value left as it was keeps every digit', (
+    tester,
+  ) async {
+    await openForm(
+      tester,
+      item: const FoodItem(
+        name: 'Test food',
+        quantity: 1,
+        quantityUnit: 'piece',
+        nutrients: {Nutrient.iron: 0.1 * 3},
+      ),
+    );
+
+    await press(tester, find.widgetWithText(FilledButton, Strings.updateItem));
+
+    // 0.30000000000000004 is shown as "0.3".
+    expect(added!.nutrients[Nutrient.iron], 0.1 * 3);
   });
 
   testWidgets('SPEC 10.1 a wrong micronutrient is shown even when "More '

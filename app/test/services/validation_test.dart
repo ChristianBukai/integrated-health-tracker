@@ -9,6 +9,8 @@ void main() {
   // The messages are written out here, not taken from Strings, so that a
   // changed wording is noticed (SPEC §10.1: "These messages are exact").
 
+  final rule2Message = startsWith('The calories are much higher');
+
   group('time', () {
     // 18:00 on Tuesday 10 March 2026 in Bratislava (17:00 UTC).
     final clock = FixedClock();
@@ -381,5 +383,141 @@ void main() {
     expect(Validation.mealReminderTimes([480, 480]), times);
     expect(Validation.mealReminderTimes([1, 2, 3, 4, 5, 6, 7]), times);
     expect(Validation.mealReminderTimes([480, 720, 1140]), isNull);
+  });
+
+  group('calorie check', () {
+    const rule1 = 'Protein, carbs and fat add up to about';
+    const rule2 =
+        'The calories are much higher than the other values add up to';
+
+    String? check({
+      double? kcal,
+      double? protein,
+      double? carbs,
+      double? fat,
+      double? fibre,
+    }) => Validation.calorieCheck({
+      Nutrient.kcal: ?kcal,
+      Nutrient.protein: ?protein,
+      Nutrient.carbs: ?carbs,
+      Nutrient.fat: ?fat,
+      Nutrient.fibre: ?fibre,
+    });
+
+    test('AC-10.9 100 kcal and 200 g protein are refused', () {
+      expect(
+        check(kcal: 100, protein: 200),
+        'Protein, carbs and fat add up to about 800 kcal, which is more than '
+        'the calories.',
+      );
+    });
+
+    test('AC-10.9 protein and carbs count 4 kcal per gram and fat 9, over the '
+        'values filled in', () {
+      // 4 x 100 + 4 x 100 + 9 x 100 = 1,700.
+      expect(
+        check(kcal: 1000, protein: 100, carbs: 100, fat: 100),
+        '$rule1 1,700 kcal, which is more than the calories.',
+      );
+      expect(check(kcal: 100, fat: 20), startsWith('$rule1 180 kcal'));
+      expect(check(kcal: 100, carbs: 40), startsWith('$rule1 160 kcal'));
+      // Shown as a whole number, a half going up.
+      expect(check(kcal: 0, fat: 2.5), startsWith('$rule1 23 kcal'));
+      // Fibre is not part of this sum.
+      expect(check(kcal: 100, protein: 30, fibre: 50), isNull);
+    });
+
+    test('AC-10.10 500 kcal, 10 g protein, 10 g carbs and 2 g fat are refused, '
+        'and saved with one of the three left empty', () {
+      expect(
+        check(kcal: 500, protein: 10, carbs: 10, fat: 2),
+        'The calories are much higher than the other values add up to (about '
+        '98 kcal).',
+      );
+      expect(check(kcal: 500, carbs: 10, fat: 2), isNull);
+      expect(check(kcal: 500, protein: 10, fat: 2), isNull);
+      expect(check(kcal: 500, protein: 10, carbs: 10), isNull);
+      // A typed 0 is filled in.
+      expect(check(kcal: 500, protein: 0, carbs: 0, fat: 0), startsWith(rule2));
+    });
+
+    test('AC-10.10 fibre adds 2 kcal per gram to what the calories are '
+        'compared with', () {
+      // 98 + 2 x 176 = 450, and 450 + 50 = 500.
+      expect(
+        check(kcal: 500, protein: 10, carbs: 10, fat: 2, fibre: 176),
+        isNull,
+      );
+      expect(
+        check(kcal: 500, protein: 10, carbs: 10, fat: 2, fibre: 175),
+        '$rule2 (about 448 kcal).',
+      );
+    });
+
+    test('AC-10.11 values exactly on a margin of 20 kcal are accepted', () {
+      // Below 200 kcal the margin is 20 kcal.
+      expect(check(kcal: 100, protein: 30), isNull);
+      expect(check(kcal: 100, protein: 30.1), startsWith(rule1));
+      expect(check(kcal: 100, protein: 10, carbs: 10, fat: 0), isNull);
+      expect(check(kcal: 100.1, protein: 10, carbs: 10, fat: 0), rule2Message);
+    });
+
+    test('AC-10.11 values exactly on a margin of 10 % are accepted', () {
+      // 1,000 kcal: the margin is 100 kcal.
+      expect(check(kcal: 1000, protein: 275), isNull);
+      expect(check(kcal: 1000, protein: 275.1), startsWith(rule1));
+      expect(check(kcal: 1000, protein: 100, carbs: 125, fat: 0), isNull);
+      expect(
+        check(kcal: 1000.2, protein: 100, carbs: 125, fat: 0),
+        startsWith(rule2),
+      );
+    });
+
+    test('AC-10.11 a sum on the margin is accepted although binary arithmetic '
+        'leaves it a hair outside', () {
+      // 4 x 5.3 + 4 x 0.6 + 9 x 0.4 = 27.2, which is 47.2 - 20, but adds up
+      // to 27.200000000000003.
+      expect(check(kcal: 7.2, protein: 5.3, carbs: 0.6, fat: 0.4), isNull);
+    });
+
+    test('AC-10.11 without calories nothing is checked', () {
+      expect(check(protein: 1000, carbs: 1000, fat: 1000), isNull);
+      expect(check(), isNull);
+      expect(check(kcal: 500), isNull);
+    });
+
+    test('AC-10.9 in a list of foods, the first that fails is named', () {
+      FoodItem food(String name, double kcal) => FoodItem(
+        name: name,
+        quantity: 1,
+        quantityUnit: 'piece',
+        nutrients: {Nutrient.kcal: kcal, Nutrient.protein: 50},
+      );
+
+      expect(Validation.foodCalories([food('Oats', 200)]), isNull);
+      expect(
+        Validation.foodCalories([
+          food('Oats', 200),
+          food('Milk', 100),
+          food('Honey', 50),
+        ]),
+        'Milk: $rule1 200 kcal, which is more than the calories.',
+      );
+    });
+
+    test('AC-12.7 targets that need more than the calories are refused', () {
+      // 4 x 200 + 4 x 250 = 1,800, more than 1,500 + 150.
+      expect(
+        check(kcal: 1500, protein: 200, carbs: 250),
+        '$rule1 1,800 kcal, which is more than the calories.',
+      );
+    });
+
+    test('AC-10.11 1,500 kcal with 200 g protein and 200 g carbs is within the '
+        'margin', () {
+      // 1,600 is less than 1,500 + 150. AC-12.7 gives these figures as an
+      // example to refuse, which the rule of SPEC 6.3 does not do.
+      expect(check(kcal: 1500, protein: 200, carbs: 200), isNull);
+    });
   });
 }

@@ -136,9 +136,12 @@ void main() {
     await openTargets(tester, services);
     await press(tester, find.text('More nutrients'));
     final labels = [...mainFields, ...microFields];
+    // A different value for each, and calories that agree with the
+    // macronutrients: 4×2 + 4×3 + 9×4.
+    String valueFor(int index) => index == 0 ? '60' : '${index + 1}';
 
     for (final (index, label) in labels.indexed) {
-      await tester.enterText(field(label), '${index + 1}');
+      await tester.enterText(field(label), valueFor(index));
     }
     await press(tester, saveButton);
 
@@ -151,7 +154,7 @@ void main() {
 
     // The micronutrients are open, because there are targets among them.
     expect(shown(tester), {
-      for (final (index, label) in labels.indexed) label: '${index + 1}',
+      for (final (index, label) in labels.indexed) label: valueFor(index),
     });
   });
 
@@ -279,6 +282,64 @@ void main() {
       findsOneWidget,
     );
     expect(await nutritionRows(services), isEmpty);
+  });
+
+  testWidgets('AC-12.7 targets that need more than the calories are refused, '
+      'and nothing is saved', (tester) async {
+    final services = testServices();
+    await openTargets(tester, services);
+    // 4 × 200 + 4 × 250 = 1,800, more than 1,500 and its margin of 150.
+    await tester.enterText(field('Calories (kcal)'), '1500');
+    await tester.enterText(field('Protein (g)'), '200');
+    await tester.enterText(field('Carbohydrates (g)'), '250');
+    await tester.enterText(field('Water (ml)'), '2000');
+
+    await press(tester, saveButton);
+
+    const refused =
+        'Protein, carbs and fat add up to about 1,800 kcal, which is more '
+        'than the calories.';
+    expect(
+      find.descendant(
+        of: field('Calories (kcal)'),
+        matching: find.text(refused),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(TargetsScreen), findsOneWidget);
+    expect(await nutritionRows(services), isEmpty);
+    expect(await waterRows(services), isEmpty);
+
+    // The message goes once a value it is about is changed.
+    await tester.enterText(field('Carbohydrates (g)'), '200');
+    await tester.pumpAndSettle();
+    expect(find.text(refused), findsNothing);
+    await press(tester, saveButton);
+    expect(await nutritionRows(services), hasLength(3));
+  });
+
+  testWidgets('AC-12.7 the targets shown are checked too, changed or not', (
+    tester,
+  ) async {
+    final services = testServices();
+    // Stored before the check existed.
+    await services.targets.setTargets(
+      nutrition: {Nutrient.kcal: 1500, Nutrient.protein: 500},
+      effectiveFrom: '2026-03-01',
+    );
+    await openTargets(tester, services);
+    await tester.enterText(field('Water (ml)'), '2000');
+
+    await press(tester, saveButton);
+
+    expect(
+      find.text(
+        'Protein, carbs and fat add up to about 2,000 kcal, which is more than '
+        'the calories.',
+      ),
+      findsOneWidget,
+    );
+    expect(await waterRows(services), isEmpty);
   });
 
   testWidgets('AC-25.4 AC-25.5 the screen closes only after the database '

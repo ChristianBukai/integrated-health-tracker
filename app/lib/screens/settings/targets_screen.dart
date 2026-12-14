@@ -37,6 +37,9 @@ class _TargetsScreenState extends State<TargetsScreen>
   String? _waterError;
   final _nutrientErrors = <Nutrient, String>{};
 
+  /// The calorie check's message, shown next to the calories.
+  String? _calorieError;
+
   /// Whether the micronutrients are shown. They are from the start when one of
   /// them has a target.
   bool _showMore = false;
@@ -120,12 +123,24 @@ class _TargetsScreenState extends State<TargetsScreen>
         final error = Validation.target(controller.text);
         if (error != null) _nutrientErrors[nutrient] = error;
       }
+      // The calorie check is of every value shown, changed or not.
+      _calorieError =
+          Validation.calorieCheckNutrients.any(_nutrientErrors.containsKey)
+          ? null
+          : Validation.calorieCheck({
+              for (final nutrient in Validation.calorieCheckNutrients)
+                nutrient: ?Validation.parseNumber(_nutrients[nutrient]!.text),
+            });
       // A message must not stay hidden.
       if (_nutrientErrors.keys.any(Nutrient.micronutrients.contains)) {
         _showMore = true;
       }
     });
-    if (waterError != null || _nutrientErrors.isNotEmpty) return;
+    if (waterError != null ||
+        _nutrientErrors.isNotEmpty ||
+        _calorieError != null) {
+      return;
+    }
 
     final services = ServicesScope.of(context);
     final nutrition = {
@@ -172,11 +187,16 @@ class _TargetsScreenState extends State<TargetsScreen>
   Widget _nutrientField(Nutrient nutrient) => _field(
     controller: _nutrients[nutrient]!,
     label: Strings.nutrientFieldLabel(nutrient),
-    errorText: _nutrientErrors[nutrient],
+    errorText:
+        _nutrientErrors[nutrient] ??
+        (nutrient == Nutrient.kcal ? _calorieError : null),
     onChanged: () {
-      if (_nutrientErrors.containsKey(nutrient)) {
-        setState(() => _nutrientErrors.remove(nutrient));
-      }
+      setState(() {
+        _nutrientErrors.remove(nutrient);
+        if (Validation.calorieCheckNutrients.contains(nutrient)) {
+          _calorieError = null;
+        }
+      });
     },
   );
 

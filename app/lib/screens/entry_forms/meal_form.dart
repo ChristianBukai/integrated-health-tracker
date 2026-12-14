@@ -12,11 +12,16 @@ import 'entry_form_fields.dart';
 import 'food_item_form.dart';
 import 'form_save.dart';
 
-/// Records a meal and its food items (FR-24). With [MealForm.edit] it changes
-/// a saved one instead (FR-53): items can be added, changed and removed.
+/// Records a meal (FR-24). With [MealForm.edit] it changes a saved one instead
+/// (FR-53).
+///
+/// A new meal, and one with a single food item, is a simple meal (SPEC §6.3):
+/// its name and its nutrition values are typed on this form, and it is stored
+/// as one food item. A meal with two or more items shows the list of its foods
+/// instead, where items can be added, changed and removed.
 ///
 /// A new meal can be filled from a saved meal and a number of servings
-/// (FR-29). Either form can also save its foods as a saved meal (FR-28).
+/// (FR-29). Either form can also be saved as a saved meal (FR-28).
 ///
 /// The meal is not stored until Save, which saves it and all its items
 /// together.
@@ -49,9 +54,26 @@ class _MealFormState extends State<MealForm>
   /// Nothing is chosen for the user.
   String? _mealType;
 
-  /// The food items. Those from a saved meal are kept as they were saved
+  /// Whether the form shows a list of foods, not the values of a simple meal.
+  /// It is decided by what the form is filled with, and does not change while
+  /// foods are added or removed.
+  bool _isList = false;
+
+  /// The list's food items. Those from a saved meal are kept as they were saved
   /// there, and are multiplied by the servings when shown and saved.
   final _foods = <({FoodItem item, bool fromSavedMeal})>[];
+
+  /// The nutrition values of a simple meal. With a saved meal, one serving.
+  final _nutrients = NutrientInputs();
+
+  /// The food a simple meal was filled with: its quantity and unit are kept.
+  FoodItem? _storedFood;
+
+  /// Whether [_storedFood] is from a saved meal, to multiply by the servings.
+  bool _storedFoodFromSavedMeal = false;
+
+  /// The name the record being edited has of its own, if any.
+  String? _storedName;
 
   /// The name that was taken over from a saved meal.
   String? _nameFromSavedMeal;
@@ -73,34 +95,59 @@ class _MealFormState extends State<MealForm>
       notes: entry.meal.notes,
     );
     _mealType = entry.meal.mealType;
-    _name.text = entry.meal.name ?? '';
-    _foods.addAll([
-      for (final row in entry.items)
-        (item: FoodItem.fromRow(row), fromSavedMeal: false),
-    ]);
+    final foods = [for (final row in entry.items) FoodItem.fromRow(row)];
+    if (foods.length == 1) {
+      final food = _storedFood = foods.single;
+      _storedName = entry.meal.name;
+      _name.text = entry.meal.name ?? food.name;
+      _nutrients.fill(food.nutrients);
+    } else {
+      _isList = true;
+      _name.text = entry.meal.name ?? '';
+      _foods.addAll([
+        for (final food in foods) (item: food, fromSavedMeal: false),
+      ]);
+    }
   }
 
   @override
   void dispose() {
     _name.dispose();
     _servings.dispose();
+    _nutrients.dispose();
     super.dispose();
   }
 
-  bool get _usesSavedMeal => _foods.any((food) => food.fromSavedMeal);
+  bool get _usesSavedMeal => _isList
+      ? _foods.any((food) => food.fromSavedMeal)
+      : _storedFoodFromSavedMeal;
 
-  /// The food items as they are shown, and as they would be saved. While the
-  /// servings are not a usable number, they are shown as for one serving, and
+  /// Only an earlier meal with a list of foods may be without a name.
+  bool get _nameRequired => widget.meal == null || !_isList;
+
+  /// The one food of a simple meal, for one serving.
+  FoodItem get _simpleFood => simpleMealFood(
+    name: _name.text,
+    nutrients: _nutrients.values,
+    stored: _storedFood,
+    storedName: _storedName,
+  );
+
+  /// The food items as they would be saved, and as the list shows them. While
+  /// the servings are not a usable number, they are as for one serving, and
   /// Save says what is wrong.
   List<FoodItem> get _shownFoods {
     final servings = Validation.servings(_servings.text) == null
         ? Validation.parseNumber(_servings.text)!
         : 1.0;
+    FoodItem scaled(FoodItem food) =>
+        NutritionCalculator.scale([food], servings).single;
+    if (!_isList) {
+      return [_usesSavedMeal ? scaled(_simpleFood) : _simpleFood];
+    }
     return [
       for (final food in _foods)
-        food.fromSavedMeal
-            ? NutritionCalculator.scale([food.item], servings).single
-            : food.item,
+        food.fromSavedMeal ? scaled(food.item) : food.item,
     ];
   }
 
@@ -143,9 +190,17 @@ class _MealFormState extends State<MealForm>
     );
     if (picked == null || !mounted) return;
     setState(() {
-      _foods.addAll([
-        for (final item in picked.foods) (item: item, fromSavedMeal: true),
-      ]);
+      final foods = picked.foods;
+      if (foods.length == 1) {
+        _storedFood = foods.single;
+        _storedFoodFromSavedMeal = true;
+        _nutrients.fill(foods.single.nutrients);
+      } else {
+        _isList = true;
+        _foods.addAll([
+          for (final item in foods) (item: item, fromSavedMeal: true),
+        ]);
+      }
       _servings.text = '1';
       // A name the user typed stays.
       if (_name.text.trim().isEmpty || _name.text == _nameFromSavedMeal) {
@@ -157,34 +212,81 @@ class _MealFormState extends State<MealForm>
     });
   }
 
+  void _removeItem(int index) => setState(() {
+    _foods.removeAt(index);
+    _servingsError = null;
+    // A new meal with no food left is a simple meal again.
+    if (widget.meal == null && _foods.isEmpty) {
+      _isList = false;
+      _itemsError = null;
+      _servings.clear();
+    }
+  });
+
+  /// Whether the name is accepted. Shows the message if not.
+  bool _checkName({required bool required}) {
+    final error = required
+        ? Validation.requiredName(_name.text)
+        : Validation.optionalName(_name.text);
+    setState(() => _nameError = error);
+    return error == null;
+  }
+
+  /// A message about [food], with its name where the form has a list of foods.
+  String _about(FoodItem food, String message) =>
+      _isList ? Strings.foodProblem(food.name, message) : message;
+
   /// The food items to save, or null after showing what is wrong with them.
   List<FoodItem>? _checkedFoods() {
     final foods = _shownFoods;
+    var valuesOk = true;
+    String? itemsError;
+    setState(() {
+      // The calorie check is of one serving, before the servings are applied.
+      if (_isList) {
+        itemsError =
+            Validation.mealItemCount(_foods.length) ??
+            Validation.foodCalories([for (final food in _foods) food.item]);
+      } else {
+        valuesOk = _nutrients.check();
+      }
+    });
     String? servingsError;
     if (_usesSavedMeal) {
       servingsError = Validation.servings(_servings.text);
       // Multiplying can take a value over the limit of a food item.
       for (final food in foods) {
-        if (servingsError != null) break;
+        if (servingsError != null || !valuesOk) break;
         final message = Validation.foodValues(food);
-        if (message != null) {
-          servingsError = Strings.foodProblem(food.name, message);
-        }
+        if (message != null) servingsError = _about(food, message);
       }
     }
-    final itemsError = Validation.mealItemCount(foods.length);
     setState(() {
       _servingsError = servingsError;
       _itemsError = itemsError;
     });
-    return servingsError == null && itemsError == null ? foods : null;
+    final ok = valuesOk && servingsError == null && itemsError == null;
+    return ok ? foods : null;
   }
 
-  /// Asks for a name and saves the food items as they are shown (AC-11.1). The
-  /// meal itself is not saved by this.
+  /// Asks for a name and saves the food items as they would be saved in the
+  /// meal (AC-11.1). The meal itself is not saved by this.
   Future<void> _saveAsSavedMeal() async {
+    // A simple meal's food takes the meal's name, so it is needed here too.
+    final nameOk = _isList || _checkName(required: true);
     final foods = _checkedFoods();
-    if (foods == null) return;
+    if (!nameOk || foods == null) return;
+    // What is multiplied becomes one serving of the new saved meal, so it has
+    // to pass the calorie check as well.
+    if (_usesSavedMeal) {
+      for (final food in foods) {
+        final message = Validation.calorieCheck(food.nutrients);
+        if (message != null) {
+          setState(() => _servingsError = _about(food, message));
+          return;
+        }
+      }
+    }
     await showDialog<String>(
       context: context,
       builder: (context) =>
@@ -193,13 +295,12 @@ class _MealFormState extends State<MealForm>
   }
 
   void _save() {
-    final nameError = Validation.optionalName(_name.text);
-    setState(() => _nameError = nameError);
+    final nameOk = _checkName(required: _nameRequired);
     // Checked even if a field above is wrong, so that all messages show.
     final items = _checkedFoods();
     final entered = enteredTime;
     final timeAndNotesOk = checkTimeAndNotes(entered);
-    if (!timeAndNotesOk || nameError != null || items == null) return;
+    if (!timeAndNotesOk || !nameOk || items == null) return;
     final entry = widget.meal;
     final mealType = _mealType;
     final name = _name.text;
@@ -230,15 +331,20 @@ class _MealFormState extends State<MealForm>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final foods = _shownFoods;
+    final saveAsSavedMeal = TextButton.icon(
+      onPressed: saving ? null : _saveAsSavedMeal,
+      icon: const Icon(Icons.bookmark_add_outlined),
+      label: const Text(Strings.saveAsSavedMeal),
+    );
     return entryForm(
       title: Strings.typeMeal,
       onSave: _save,
       fields: [
-        // Only for a new meal that has no food yet, so that nothing typed in
-        // is ever replaced or multiplied.
-        if (widget.meal == null && _foods.isEmpty) ...[
+        // Only for a new meal that has no food yet. It is off once a value is
+        // typed, so that nothing typed in is ever replaced or multiplied.
+        if (widget.meal == null && !_isList && _storedFood == null) ...[
           OutlinedButton.icon(
-            onPressed: saving ? null : _useSavedMeal,
+            onPressed: saving || !_nutrients.isEmpty ? null : _useSavedMeal,
             icon: const Icon(Icons.bookmark_outline),
             label: const Text(Strings.useSavedMeal),
           ),
@@ -257,7 +363,9 @@ class _MealFormState extends State<MealForm>
         const SizedBox(height: 16),
         EntryTextField(
           controller: _name,
-          label: Strings.mealNameLabel,
+          label: _nameRequired
+              ? Strings.mealNameLabel
+              : Strings.mealNameOptionalLabel,
           textCapitalization: TextCapitalization.sentences,
           errorText: _nameError,
           onChanged: () {
@@ -269,7 +377,9 @@ class _MealFormState extends State<MealForm>
           EntryTextField(
             controller: _servings,
             label: Strings.servingsLabel,
-            helperText: Strings.servingsHelp,
+            helperText: _isList
+                ? Strings.servingsHelp
+                : Strings.servingsHelpSimple,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             errorText: _servingsError,
             // The foods and totals follow what is typed.
@@ -277,27 +387,29 @@ class _MealFormState extends State<MealForm>
           ),
           const SizedBox(height: 16),
         ],
-        FoodListField(
-          foods: foods,
-          errorText: _itemsError,
-          enabled: !saving,
-          onAdd: _openItem,
-          onOpen: _openItem,
-          onRemove: (index) => setState(() {
-            _foods.removeAt(index);
-            _servingsError = null;
-          }),
-        ),
-        if (foods.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Text(Strings.totalTitle, style: theme.textTheme.titleSmall),
-          MealTotalsList(foods),
-          const SizedBox(height: 16),
-          TextButton.icon(
-            onPressed: saving ? null : _saveAsSavedMeal,
-            icon: const Icon(Icons.bookmark_add_outlined),
-            label: const Text(Strings.saveAsSavedMeal),
+        if (!_isList) ...[
+          NutrientFields(
+            inputs: _nutrients,
+            onChanged: () => setState(() => _servingsError = null),
           ),
+          const SizedBox(height: 16),
+          saveAsSavedMeal,
+        ] else ...[
+          FoodListField(
+            foods: foods,
+            errorText: _itemsError,
+            enabled: !saving,
+            onAdd: _openItem,
+            onOpen: _openItem,
+            onRemove: _removeItem,
+          ),
+          if (foods.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Text(Strings.totalTitle, style: theme.textTheme.titleSmall),
+            MealTotalsList(foods),
+            const SizedBox(height: 16),
+            saveAsSavedMeal,
+          ],
         ],
       ],
     );

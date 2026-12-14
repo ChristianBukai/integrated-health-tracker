@@ -488,7 +488,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
     - *when* the user enters 0 or a negative number,
     - *then* the message "Enter a number greater than 0." is shown and nothing is saved.
   - **AC-12.7:**
-    - *Given* a calorie target of 1,500 and targets of 200 g protein and 200 g carbs,
+    - *Given* a calorie target of 1,500 and targets of 200 g protein and 250 g carbs,
     - *when* the user saves,
     - *then* the calorie check (SPEC §6.3) refuses them with its message and nothing is saved.
 - **Dependencies:** none.

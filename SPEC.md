@@ -276,7 +276,8 @@ It also serves as the **daily summary** required by the source documents.
 
 - **Simple meals** *(owner decision 2026-12-14)*: a new meal is a name (required), an optional meal type, a time and the nutrition values, all on one form. The user is not asked for a food name, quantity or unit.
   - It is stored as **one food item** (the meal's name, quantity 1, unit "serving"), so the database does not change.
-  - A meal or saved meal with one food item uses the same form. Its stored quantity and unit are kept. The name field shows the meal's name, or the food's name if the meal has none; saving writes it to both.
+  - A meal or saved meal with one food item uses the same form. Its stored quantity and unit are kept. The name field shows the meal's name, or the food's name if the meal has none; saving writes it to both. If an older meal's name and food name differ and the name field is left unchanged, both are kept.
+  - The detail view does not show a food list for the food item stored this way (one item named like the meal, quantity 1, unit "serving"). Any other food list is shown as before.
   - A meal or saved meal with **two or more** food items (saved earlier) keeps the list of foods, as before.
 - **Meal** → one or more **food items**. Each item has quantity + unit and its own nutrient values.
 - **Calorie check** *(owner decision 2026-12-14)*, so that values cannot contradict each other. Protein and carbohydrates count 4 kcal per gram and fat 9. The margin is 20 kcal or 10 % of the entered calories, whichever is more. The check runs only when calories are entered:

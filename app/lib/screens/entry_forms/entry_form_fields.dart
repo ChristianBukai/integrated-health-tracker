@@ -300,7 +300,8 @@ class EntryTextField extends StatelessWidget {
         helperText: helperText,
         helperMaxLines: 4,
         errorText: errorText,
-        errorMaxLines: 3,
+        // Room for the longest message at large text sizes.
+        errorMaxLines: 10,
         border: const OutlineInputBorder(),
       ),
       onChanged: (_) => onChanged(),

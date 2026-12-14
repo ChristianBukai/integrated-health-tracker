@@ -136,18 +136,127 @@ void main() {
     tester,
   ) async {
     final services = testServices();
-    await services.savedMeal.save(name: 'Test soup', items: const [milk]);
+    await services.savedMeal.save(
+      name: 'Test soup',
+      items: const [porridge, milk],
+    );
     await openList(tester, services);
     await press(tester, find.text('Test soup'));
 
     await tester.enterText(field('Saved meal name'), ' ');
+    await press(tester, find.byTooltip('Remove food item').first);
     await press(tester, find.byTooltip('Remove food item'));
     await press(tester, saveButton);
 
     expect(find.text('Please enter a name.'), findsOneWidget);
     expect(find.text('Add at least one food item.'), findsOneWidget);
     expect((await savedMeals(services)).single.name, 'Test soup');
-    expect(await savedItems(services), hasLength(1));
+    expect(await savedItems(services), hasLength(2));
+  });
+
+  /// Everything stored about the foods of the saved meals except their IDs,
+  /// which are new after every save.
+  Future<List<Object>> storedFoods(AppServices services) async => [
+    for (final item in await savedItems(services)) item.copyWith(id: ''),
+  ];
+
+  String textOf(WidgetTester tester, String label) =>
+      tester.widget<TextField>(field(label)).controller!.text;
+
+  const tooMuchProtein =
+      'Protein, carbs and fat add up to about 800 kcal, which is more than '
+      'the calories.';
+
+  testWidgets('AC-10.12 a saved meal with one food shows the simple form, and '
+      'saving without changes loses nothing', (tester) async {
+    final services = testServices();
+    await services.savedMeal.save(
+      name: 'Test breakfast',
+      items: const [porridge],
+    );
+    final before = await storedFoods(services);
+    await openList(tester, services);
+
+    await press(tester, find.text('Test breakfast'));
+
+    expect(textOf(tester, 'Saved meal name'), 'Test breakfast');
+    expect(textOf(tester, 'Calories (kcal)'), '228');
+    expect(textOf(tester, 'Protein (g)'), isEmpty);
+    expect(find.text('Food items'), findsNothing);
+    expect(field('Quantity'), findsNothing);
+    expect(field('Unit'), findsNothing);
+
+    await press(tester, saveButton);
+
+    expect(find.byType(SavedMealForm), findsNothing);
+    expect((await savedMeals(services)).single.name, 'Test breakfast');
+    expect(await storedFoods(services), before);
+  });
+
+  testWidgets('AC-11.5 the values and the name of a one-food saved meal can be '
+      'changed, and its quantity and unit are kept', (tester) async {
+    final services = testServices();
+    await services.savedMeal.save(name: 'Test soup', items: const [milk]);
+    await openList(tester, services);
+    await press(tester, find.text('Test soup'));
+
+    await tester.enterText(field('Saved meal name'), 'Test broth');
+    await tester.enterText(field('Calories (kcal)'), '80');
+    await press(tester, saveButton);
+
+    expect((await savedMeals(services)).single.name, 'Test broth');
+    final item = (await savedItems(services)).single;
+    expect(
+      (item.name, item.quantity, item.quantityUnit, item.kcal),
+      ('Test broth', 200.0, 'ml', 80.0),
+    );
+  });
+
+  testWidgets('AC-10.9 a one-food saved meal of 100 kcal and 200 g protein is '
+      'refused next to the calories', (tester) async {
+    final services = testServices();
+    await services.savedMeal.save(name: 'Test soup', items: const [milk]);
+    final before = await storedFoods(services);
+    await openList(tester, services);
+    await press(tester, find.text('Test soup'));
+
+    await tester.enterText(field('Calories (kcal)'), '100');
+    await tester.enterText(field('Protein (g)'), '200');
+    await press(tester, saveButton);
+
+    expect(
+      tester.widget<TextField>(field('Calories (kcal)')).decoration!.errorText,
+      tooMuchProtein,
+    );
+    expect(find.byType(SavedMealForm), findsOneWidget);
+    expect(await storedFoods(services), before);
+  });
+
+  testWidgets('AC-10.9 in a saved meal with several foods, the one that fails '
+      'is named', (tester) async {
+    final services = testServices();
+    // Stored before the check existed.
+    await services.savedMeal.save(
+      name: 'Test stew',
+      items: const [
+        porridge,
+        FoodItem(
+          name: 'Beans',
+          quantity: 1,
+          quantityUnit: 'cup',
+          nutrients: {Nutrient.kcal: 100, Nutrient.protein: 200},
+        ),
+      ],
+    );
+    final before = await storedFoods(services);
+    await openList(tester, services);
+    await press(tester, find.text('Test stew'));
+
+    await press(tester, saveButton);
+
+    expect(find.text('Beans: $tooMuchProtein'), findsOneWidget);
+    expect(find.byType(SavedMealForm), findsOneWidget);
+    expect(await storedFoods(services), before);
   });
 
   testWidgets('AC-11.5 a saved meal is deleted only after confirming, and no '

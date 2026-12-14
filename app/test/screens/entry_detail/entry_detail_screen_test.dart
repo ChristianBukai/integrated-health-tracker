@@ -1024,6 +1024,110 @@ void main() {
       ]);
     });
 
+    testWidgets('AC-10.1 the detail view of a simple meal shows its values, '
+        'without a list of foods', (tester) async {
+      final services = testServices();
+      await services.meal.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 8),
+        name: 'Test porridge',
+        items: const [
+          FoodItem(
+            name: 'Test porridge',
+            quantity: 1,
+            quantityUnit: 'serving',
+            nutrients: {
+              Nutrient.kcal: 228,
+              Nutrient.protein: 8,
+              Nutrient.fibre: 6,
+            },
+          ),
+        ],
+      );
+
+      await openDetail(tester, services);
+
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Date',
+        today,
+        'Time',
+        '08:00',
+        'Name',
+        'Test porridge',
+        'Total',
+        'Calories',
+        '228 kcal',
+        'Protein',
+        '8.0 g',
+        'Carbohydrates',
+        '— (not recorded)',
+        'Fat',
+        '— (not recorded)',
+        'Fibre',
+        '6.0 g',
+        'Edit',
+        'Delete',
+        'Meal',
+      ]);
+    });
+
+    for (final (difference, mealName, food, quantity, unit) in [
+      ('another name than the meal', 'Test lunch', 'Chicken', 1.0, 'serving'),
+      ('a meal without a name', null, 'Chicken', 1.0, 'serving'),
+      ('another quantity than 1', 'Chicken', 'Chicken', 1.5, 'serving'),
+      ('another unit than serving', 'Chicken', 'Chicken', 1.0, 'piece'),
+    ]) {
+      testWidgets('AC-10.12 a single food with $difference is still listed', (
+        tester,
+      ) async {
+        final services = testServices();
+        await services.meal.save(
+          enteredTime: DateTime.utc(2026, 3, 10, 8),
+          name: mealName,
+          items: [FoodItem(name: food, quantity: quantity, quantityUnit: unit)],
+        );
+
+        await openDetail(tester, services);
+
+        final texts = textsIn<EntryDetailScreen>(tester);
+        expect(
+          texts,
+          containsAllInOrder([
+            'Food items',
+            food,
+            '${Strings.plainNumber(quantity)} $unit',
+            'Total',
+          ]),
+        );
+      });
+    }
+
+    testWidgets('AC-10.1 two foods are listed even if one looks like a simple '
+        'meal', (tester) async {
+      final services = testServices();
+      await services.meal.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 8),
+        name: 'Test porridge',
+        items: const [
+          FoodItem(name: 'Test porridge', quantity: 1, quantityUnit: 'serving'),
+          FoodItem(name: 'Milk', quantity: 200, quantityUnit: 'ml'),
+        ],
+      );
+
+      await openDetail(tester, services);
+
+      expect(
+        textsIn<EntryDetailScreen>(tester),
+        containsAllInOrder([
+          'Food items',
+          'Test porridge',
+          '1 serving',
+          'Milk',
+          '200 ml',
+          'Total',
+        ]),
+      );
+    });
+
     testWidgets('AC-26.1 a meal can be changed, with items added, changed and '
         'removed, and shows the new values everywhere', (tester) async {
       final services = testServices();

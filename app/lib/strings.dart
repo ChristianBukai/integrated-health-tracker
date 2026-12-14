@@ -108,7 +108,11 @@ abstract final class Strings {
     MealType.dinner: 'Dinner',
     MealType.snack: 'Snack',
   };
-  static const mealNameLabel = 'Name (optional)';
+  static const mealNameLabel = 'Name';
+  static const mealNameOptionalLabel = 'Name (optional)';
+
+  /// The unit of the one food that a simple meal is stored as (SPEC §6.3).
+  static const servingUnit = 'serving';
   static const foodItemsTitle = 'Food items';
   static const addFoodItem = 'Add food item';
   static const removeFoodItem = 'Remove food item';
@@ -140,6 +144,9 @@ abstract final class Strings {
   static const servingsHelp =
       "Multiplies the saved meal's foods. Foods you add or change are not "
       'multiplied.';
+  static const servingsHelpSimple =
+      'The values below are for one serving. They are multiplied by the '
+      'servings when saved.';
   static const deleteSavedMeal = 'Delete saved meal';
   static const deleteSavedMealTitle = 'Delete this saved meal?';
   static const deleteSavedMealMessage =
@@ -353,6 +360,13 @@ abstract final class Strings {
   static const quantityNotPositive = 'Enter a quantity greater than 0.';
   static const kcalOutOfRange = 'Enter a value between 0 and 5,000 kcal.';
   static const macroOutOfRange = 'Enter a value between 0 and 1,000 g.';
+  static String macrosAboveCalories(double sum) =>
+      'Protein, carbs and fat add up to about '
+      '${_nutrientNumber(Nutrient.kcal, sum)} kcal, which is more than the '
+      'calories.';
+  static String caloriesAboveValues(double sum) =>
+      'The calories are much higher than the other values add up to (about '
+      '${_nutrientNumber(Nutrient.kcal, sum)} kcal).';
   static const mealWithoutItems = 'Add at least one food item.';
   static const servingsOutOfRange = 'Enter servings between 0 and 10.';
   static const waterOutOfRange = 'Enter an amount between 0 and 5,000 ml.';

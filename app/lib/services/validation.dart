@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../models/nutrient_totals.dart';
 import '../strings.dart';
 import 'clock.dart';
@@ -182,6 +184,46 @@ abstract final class Validation {
     return macros.any((macro) => (food.nutrients[macro] ?? 0) > 1000)
         ? Strings.macroOutOfRange
         : null;
+  }
+
+  // The calorie check (SPEC §6.3, DESIGN §6.7).
+
+  /// The values the calorie check reads.
+  static const calorieCheckNutrients = [
+    Nutrient.kcal,
+    Nutrient.protein,
+    Nutrient.carbs,
+    Nutrient.fat,
+    Nutrient.fibre,
+  ];
+
+  /// The message to show next to the calories if [values] contradict each
+  /// other. It is for values that are already within the limits of their own
+  /// fields. Without calories nothing is checked.
+  static String? calorieCheck(Map<Nutrient, double> values) {
+    final kcal = values[Nutrient.kcal];
+    if (kcal == null) return null;
+    final protein = values[Nutrient.protein];
+    final carbs = values[Nutrient.carbs];
+    final fat = values[Nutrient.fat];
+    final macros = 4 * (protein ?? 0.0) + 4 * (carbs ?? 0.0) + 9 * (fat ?? 0.0);
+    // Binary arithmetic can leave a value that is exactly on the margin a hair
+    // outside it. Such a hair is accepted.
+    final margin = math.max(20.0, kcal / 10) + 1e-9;
+    if (macros - kcal > margin) return Strings.macrosAboveCalories(macros);
+    if (protein == null || carbs == null || fat == null) return null;
+    final most = macros + 2 * (values[Nutrient.fibre] ?? 0.0);
+    return kcal - most > margin ? Strings.caloriesAboveValues(most) : null;
+  }
+
+  /// The calorie check of every food of a list: the message of the first one
+  /// that fails, with its name.
+  static String? foodCalories(Iterable<FoodItem> foods) {
+    for (final food in foods) {
+      final message = calorieCheck(food.nutrients);
+      if (message != null) return Strings.foodProblem(food.name, message);
+    }
+    return null;
   }
 
   static String? mealItemCount(int count) =>

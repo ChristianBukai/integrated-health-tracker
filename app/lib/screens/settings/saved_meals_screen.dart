@@ -8,6 +8,7 @@ import '../../services/validation.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 import '../entry_forms/entry_form_fields.dart';
+import '../entry_forms/food_item_form.dart';
 import '../entry_forms/form_save.dart';
 import '../entry_forms/meal_form.dart';
 
@@ -186,8 +187,9 @@ class _SavedMealListState extends State<SavedMealList> {
   }
 }
 
-/// Changes a saved meal: its name and its food items (FR-30). Nothing is stored
-/// until Save.
+/// Changes a saved meal (FR-30). One with a single food shows its name and
+/// nutrition values, like a simple meal (SPEC §6.3); one with more shows its
+/// name and the list of foods. Nothing is stored until Save.
 class SavedMealForm extends StatefulWidget {
   const SavedMealForm({super.key, required this.savedMeal});
 
@@ -202,12 +204,21 @@ class _SavedMealFormState extends State<SavedMealForm>
   late final _name = TextEditingController(text: widget.savedMeal.meal.name);
   late final List<FoodItem> _foods = widget.savedMeal.foods;
 
+  /// Whether the form shows the list of foods. It stays as it was opened.
+  late final bool _isList = widget.savedMeal.items.length != 1;
+
+  /// The nutrition values, where the saved meal has one food.
+  late final _nutrients = NutrientInputs(
+    _isList ? const {} : widget.savedMeal.foods.single.nutrients,
+  );
+
   String? _nameError;
   String? _itemsError;
 
   @override
   void dispose() {
     _name.dispose();
+    _nutrients.dispose();
     super.dispose();
   }
 
@@ -230,16 +241,33 @@ class _SavedMealFormState extends State<SavedMealForm>
 
   void _save() {
     final nameError = Validation.requiredName(_name.text);
-    final itemsError = Validation.mealItemCount(_foods.length);
+    String? itemsError;
+    var valuesOk = true;
     setState(() {
       _nameError = nameError;
+      if (_isList) {
+        itemsError =
+            Validation.mealItemCount(_foods.length) ??
+            Validation.foodCalories(_foods);
+      } else {
+        valuesOk = _nutrients.check();
+      }
       _itemsError = itemsError;
     });
-    if (nameError != null || itemsError != null) return;
+    if (nameError != null || itemsError != null || !valuesOk) return;
     final savedMeals = ServicesScope.of(context).savedMeal;
     final id = widget.savedMeal.meal.id;
     final name = _name.text;
-    final items = List.of(_foods);
+    final items = _isList
+        ? List.of(_foods)
+        : [
+            simpleMealFood(
+              name: name,
+              nutrients: _nutrients.values,
+              stored: _foods.single,
+              storedName: widget.savedMeal.meal.name,
+            ),
+          ];
     saveAndClose(() async {
       final saved = await savedMeals.update(id, name: name, items: items);
       return saved.meal.id;
@@ -270,21 +298,28 @@ class _SavedMealFormState extends State<SavedMealForm>
                   },
                 ),
                 const SizedBox(height: 24),
-                FoodListField(
-                  foods: _foods,
-                  errorText: _itemsError,
-                  enabled: !saving,
-                  onAdd: _openItem,
-                  onOpen: _openItem,
-                  onRemove: (index) => setState(() => _foods.removeAt(index)),
-                ),
-                if (_foods.isNotEmpty) ...[
-                  const SizedBox(height: 24),
-                  Text(
-                    Strings.totalTitle,
-                    style: Theme.of(context).textTheme.titleSmall,
+                if (!_isList)
+                  NutrientFields(
+                    inputs: _nutrients,
+                    onChanged: () => setState(() {}),
+                  )
+                else ...[
+                  FoodListField(
+                    foods: _foods,
+                    errorText: _itemsError,
+                    enabled: !saving,
+                    onAdd: _openItem,
+                    onOpen: _openItem,
+                    onRemove: (index) => setState(() => _foods.removeAt(index)),
                   ),
-                  MealTotalsList(_foods),
+                  if (_foods.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    Text(
+                      Strings.totalTitle,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    MealTotalsList(_foods),
+                  ],
                 ],
                 const SizedBox(height: 16),
                 saveFailedMessage(context),

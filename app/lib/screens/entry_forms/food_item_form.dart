@@ -5,6 +5,178 @@ import '../../services/validation.dart';
 import '../../strings.dart';
 import 'entry_form_fields.dart';
 
+/// The one food that a simple meal is stored as (SPEC §6.3), from what its
+/// form holds.
+///
+/// [stored] is the food the form was filled with, if any: its quantity and unit
+/// are kept. Without one it is 1 serving. The food takes the meal's [name]. But
+/// if the record had a name of its own, [storedName], and that is left as it
+/// was, the food keeps its own name too, so that saving loses nothing.
+FoodItem simpleMealFood({
+  required String name,
+  required Map<Nutrient, double> nutrients,
+  FoodItem? stored,
+  String? storedName,
+}) {
+  final typed = name.trim();
+  return FoodItem(
+    name: stored != null && typed == storedName ? stored.name : typed,
+    quantity: stored?.quantity ?? 1,
+    quantityUnit: stored?.quantityUnit ?? Strings.servingUnit,
+    nutrients: nutrients,
+  );
+}
+
+String _numberText(double? number) =>
+    number == null ? '' : Strings.plainNumber(number);
+
+/// What the nutrient fields of one food hold: on the food item form, on the
+/// simple meal form and on the saved meal form. Every field may be left empty,
+/// and none is ever filled with a value the user did not type or save.
+class NutrientInputs {
+  /// The fields start with the values of [stored], and otherwise empty.
+  NutrientInputs([Map<Nutrient, double> stored = const {}]) {
+    fill(stored);
+  }
+
+  final _controllers = {
+    for (final nutrient in Nutrient.values) nutrient: TextEditingController(),
+  };
+  var _stored = const <Nutrient, double>{};
+  final _errors = <Nutrient, String>{};
+
+  /// The calorie check's message, shown next to the calories.
+  String? _calorieError;
+
+  /// Whether the micronutrients are shown. They are from the start when the
+  /// food has one of them.
+  bool showMore = false;
+
+  /// Replaces what is in the fields with [stored].
+  void fill(Map<Nutrient, double> stored) {
+    _stored = Map.of(stored);
+    for (final MapEntry(key: nutrient, value: controller)
+        in _controllers.entries) {
+      controller.text = _numberText(stored[nutrient]);
+    }
+    _errors.clear();
+    _calorieError = null;
+    showMore = stored.keys.any(Nutrient.micronutrients.contains);
+  }
+
+  /// Whether nothing is typed in any field.
+  bool get isEmpty =>
+      _controllers.values.every((controller) => controller.text.trim().isEmpty);
+
+  /// The values in the fields. A field left as it was filled keeps the stored
+  /// value to the last digit, although it may be shown with fewer.
+  Map<Nutrient, double> get values => {
+    for (final MapEntry(key: nutrient, value: controller)
+        in _controllers.entries)
+      nutrient: ?(controller.text == _numberText(_stored[nutrient])
+          ? _stored[nutrient]
+          : Validation.parseNumber(controller.text)),
+  };
+
+  /// Whether every value is accepted: first the limit of each field, then the
+  /// calorie check. Keeps the messages for the fields to show.
+  bool check() {
+    _errors.clear();
+    for (final MapEntry(key: nutrient, value: controller)
+        in _controllers.entries) {
+      final error = Validation.nutrient(nutrient, controller.text);
+      if (error != null) _errors[nutrient] = error;
+    }
+    _calorieError = Validation.calorieCheckNutrients.any(_errors.containsKey)
+        ? null
+        : Validation.calorieCheck(values);
+    // A message must not stay hidden.
+    if (_errors.keys.any(Nutrient.micronutrients.contains)) showMore = true;
+    return _errors.isEmpty && _calorieError == null;
+  }
+
+  String? _errorOf(Nutrient nutrient) =>
+      _errors[nutrient] ?? (nutrient == Nutrient.kcal ? _calorieError : null);
+
+  /// Takes away the messages about a field the user is typing in.
+  void _changed(Nutrient nutrient) {
+    _errors.remove(nutrient);
+    if (Validation.calorieCheckNutrients.contains(nutrient)) {
+      _calorieError = null;
+    }
+  }
+
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+  }
+}
+
+/// The nutrient fields: energy and the macronutrients, and the 14
+/// micronutrients under "More nutrients".
+class NutrientFields extends StatelessWidget {
+  const NutrientFields({
+    super.key,
+    required this.inputs,
+    required this.onChanged,
+  });
+
+  final NutrientInputs inputs;
+
+  /// The form redraws itself: something was typed, or the micronutrients were
+  /// opened or closed.
+  final VoidCallback onChanged;
+
+  Widget _field(Nutrient nutrient) => Padding(
+    padding: const EdgeInsets.only(top: 16),
+    child: EntryTextField(
+      controller: inputs._controllers[nutrient]!,
+      label: Strings.nutrientFieldLabel(nutrient),
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      errorText: inputs._errorOf(nutrient),
+      onChanged: () {
+        inputs._changed(nutrient);
+        onChanged();
+      },
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final showMore = inputs.showMore;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          Strings.nutrientsHeading,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        for (final nutrient in Nutrient.energyAndMacros) _field(nutrient),
+        const SizedBox(height: 8),
+        // Read by VoiceOver as one button that is open or closed.
+        MergeSemantics(
+          child: Semantics(
+            button: true,
+            expanded: showMore,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(Strings.moreNutrients),
+              trailing: Icon(showMore ? Icons.expand_less : Icons.expand_more),
+              onTap: () {
+                inputs.showMore = !showMore;
+                onChanged();
+              },
+            ),
+          ),
+        ),
+        if (showMore)
+          for (final nutrient in Nutrient.micronutrients) _field(nutrient),
+      ],
+    );
+  }
+}
+
 /// One food of a meal: name, quantity and unit, and the optional nutrients,
 /// with the 14 micronutrients under "More nutrients" (FR-25, FR-26).
 ///
@@ -29,35 +201,18 @@ class _FoodItemFormState extends State<FoodItemForm> {
     text: _numberText(widget.item?.quantity),
   );
   late final _unit = TextEditingController(text: widget.item?.quantityUnit);
-  late final _nutrients = {
-    for (final nutrient in Nutrient.values)
-      nutrient: TextEditingController(
-        text: _numberText(widget.item?.nutrients[nutrient]),
-      ),
-  };
+  late final _nutrients = NutrientInputs(widget.item?.nutrients ?? const {});
 
   String? _nameError;
   String? _quantityError;
   String? _unitError;
-  final _nutrientErrors = <Nutrient, String>{};
-
-  /// Whether the micronutrients are shown. They are from the start when the
-  /// item has one of them.
-  late bool _showMore =
-      widget.item?.nutrients.keys.any(Nutrient.micronutrients.contains) ??
-      false;
-
-  static String _numberText(double? number) =>
-      number == null ? '' : Strings.plainNumber(number);
 
   @override
   void dispose() {
     _name.dispose();
     _quantity.dispose();
     _unit.dispose();
-    for (final controller in _nutrients.values) {
-      controller.dispose();
-    }
+    _nutrients.dispose();
     super.dispose();
   }
 
@@ -66,25 +221,17 @@ class _FoodItemFormState extends State<FoodItemForm> {
     final nameError = Validation.requiredName(_name.text);
     final quantityError = Validation.foodQuantity(_quantity.text);
     final unitError = Validation.requiredUnit(_unit.text);
+    var valuesOk = false;
     setState(() {
       _nameError = nameError;
       _quantityError = quantityError;
       _unitError = unitError;
-      _nutrientErrors.clear();
-      for (final MapEntry(key: nutrient, value: controller)
-          in _nutrients.entries) {
-        final error = Validation.nutrient(nutrient, controller.text);
-        if (error != null) _nutrientErrors[nutrient] = error;
-      }
-      // A message must not stay hidden.
-      if (_nutrientErrors.keys.any(Nutrient.micronutrients.contains)) {
-        _showMore = true;
-      }
+      valuesOk = _nutrients.check();
     });
     if (nameError != null ||
         quantityError != null ||
         unitError != null ||
-        _nutrientErrors.isNotEmpty) {
+        !valuesOk) {
       return;
     }
     Navigator.of(context).pop(
@@ -92,29 +239,10 @@ class _FoodItemFormState extends State<FoodItemForm> {
         name: _name.text.trim(),
         quantity: Validation.parseNumber(_quantity.text)!,
         quantityUnit: _unit.text.trim(),
-        nutrients: {
-          for (final MapEntry(key: nutrient, value: controller)
-              in _nutrients.entries)
-            nutrient: ?Validation.parseNumber(controller.text),
-        },
+        nutrients: _nutrients.values,
       ),
     );
   }
-
-  Widget _nutrientField(Nutrient nutrient) => Padding(
-    padding: const EdgeInsets.only(top: 16),
-    child: EntryTextField(
-      controller: _nutrients[nutrient]!,
-      label: Strings.nutrientFieldLabel(nutrient),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      errorText: _nutrientErrors[nutrient],
-      onChanged: () {
-        if (_nutrientErrors.containsKey(nutrient)) {
-          setState(() => _nutrientErrors.remove(nutrient));
-        }
-      },
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -162,31 +290,10 @@ class _FoodItemFormState extends State<FoodItemForm> {
                 },
               ),
               const SizedBox(height: 24),
-              Text(
-                Strings.nutrientsHeading,
-                style: Theme.of(context).textTheme.titleSmall,
+              NutrientFields(
+                inputs: _nutrients,
+                onChanged: () => setState(() {}),
               ),
-              for (final nutrient in Nutrient.energyAndMacros)
-                _nutrientField(nutrient),
-              const SizedBox(height: 8),
-              // Read by VoiceOver as one button that is open or closed.
-              MergeSemantics(
-                child: Semantics(
-                  button: true,
-                  expanded: _showMore,
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(Strings.moreNutrients),
-                    trailing: Icon(
-                      _showMore ? Icons.expand_less : Icons.expand_more,
-                    ),
-                    onTap: () => setState(() => _showMore = !_showMore),
-                  ),
-                ),
-              ),
-              if (_showMore)
-                for (final nutrient in Nutrient.micronutrients)
-                  _nutrientField(nutrient),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: _done,
