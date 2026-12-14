@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'database.steps.dart';
 import 'tables/common.dart';
 import 'tables/exercise.dart';
+import 'tables/glucose.dart';
 import 'tables/insulin.dart';
 import 'tables/meals.dart';
 import 'tables/saved_meals.dart';
@@ -36,6 +37,8 @@ part 'database.g.dart';
     SavedMealItems,
     NutritionTargets,
     WaterTargets,
+    GlucoseReadings,
+    GlucoseSyncState,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -46,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +58,10 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createAll();
       await into(appSettings).insert(
         const AppSettingsCompanion(id: Value(AppSettings.onlyRowId)),
+        mode: InsertMode.insertOrIgnore,
+      );
+      await into(glucoseSyncState).insert(
+        const GlucoseSyncStateCompanion(id: Value(GlucoseSyncState.onlyRowId)),
         mode: InsertMode.insertOrIgnore,
       );
     }),
@@ -111,6 +118,16 @@ class AppDatabase extends _$AppDatabase {
     from6To7: (migrator, schema) async {
       await migrator.createTable(schema.nutritionTargets);
       await migrator.createTable(schema.waterTargets);
+    },
+    // Step 15: glucose readings and how their updates have gone.
+    from7To8: (migrator, schema) async {
+      await migrator.createTable(schema.glucoseReadings);
+      await migrator.createTable(schema.glucoseSyncState);
+      await migrator.createIndex(schema.glucoseReadingsLocalDate);
+      // The one row of the new table (the same as in a new database).
+      await migrator.database.customStatement(
+        'INSERT INTO glucose_sync_state (id) VALUES (1)',
+      );
     },
   );
 }

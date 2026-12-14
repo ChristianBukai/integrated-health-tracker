@@ -9163,6 +9163,1030 @@ class WaterTargetsCompanion extends UpdateCompanion<WaterTarget> {
   }
 }
 
+class $GlucoseReadingsTable extends GlucoseReadings
+    with TableInfo<$GlucoseReadingsTable, GlucoseReading> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GlucoseReadingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _healthkitUuidMeta = const VerificationMeta(
+    'healthkitUuid',
+  );
+  @override
+  late final GeneratedColumn<String> healthkitUuid = GeneratedColumn<String>(
+    'healthkit_uuid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _occurredAtUtcMeta = const VerificationMeta(
+    'occurredAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtUtc = GeneratedColumn<int>(
+    'occurred_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _utcOffsetMinMeta = const VerificationMeta(
+    'utcOffsetMin',
+  );
+  @override
+  late final GeneratedColumn<int> utcOffsetMin = GeneratedColumn<int>(
+    'utc_offset_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timeZoneMeta = const VerificationMeta(
+    'timeZone',
+  );
+  @override
+  late final GeneratedColumn<String> timeZone = GeneratedColumn<String>(
+    'time_zone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMgDlMeta = const VerificationMeta(
+    'valueMgDl',
+  );
+  @override
+  late final GeneratedColumn<double> valueMgDl = GeneratedColumn<double>(
+    'value_mg_dl',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceNameMeta = const VerificationMeta(
+    'sourceName',
+  );
+  @override
+  late final GeneratedColumn<String> sourceName = GeneratedColumn<String>(
+    'source_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    check: () => source.equals(RecordSource.appleHealth),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _importedAtUtcMeta = const VerificationMeta(
+    'importedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> importedAtUtc = GeneratedColumn<int>(
+    'imported_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    healthkitUuid,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    valueMgDl,
+    sourceName,
+    source,
+    importedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'glucose_readings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GlucoseReading> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('healthkit_uuid')) {
+      context.handle(
+        _healthkitUuidMeta,
+        healthkitUuid.isAcceptableOrUnknown(
+          data['healthkit_uuid']!,
+          _healthkitUuidMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_healthkitUuidMeta);
+    }
+    if (data.containsKey('occurred_at_utc')) {
+      context.handle(
+        _occurredAtUtcMeta,
+        occurredAtUtc.isAcceptableOrUnknown(
+          data['occurred_at_utc']!,
+          _occurredAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtUtcMeta);
+    }
+    if (data.containsKey('utc_offset_min')) {
+      context.handle(
+        _utcOffsetMinMeta,
+        utcOffsetMin.isAcceptableOrUnknown(
+          data['utc_offset_min']!,
+          _utcOffsetMinMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_utcOffsetMinMeta);
+    }
+    if (data.containsKey('time_zone')) {
+      context.handle(
+        _timeZoneMeta,
+        timeZone.isAcceptableOrUnknown(data['time_zone']!, _timeZoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timeZoneMeta);
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('value_mg_dl')) {
+      context.handle(
+        _valueMgDlMeta,
+        valueMgDl.isAcceptableOrUnknown(data['value_mg_dl']!, _valueMgDlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMgDlMeta);
+    }
+    if (data.containsKey('source_name')) {
+      context.handle(
+        _sourceNameMeta,
+        sourceName.isAcceptableOrUnknown(data['source_name']!, _sourceNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceNameMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('imported_at_utc')) {
+      context.handle(
+        _importedAtUtcMeta,
+        importedAtUtc.isAcceptableOrUnknown(
+          data['imported_at_utc']!,
+          _importedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_importedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GlucoseReading map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GlucoseReading(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      healthkitUuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}healthkit_uuid'],
+      )!,
+      occurredAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_utc'],
+      )!,
+      utcOffsetMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_min'],
+      )!,
+      timeZone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time_zone'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      valueMgDl: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}value_mg_dl'],
+      )!,
+      sourceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_name'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      importedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}imported_at_utc'],
+      )!,
+    );
+  }
+
+  @override
+  $GlucoseReadingsTable createAlias(String alias) {
+    return $GlucoseReadingsTable(attachedDatabase, alias);
+  }
+}
+
+class GlucoseReading extends DataClass implements Insertable<GlucoseReading> {
+  /// UUID version 4.
+  final String id;
+
+  /// Apple Health's identifier of the reading. Being unique is what makes
+  /// duplicates impossible (FR-15).
+  final String healthkitUuid;
+
+  /// When the reading was taken, in milliseconds since 1970-01-01 00:00 UTC.
+  final int occurredAtUtc;
+  final int utcOffsetMin;
+  final String timeZone;
+
+  /// The calendar day the reading belongs to, `YYYY-MM-DD`.
+  final String localDate;
+  final double valueMgDl;
+
+  /// The app or device that wrote the reading to Apple Health.
+  final String sourceName;
+  final String source;
+  final int importedAtUtc;
+  const GlucoseReading({
+    required this.id,
+    required this.healthkitUuid,
+    required this.occurredAtUtc,
+    required this.utcOffsetMin,
+    required this.timeZone,
+    required this.localDate,
+    required this.valueMgDl,
+    required this.sourceName,
+    required this.source,
+    required this.importedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['healthkit_uuid'] = Variable<String>(healthkitUuid);
+    map['occurred_at_utc'] = Variable<int>(occurredAtUtc);
+    map['utc_offset_min'] = Variable<int>(utcOffsetMin);
+    map['time_zone'] = Variable<String>(timeZone);
+    map['local_date'] = Variable<String>(localDate);
+    map['value_mg_dl'] = Variable<double>(valueMgDl);
+    map['source_name'] = Variable<String>(sourceName);
+    map['source'] = Variable<String>(source);
+    map['imported_at_utc'] = Variable<int>(importedAtUtc);
+    return map;
+  }
+
+  GlucoseReadingsCompanion toCompanion(bool nullToAbsent) {
+    return GlucoseReadingsCompanion(
+      id: Value(id),
+      healthkitUuid: Value(healthkitUuid),
+      occurredAtUtc: Value(occurredAtUtc),
+      utcOffsetMin: Value(utcOffsetMin),
+      timeZone: Value(timeZone),
+      localDate: Value(localDate),
+      valueMgDl: Value(valueMgDl),
+      sourceName: Value(sourceName),
+      source: Value(source),
+      importedAtUtc: Value(importedAtUtc),
+    );
+  }
+
+  factory GlucoseReading.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GlucoseReading(
+      id: serializer.fromJson<String>(json['id']),
+      healthkitUuid: serializer.fromJson<String>(json['healthkitUuid']),
+      occurredAtUtc: serializer.fromJson<int>(json['occurredAtUtc']),
+      utcOffsetMin: serializer.fromJson<int>(json['utcOffsetMin']),
+      timeZone: serializer.fromJson<String>(json['timeZone']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      valueMgDl: serializer.fromJson<double>(json['valueMgDl']),
+      sourceName: serializer.fromJson<String>(json['sourceName']),
+      source: serializer.fromJson<String>(json['source']),
+      importedAtUtc: serializer.fromJson<int>(json['importedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'healthkitUuid': serializer.toJson<String>(healthkitUuid),
+      'occurredAtUtc': serializer.toJson<int>(occurredAtUtc),
+      'utcOffsetMin': serializer.toJson<int>(utcOffsetMin),
+      'timeZone': serializer.toJson<String>(timeZone),
+      'localDate': serializer.toJson<String>(localDate),
+      'valueMgDl': serializer.toJson<double>(valueMgDl),
+      'sourceName': serializer.toJson<String>(sourceName),
+      'source': serializer.toJson<String>(source),
+      'importedAtUtc': serializer.toJson<int>(importedAtUtc),
+    };
+  }
+
+  GlucoseReading copyWith({
+    String? id,
+    String? healthkitUuid,
+    int? occurredAtUtc,
+    int? utcOffsetMin,
+    String? timeZone,
+    String? localDate,
+    double? valueMgDl,
+    String? sourceName,
+    String? source,
+    int? importedAtUtc,
+  }) => GlucoseReading(
+    id: id ?? this.id,
+    healthkitUuid: healthkitUuid ?? this.healthkitUuid,
+    occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+    utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+    timeZone: timeZone ?? this.timeZone,
+    localDate: localDate ?? this.localDate,
+    valueMgDl: valueMgDl ?? this.valueMgDl,
+    sourceName: sourceName ?? this.sourceName,
+    source: source ?? this.source,
+    importedAtUtc: importedAtUtc ?? this.importedAtUtc,
+  );
+  GlucoseReading copyWithCompanion(GlucoseReadingsCompanion data) {
+    return GlucoseReading(
+      id: data.id.present ? data.id.value : this.id,
+      healthkitUuid: data.healthkitUuid.present
+          ? data.healthkitUuid.value
+          : this.healthkitUuid,
+      occurredAtUtc: data.occurredAtUtc.present
+          ? data.occurredAtUtc.value
+          : this.occurredAtUtc,
+      utcOffsetMin: data.utcOffsetMin.present
+          ? data.utcOffsetMin.value
+          : this.utcOffsetMin,
+      timeZone: data.timeZone.present ? data.timeZone.value : this.timeZone,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      valueMgDl: data.valueMgDl.present ? data.valueMgDl.value : this.valueMgDl,
+      sourceName: data.sourceName.present
+          ? data.sourceName.value
+          : this.sourceName,
+      source: data.source.present ? data.source.value : this.source,
+      importedAtUtc: data.importedAtUtc.present
+          ? data.importedAtUtc.value
+          : this.importedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GlucoseReading(')
+          ..write('id: $id, ')
+          ..write('healthkitUuid: $healthkitUuid, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('valueMgDl: $valueMgDl, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('source: $source, ')
+          ..write('importedAtUtc: $importedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    healthkitUuid,
+    occurredAtUtc,
+    utcOffsetMin,
+    timeZone,
+    localDate,
+    valueMgDl,
+    sourceName,
+    source,
+    importedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GlucoseReading &&
+          other.id == this.id &&
+          other.healthkitUuid == this.healthkitUuid &&
+          other.occurredAtUtc == this.occurredAtUtc &&
+          other.utcOffsetMin == this.utcOffsetMin &&
+          other.timeZone == this.timeZone &&
+          other.localDate == this.localDate &&
+          other.valueMgDl == this.valueMgDl &&
+          other.sourceName == this.sourceName &&
+          other.source == this.source &&
+          other.importedAtUtc == this.importedAtUtc);
+}
+
+class GlucoseReadingsCompanion extends UpdateCompanion<GlucoseReading> {
+  final Value<String> id;
+  final Value<String> healthkitUuid;
+  final Value<int> occurredAtUtc;
+  final Value<int> utcOffsetMin;
+  final Value<String> timeZone;
+  final Value<String> localDate;
+  final Value<double> valueMgDl;
+  final Value<String> sourceName;
+  final Value<String> source;
+  final Value<int> importedAtUtc;
+  final Value<int> rowid;
+  const GlucoseReadingsCompanion({
+    this.id = const Value.absent(),
+    this.healthkitUuid = const Value.absent(),
+    this.occurredAtUtc = const Value.absent(),
+    this.utcOffsetMin = const Value.absent(),
+    this.timeZone = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.valueMgDl = const Value.absent(),
+    this.sourceName = const Value.absent(),
+    this.source = const Value.absent(),
+    this.importedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GlucoseReadingsCompanion.insert({
+    required String id,
+    required String healthkitUuid,
+    required int occurredAtUtc,
+    required int utcOffsetMin,
+    required String timeZone,
+    required String localDate,
+    required double valueMgDl,
+    required String sourceName,
+    required String source,
+    required int importedAtUtc,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       healthkitUuid = Value(healthkitUuid),
+       occurredAtUtc = Value(occurredAtUtc),
+       utcOffsetMin = Value(utcOffsetMin),
+       timeZone = Value(timeZone),
+       localDate = Value(localDate),
+       valueMgDl = Value(valueMgDl),
+       sourceName = Value(sourceName),
+       source = Value(source),
+       importedAtUtc = Value(importedAtUtc);
+  static Insertable<GlucoseReading> custom({
+    Expression<String>? id,
+    Expression<String>? healthkitUuid,
+    Expression<int>? occurredAtUtc,
+    Expression<int>? utcOffsetMin,
+    Expression<String>? timeZone,
+    Expression<String>? localDate,
+    Expression<double>? valueMgDl,
+    Expression<String>? sourceName,
+    Expression<String>? source,
+    Expression<int>? importedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (healthkitUuid != null) 'healthkit_uuid': healthkitUuid,
+      if (occurredAtUtc != null) 'occurred_at_utc': occurredAtUtc,
+      if (utcOffsetMin != null) 'utc_offset_min': utcOffsetMin,
+      if (timeZone != null) 'time_zone': timeZone,
+      if (localDate != null) 'local_date': localDate,
+      if (valueMgDl != null) 'value_mg_dl': valueMgDl,
+      if (sourceName != null) 'source_name': sourceName,
+      if (source != null) 'source': source,
+      if (importedAtUtc != null) 'imported_at_utc': importedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GlucoseReadingsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? healthkitUuid,
+    Value<int>? occurredAtUtc,
+    Value<int>? utcOffsetMin,
+    Value<String>? timeZone,
+    Value<String>? localDate,
+    Value<double>? valueMgDl,
+    Value<String>? sourceName,
+    Value<String>? source,
+    Value<int>? importedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return GlucoseReadingsCompanion(
+      id: id ?? this.id,
+      healthkitUuid: healthkitUuid ?? this.healthkitUuid,
+      occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
+      utcOffsetMin: utcOffsetMin ?? this.utcOffsetMin,
+      timeZone: timeZone ?? this.timeZone,
+      localDate: localDate ?? this.localDate,
+      valueMgDl: valueMgDl ?? this.valueMgDl,
+      sourceName: sourceName ?? this.sourceName,
+      source: source ?? this.source,
+      importedAtUtc: importedAtUtc ?? this.importedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (healthkitUuid.present) {
+      map['healthkit_uuid'] = Variable<String>(healthkitUuid.value);
+    }
+    if (occurredAtUtc.present) {
+      map['occurred_at_utc'] = Variable<int>(occurredAtUtc.value);
+    }
+    if (utcOffsetMin.present) {
+      map['utc_offset_min'] = Variable<int>(utcOffsetMin.value);
+    }
+    if (timeZone.present) {
+      map['time_zone'] = Variable<String>(timeZone.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (valueMgDl.present) {
+      map['value_mg_dl'] = Variable<double>(valueMgDl.value);
+    }
+    if (sourceName.present) {
+      map['source_name'] = Variable<String>(sourceName.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (importedAtUtc.present) {
+      map['imported_at_utc'] = Variable<int>(importedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GlucoseReadingsCompanion(')
+          ..write('id: $id, ')
+          ..write('healthkitUuid: $healthkitUuid, ')
+          ..write('occurredAtUtc: $occurredAtUtc, ')
+          ..write('utcOffsetMin: $utcOffsetMin, ')
+          ..write('timeZone: $timeZone, ')
+          ..write('localDate: $localDate, ')
+          ..write('valueMgDl: $valueMgDl, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('source: $source, ')
+          ..write('importedAtUtc: $importedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GlucoseSyncStateTable extends GlucoseSyncState
+    with TableInfo<$GlucoseSyncStateTable, GlucoseSyncStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GlucoseSyncStateTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => id.equals(GlucoseSyncState.onlyRowId),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastAttemptAtUtcMeta = const VerificationMeta(
+    'lastAttemptAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> lastAttemptAtUtc = GeneratedColumn<int>(
+    'last_attempt_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastSuccessAtUtcMeta = const VerificationMeta(
+    'lastSuccessAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> lastSuccessAtUtc = GeneratedColumn<int>(
+    'last_success_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _newestReadingAtUtcMeta =
+      const VerificationMeta('newestReadingAtUtc');
+  @override
+  late final GeneratedColumn<int> newestReadingAtUtc = GeneratedColumn<int>(
+    'newest_reading_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    lastAttemptAtUtc,
+    lastSuccessAtUtc,
+    newestReadingAtUtc,
+    lastError,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'glucose_sync_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GlucoseSyncStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('last_attempt_at_utc')) {
+      context.handle(
+        _lastAttemptAtUtcMeta,
+        lastAttemptAtUtc.isAcceptableOrUnknown(
+          data['last_attempt_at_utc']!,
+          _lastAttemptAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_success_at_utc')) {
+      context.handle(
+        _lastSuccessAtUtcMeta,
+        lastSuccessAtUtc.isAcceptableOrUnknown(
+          data['last_success_at_utc']!,
+          _lastSuccessAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('newest_reading_at_utc')) {
+      context.handle(
+        _newestReadingAtUtcMeta,
+        newestReadingAtUtc.isAcceptableOrUnknown(
+          data['newest_reading_at_utc']!,
+          _newestReadingAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GlucoseSyncStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GlucoseSyncStateRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      lastAttemptAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_attempt_at_utc'],
+      ),
+      lastSuccessAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_success_at_utc'],
+      ),
+      newestReadingAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}newest_reading_at_utc'],
+      ),
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+    );
+  }
+
+  @override
+  $GlucoseSyncStateTable createAlias(String alias) {
+    return $GlucoseSyncStateTable(attachedDatabase, alias);
+  }
+}
+
+class GlucoseSyncStateRow extends DataClass
+    implements Insertable<GlucoseSyncStateRow> {
+  final int id;
+  final int? lastAttemptAtUtc;
+  final int? lastSuccessAtUtc;
+  final int? newestReadingAtUtc;
+
+  /// A technical note about the last failed update, empty after a good one.
+  final String? lastError;
+  const GlucoseSyncStateRow({
+    required this.id,
+    this.lastAttemptAtUtc,
+    this.lastSuccessAtUtc,
+    this.newestReadingAtUtc,
+    this.lastError,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || lastAttemptAtUtc != null) {
+      map['last_attempt_at_utc'] = Variable<int>(lastAttemptAtUtc);
+    }
+    if (!nullToAbsent || lastSuccessAtUtc != null) {
+      map['last_success_at_utc'] = Variable<int>(lastSuccessAtUtc);
+    }
+    if (!nullToAbsent || newestReadingAtUtc != null) {
+      map['newest_reading_at_utc'] = Variable<int>(newestReadingAtUtc);
+    }
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    return map;
+  }
+
+  GlucoseSyncStateCompanion toCompanion(bool nullToAbsent) {
+    return GlucoseSyncStateCompanion(
+      id: Value(id),
+      lastAttemptAtUtc: lastAttemptAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastAttemptAtUtc),
+      lastSuccessAtUtc: lastSuccessAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSuccessAtUtc),
+      newestReadingAtUtc: newestReadingAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newestReadingAtUtc),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+    );
+  }
+
+  factory GlucoseSyncStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GlucoseSyncStateRow(
+      id: serializer.fromJson<int>(json['id']),
+      lastAttemptAtUtc: serializer.fromJson<int?>(json['lastAttemptAtUtc']),
+      lastSuccessAtUtc: serializer.fromJson<int?>(json['lastSuccessAtUtc']),
+      newestReadingAtUtc: serializer.fromJson<int?>(json['newestReadingAtUtc']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'lastAttemptAtUtc': serializer.toJson<int?>(lastAttemptAtUtc),
+      'lastSuccessAtUtc': serializer.toJson<int?>(lastSuccessAtUtc),
+      'newestReadingAtUtc': serializer.toJson<int?>(newestReadingAtUtc),
+      'lastError': serializer.toJson<String?>(lastError),
+    };
+  }
+
+  GlucoseSyncStateRow copyWith({
+    int? id,
+    Value<int?> lastAttemptAtUtc = const Value.absent(),
+    Value<int?> lastSuccessAtUtc = const Value.absent(),
+    Value<int?> newestReadingAtUtc = const Value.absent(),
+    Value<String?> lastError = const Value.absent(),
+  }) => GlucoseSyncStateRow(
+    id: id ?? this.id,
+    lastAttemptAtUtc: lastAttemptAtUtc.present
+        ? lastAttemptAtUtc.value
+        : this.lastAttemptAtUtc,
+    lastSuccessAtUtc: lastSuccessAtUtc.present
+        ? lastSuccessAtUtc.value
+        : this.lastSuccessAtUtc,
+    newestReadingAtUtc: newestReadingAtUtc.present
+        ? newestReadingAtUtc.value
+        : this.newestReadingAtUtc,
+    lastError: lastError.present ? lastError.value : this.lastError,
+  );
+  GlucoseSyncStateRow copyWithCompanion(GlucoseSyncStateCompanion data) {
+    return GlucoseSyncStateRow(
+      id: data.id.present ? data.id.value : this.id,
+      lastAttemptAtUtc: data.lastAttemptAtUtc.present
+          ? data.lastAttemptAtUtc.value
+          : this.lastAttemptAtUtc,
+      lastSuccessAtUtc: data.lastSuccessAtUtc.present
+          ? data.lastSuccessAtUtc.value
+          : this.lastSuccessAtUtc,
+      newestReadingAtUtc: data.newestReadingAtUtc.present
+          ? data.newestReadingAtUtc.value
+          : this.newestReadingAtUtc,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GlucoseSyncStateRow(')
+          ..write('id: $id, ')
+          ..write('lastAttemptAtUtc: $lastAttemptAtUtc, ')
+          ..write('lastSuccessAtUtc: $lastSuccessAtUtc, ')
+          ..write('newestReadingAtUtc: $newestReadingAtUtc, ')
+          ..write('lastError: $lastError')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    lastAttemptAtUtc,
+    lastSuccessAtUtc,
+    newestReadingAtUtc,
+    lastError,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GlucoseSyncStateRow &&
+          other.id == this.id &&
+          other.lastAttemptAtUtc == this.lastAttemptAtUtc &&
+          other.lastSuccessAtUtc == this.lastSuccessAtUtc &&
+          other.newestReadingAtUtc == this.newestReadingAtUtc &&
+          other.lastError == this.lastError);
+}
+
+class GlucoseSyncStateCompanion extends UpdateCompanion<GlucoseSyncStateRow> {
+  final Value<int> id;
+  final Value<int?> lastAttemptAtUtc;
+  final Value<int?> lastSuccessAtUtc;
+  final Value<int?> newestReadingAtUtc;
+  final Value<String?> lastError;
+  const GlucoseSyncStateCompanion({
+    this.id = const Value.absent(),
+    this.lastAttemptAtUtc = const Value.absent(),
+    this.lastSuccessAtUtc = const Value.absent(),
+    this.newestReadingAtUtc = const Value.absent(),
+    this.lastError = const Value.absent(),
+  });
+  GlucoseSyncStateCompanion.insert({
+    this.id = const Value.absent(),
+    this.lastAttemptAtUtc = const Value.absent(),
+    this.lastSuccessAtUtc = const Value.absent(),
+    this.newestReadingAtUtc = const Value.absent(),
+    this.lastError = const Value.absent(),
+  });
+  static Insertable<GlucoseSyncStateRow> custom({
+    Expression<int>? id,
+    Expression<int>? lastAttemptAtUtc,
+    Expression<int>? lastSuccessAtUtc,
+    Expression<int>? newestReadingAtUtc,
+    Expression<String>? lastError,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (lastAttemptAtUtc != null) 'last_attempt_at_utc': lastAttemptAtUtc,
+      if (lastSuccessAtUtc != null) 'last_success_at_utc': lastSuccessAtUtc,
+      if (newestReadingAtUtc != null)
+        'newest_reading_at_utc': newestReadingAtUtc,
+      if (lastError != null) 'last_error': lastError,
+    });
+  }
+
+  GlucoseSyncStateCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? lastAttemptAtUtc,
+    Value<int?>? lastSuccessAtUtc,
+    Value<int?>? newestReadingAtUtc,
+    Value<String?>? lastError,
+  }) {
+    return GlucoseSyncStateCompanion(
+      id: id ?? this.id,
+      lastAttemptAtUtc: lastAttemptAtUtc ?? this.lastAttemptAtUtc,
+      lastSuccessAtUtc: lastSuccessAtUtc ?? this.lastSuccessAtUtc,
+      newestReadingAtUtc: newestReadingAtUtc ?? this.newestReadingAtUtc,
+      lastError: lastError ?? this.lastError,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (lastAttemptAtUtc.present) {
+      map['last_attempt_at_utc'] = Variable<int>(lastAttemptAtUtc.value);
+    }
+    if (lastSuccessAtUtc.present) {
+      map['last_success_at_utc'] = Variable<int>(lastSuccessAtUtc.value);
+    }
+    if (newestReadingAtUtc.present) {
+      map['newest_reading_at_utc'] = Variable<int>(newestReadingAtUtc.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GlucoseSyncStateCompanion(')
+          ..write('id: $id, ')
+          ..write('lastAttemptAtUtc: $lastAttemptAtUtc, ')
+          ..write('lastSuccessAtUtc: $lastSuccessAtUtc, ')
+          ..write('newestReadingAtUtc: $newestReadingAtUtc, ')
+          ..write('lastError: $lastError')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9185,6 +10209,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $WaterTargetsTable waterTargets = $WaterTargetsTable(this);
+  late final $GlucoseReadingsTable glucoseReadings = $GlucoseReadingsTable(
+    this,
+  );
+  late final $GlucoseSyncStateTable glucoseSyncState = $GlucoseSyncStateTable(
+    this,
+  );
   late final Index waterIntakesLocalDate = Index(
     'water_intakes_local_date',
     'CREATE INDEX water_intakes_local_date ON water_intakes (local_date)',
@@ -9221,6 +10251,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'saved_meal_items_saved_meal_id',
     'CREATE INDEX saved_meal_items_saved_meal_id ON saved_meal_items (saved_meal_id)',
   );
+  late final Index glucoseReadingsLocalDate = Index(
+    'glucose_readings_local_date',
+    'CREATE INDEX glucose_readings_local_date ON glucose_readings (local_date)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9239,6 +10273,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     savedMealItems,
     nutritionTargets,
     waterTargets,
+    glucoseReadings,
+    glucoseSyncState,
     waterIntakesLocalDate,
     insulinEventsLocalDate,
     exerciseSessionsLocalDate,
@@ -9248,6 +10284,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mealsLocalDate,
     mealItemsMealId,
     savedMealItemsSavedMealId,
+    glucoseReadingsLocalDate,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -14087,6 +15124,547 @@ typedef $$WaterTargetsTableProcessedTableManager =
       WaterTarget,
       PrefetchHooks Function()
     >;
+typedef $$GlucoseReadingsTableCreateCompanionBuilder =
+    GlucoseReadingsCompanion Function({
+      required String id,
+      required String healthkitUuid,
+      required int occurredAtUtc,
+      required int utcOffsetMin,
+      required String timeZone,
+      required String localDate,
+      required double valueMgDl,
+      required String sourceName,
+      required String source,
+      required int importedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$GlucoseReadingsTableUpdateCompanionBuilder =
+    GlucoseReadingsCompanion Function({
+      Value<String> id,
+      Value<String> healthkitUuid,
+      Value<int> occurredAtUtc,
+      Value<int> utcOffsetMin,
+      Value<String> timeZone,
+      Value<String> localDate,
+      Value<double> valueMgDl,
+      Value<String> sourceName,
+      Value<String> source,
+      Value<int> importedAtUtc,
+      Value<int> rowid,
+    });
+
+class $$GlucoseReadingsTableFilterComposer
+    extends Composer<_$AppDatabase, $GlucoseReadingsTable> {
+  $$GlucoseReadingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get healthkitUuid => $composableBuilder(
+    column: $table.healthkitUuid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get valueMgDl => $composableBuilder(
+    column: $table.valueMgDl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get importedAtUtc => $composableBuilder(
+    column: $table.importedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GlucoseReadingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GlucoseReadingsTable> {
+  $$GlucoseReadingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get healthkitUuid => $composableBuilder(
+    column: $table.healthkitUuid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timeZone => $composableBuilder(
+    column: $table.timeZone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get valueMgDl => $composableBuilder(
+    column: $table.valueMgDl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get importedAtUtc => $composableBuilder(
+    column: $table.importedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GlucoseReadingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GlucoseReadingsTable> {
+  $$GlucoseReadingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get healthkitUuid => $composableBuilder(
+    column: $table.healthkitUuid,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get occurredAtUtc => $composableBuilder(
+    column: $table.occurredAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get utcOffsetMin => $composableBuilder(
+    column: $table.utcOffsetMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timeZone =>
+      $composableBuilder(column: $table.timeZone, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<double> get valueMgDl =>
+      $composableBuilder(column: $table.valueMgDl, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get importedAtUtc => $composableBuilder(
+    column: $table.importedAtUtc,
+    builder: (column) => column,
+  );
+}
+
+class $$GlucoseReadingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GlucoseReadingsTable,
+          GlucoseReading,
+          $$GlucoseReadingsTableFilterComposer,
+          $$GlucoseReadingsTableOrderingComposer,
+          $$GlucoseReadingsTableAnnotationComposer,
+          $$GlucoseReadingsTableCreateCompanionBuilder,
+          $$GlucoseReadingsTableUpdateCompanionBuilder,
+          (
+            GlucoseReading,
+            BaseReferences<
+              _$AppDatabase,
+              $GlucoseReadingsTable,
+              GlucoseReading
+            >,
+          ),
+          GlucoseReading,
+          PrefetchHooks Function()
+        > {
+  $$GlucoseReadingsTableTableManager(
+    _$AppDatabase db,
+    $GlucoseReadingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GlucoseReadingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GlucoseReadingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GlucoseReadingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> healthkitUuid = const Value.absent(),
+                Value<int> occurredAtUtc = const Value.absent(),
+                Value<int> utcOffsetMin = const Value.absent(),
+                Value<String> timeZone = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<double> valueMgDl = const Value.absent(),
+                Value<String> sourceName = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<int> importedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GlucoseReadingsCompanion(
+                id: id,
+                healthkitUuid: healthkitUuid,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                valueMgDl: valueMgDl,
+                sourceName: sourceName,
+                source: source,
+                importedAtUtc: importedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String healthkitUuid,
+                required int occurredAtUtc,
+                required int utcOffsetMin,
+                required String timeZone,
+                required String localDate,
+                required double valueMgDl,
+                required String sourceName,
+                required String source,
+                required int importedAtUtc,
+                Value<int> rowid = const Value.absent(),
+              }) => GlucoseReadingsCompanion.insert(
+                id: id,
+                healthkitUuid: healthkitUuid,
+                occurredAtUtc: occurredAtUtc,
+                utcOffsetMin: utcOffsetMin,
+                timeZone: timeZone,
+                localDate: localDate,
+                valueMgDl: valueMgDl,
+                sourceName: sourceName,
+                source: source,
+                importedAtUtc: importedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GlucoseReadingsTable, GlucoseReading>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $GlucoseReadingsTable,
+                    GlucoseReading
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GlucoseReadingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GlucoseReadingsTable,
+      GlucoseReading,
+      $$GlucoseReadingsTableFilterComposer,
+      $$GlucoseReadingsTableOrderingComposer,
+      $$GlucoseReadingsTableAnnotationComposer,
+      $$GlucoseReadingsTableCreateCompanionBuilder,
+      $$GlucoseReadingsTableUpdateCompanionBuilder,
+      (
+        GlucoseReading,
+        BaseReferences<_$AppDatabase, $GlucoseReadingsTable, GlucoseReading>,
+      ),
+      GlucoseReading,
+      PrefetchHooks Function()
+    >;
+typedef $$GlucoseSyncStateTableCreateCompanionBuilder =
+    GlucoseSyncStateCompanion Function({
+      Value<int> id,
+      Value<int?> lastAttemptAtUtc,
+      Value<int?> lastSuccessAtUtc,
+      Value<int?> newestReadingAtUtc,
+      Value<String?> lastError,
+    });
+typedef $$GlucoseSyncStateTableUpdateCompanionBuilder =
+    GlucoseSyncStateCompanion Function({
+      Value<int> id,
+      Value<int?> lastAttemptAtUtc,
+      Value<int?> lastSuccessAtUtc,
+      Value<int?> newestReadingAtUtc,
+      Value<String?> lastError,
+    });
+
+class $$GlucoseSyncStateTableFilterComposer
+    extends Composer<_$AppDatabase, $GlucoseSyncStateTable> {
+  $$GlucoseSyncStateTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newestReadingAtUtc => $composableBuilder(
+    column: $table.newestReadingAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GlucoseSyncStateTableOrderingComposer
+    extends Composer<_$AppDatabase, $GlucoseSyncStateTable> {
+  $$GlucoseSyncStateTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newestReadingAtUtc => $composableBuilder(
+    column: $table.newestReadingAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GlucoseSyncStateTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GlucoseSyncStateTable> {
+  $$GlucoseSyncStateTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lastAttemptAtUtc => $composableBuilder(
+    column: $table.lastAttemptAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastSuccessAtUtc => $composableBuilder(
+    column: $table.lastSuccessAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get newestReadingAtUtc => $composableBuilder(
+    column: $table.newestReadingAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+}
+
+class $$GlucoseSyncStateTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GlucoseSyncStateTable,
+          GlucoseSyncStateRow,
+          $$GlucoseSyncStateTableFilterComposer,
+          $$GlucoseSyncStateTableOrderingComposer,
+          $$GlucoseSyncStateTableAnnotationComposer,
+          $$GlucoseSyncStateTableCreateCompanionBuilder,
+          $$GlucoseSyncStateTableUpdateCompanionBuilder,
+          (
+            GlucoseSyncStateRow,
+            BaseReferences<
+              _$AppDatabase,
+              $GlucoseSyncStateTable,
+              GlucoseSyncStateRow
+            >,
+          ),
+          GlucoseSyncStateRow,
+          PrefetchHooks Function()
+        > {
+  $$GlucoseSyncStateTableTableManager(
+    _$AppDatabase db,
+    $GlucoseSyncStateTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GlucoseSyncStateTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GlucoseSyncStateTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GlucoseSyncStateTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> lastAttemptAtUtc = const Value.absent(),
+                Value<int?> lastSuccessAtUtc = const Value.absent(),
+                Value<int?> newestReadingAtUtc = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+              }) => GlucoseSyncStateCompanion(
+                id: id,
+                lastAttemptAtUtc: lastAttemptAtUtc,
+                lastSuccessAtUtc: lastSuccessAtUtc,
+                newestReadingAtUtc: newestReadingAtUtc,
+                lastError: lastError,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> lastAttemptAtUtc = const Value.absent(),
+                Value<int?> lastSuccessAtUtc = const Value.absent(),
+                Value<int?> newestReadingAtUtc = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+              }) => GlucoseSyncStateCompanion.insert(
+                id: id,
+                lastAttemptAtUtc: lastAttemptAtUtc,
+                lastSuccessAtUtc: lastSuccessAtUtc,
+                newestReadingAtUtc: newestReadingAtUtc,
+                lastError: lastError,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GlucoseSyncStateTable, GlucoseSyncStateRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $GlucoseSyncStateTable,
+                    GlucoseSyncStateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GlucoseSyncStateTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GlucoseSyncStateTable,
+      GlucoseSyncStateRow,
+      $$GlucoseSyncStateTableFilterComposer,
+      $$GlucoseSyncStateTableOrderingComposer,
+      $$GlucoseSyncStateTableAnnotationComposer,
+      $$GlucoseSyncStateTableCreateCompanionBuilder,
+      $$GlucoseSyncStateTableUpdateCompanionBuilder,
+      (
+        GlucoseSyncStateRow,
+        BaseReferences<
+          _$AppDatabase,
+          $GlucoseSyncStateTable,
+          GlucoseSyncStateRow
+        >,
+      ),
+      GlucoseSyncStateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -14117,4 +15695,8 @@ class $AppDatabaseManager {
       $$NutritionTargetsTableTableManager(_db, _db.nutritionTargets);
   $$WaterTargetsTableTableManager get waterTargets =>
       $$WaterTargetsTableTableManager(_db, _db.waterTargets);
+  $$GlucoseReadingsTableTableManager get glucoseReadings =>
+      $$GlucoseReadingsTableTableManager(_db, _db.glucoseReadings);
+  $$GlucoseSyncStateTableTableManager get glucoseSyncState =>
+      $$GlucoseSyncStateTableTableManager(_db, _db.glucoseSyncState);
 }

@@ -6,9 +6,12 @@ import 'package:health/health.dart';
 /// Only the three read-side methods exist. Calling anything else, such as a
 /// method that writes to Apple Health, fails the test.
 class FakeHealth extends Fake implements Health {
-  FakeHealth({this.points = const []});
+  FakeHealth({this.points = const [], this.readError});
 
   final List<HealthDataPoint> points;
+
+  /// Thrown by a read, as the plug-in does when Apple Health reports an error.
+  final Object? readError;
   final List<String> calls = [];
 
   List<HealthDataType>? requestedTypes;
@@ -46,6 +49,7 @@ class FakeHealth extends Fake implements Health {
     readUnits = preferredUnits;
     readStart = startTime;
     readEnd = endTime;
+    if (readError case final error?) throw error;
     return points;
   }
 }

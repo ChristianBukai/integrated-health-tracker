@@ -41,6 +41,24 @@ Future<RecordTime> recordTimeFor(DateTime entered, Clock clock) async {
   );
 }
 
+/// The time columns for something that happened at [moment] and comes from
+/// outside the app, such as a glucose reading: its offset and day are those of
+/// the device's time zone [timeZone] at that moment (DESIGN §6.6, rule 9).
+RecordTime recordTimeOfMoment(
+  DateTime moment, {
+  required String timeZone,
+  required Clock clock,
+}) {
+  final occurredAtUtc = moment.millisecondsSinceEpoch;
+  final offset = clock.offsetAtMoment(moment.toUtc()).inMinutes;
+  return RecordTime(
+    occurredAtUtc: occurredAtUtc,
+    utcOffsetMin: offset,
+    timeZone: timeZone,
+    localDate: localDateOf(wallTimeOf(occurredAtUtc, offset)),
+  );
+}
+
 /// The moment the wall time [entered] stands for in the device's time zone, in
 /// milliseconds since 1970 UTC: the `occurred_at_utc` it would be saved with.
 int momentOf(DateTime entered, Clock clock) {

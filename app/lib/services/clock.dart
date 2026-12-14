@@ -16,6 +16,11 @@ abstract interface class Clock {
   /// including daylight saving.
   Duration offsetAt(DateTime wallTime);
 
+  /// The offset from UTC that the device's time zone has at the moment
+  /// [momentUtc]. Unlike [offsetAt] this is never ambiguous, also in the hour
+  /// that daylight saving repeats.
+  Duration offsetAtMoment(DateTime momentUtc);
+
   /// The IANA name of the device's time zone, for example `Europe/Bratislava`.
   Future<String> timeZone();
 }
@@ -40,6 +45,11 @@ class SystemClock implements Clock {
     wallTime.second,
     wallTime.millisecond,
   ).timeZoneOffset;
+
+  @override
+  Duration offsetAtMoment(DateTime momentUtc) =>
+      DateTime.fromMillisecondsSinceEpoch(momentUtc.millisecondsSinceEpoch)
+          .timeZoneOffset;
 
   // Asked every time, because the phone's time zone can change while the app
   // is open.

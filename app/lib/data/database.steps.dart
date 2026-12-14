@@ -2286,6 +2286,509 @@ i1.GeneratedColumn<String> _column_58(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL UNIQUE',
     );
+
+final class Schema8 extends i0.VersionedSchema {
+  Schema8({required super.database}) : super(version: 8);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    waterIntakes,
+    appSettings,
+    insulinEvents,
+    exerciseSessions,
+    sleepRecords,
+    weightMeasurements,
+    supplementIntakes,
+    meals,
+    mealItems,
+    savedMeals,
+    savedMealItems,
+    nutritionTargets,
+    waterTargets,
+    glucoseReadings,
+    glucoseSyncState,
+    waterIntakesLocalDate,
+    insulinEventsLocalDate,
+    exerciseSessionsLocalDate,
+    sleepRecordsLocalDate,
+    weightMeasurementsLocalDate,
+    supplementIntakesLocalDate,
+    mealsLocalDate,
+    mealItemsMealId,
+    savedMealItemsSavedMealId,
+    glucoseReadingsLocalDate,
+  ];
+  late final Shape0 waterIntakes = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'water_intakes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 appSettings = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'app_settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 insulinEvents = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'insulin_events',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_17,
+        _column_18,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 exerciseSessions = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'exercise_sessions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 sleepRecords = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'sleep_records',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_23,
+        _column_24,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 weightMeasurements = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'weight_measurements',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_25,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 supplementIntakes = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'supplement_intakes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_26,
+        _column_27,
+        _column_28,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 meals = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'meals',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_29,
+        _column_30,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 mealItems = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'meal_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_31,
+        _column_32,
+        _column_26,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 savedMeals = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'saved_meals',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_26, _column_5, _column_6],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 savedMealItems = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'saved_meal_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_53,
+        _column_32,
+        _column_26,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_37,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 nutritionTargets = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'nutrition_targets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)', 'UNIQUE(measure, effective_from)'],
+      columns: [_column_0, _column_54, _column_55, _column_56, _column_6],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 waterTargets = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'water_targets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_57, _column_58, _column_6],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 glucoseReadings = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'glucose_readings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_59,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_60,
+        _column_61,
+        _column_62,
+        _column_63,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 glucoseSyncState = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'glucose_sync_state',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_10, _column_64, _column_65, _column_66, _column_67],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index waterIntakesLocalDate = i1.Index(
+    'water_intakes_local_date',
+    'CREATE INDEX water_intakes_local_date ON water_intakes (local_date)',
+  );
+  final i1.Index insulinEventsLocalDate = i1.Index(
+    'insulin_events_local_date',
+    'CREATE INDEX insulin_events_local_date ON insulin_events (local_date)',
+  );
+  final i1.Index exerciseSessionsLocalDate = i1.Index(
+    'exercise_sessions_local_date',
+    'CREATE INDEX exercise_sessions_local_date ON exercise_sessions (local_date)',
+  );
+  final i1.Index sleepRecordsLocalDate = i1.Index(
+    'sleep_records_local_date',
+    'CREATE INDEX sleep_records_local_date ON sleep_records (local_date)',
+  );
+  final i1.Index weightMeasurementsLocalDate = i1.Index(
+    'weight_measurements_local_date',
+    'CREATE INDEX weight_measurements_local_date ON weight_measurements (local_date)',
+  );
+  final i1.Index supplementIntakesLocalDate = i1.Index(
+    'supplement_intakes_local_date',
+    'CREATE INDEX supplement_intakes_local_date ON supplement_intakes (local_date)',
+  );
+  final i1.Index mealsLocalDate = i1.Index(
+    'meals_local_date',
+    'CREATE INDEX meals_local_date ON meals (local_date)',
+  );
+  final i1.Index mealItemsMealId = i1.Index(
+    'meal_items_meal_id',
+    'CREATE INDEX meal_items_meal_id ON meal_items (meal_id)',
+  );
+  final i1.Index savedMealItemsSavedMealId = i1.Index(
+    'saved_meal_items_saved_meal_id',
+    'CREATE INDEX saved_meal_items_saved_meal_id ON saved_meal_items (saved_meal_id)',
+  );
+  final i1.Index glucoseReadingsLocalDate = i1.Index(
+    'glucose_readings_local_date',
+    'CREATE INDEX glucose_readings_local_date ON glucose_readings (local_date)',
+  );
+}
+
+class Shape13 extends i0.VersionedTable {
+  Shape13({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get healthkitUuid =>
+      columnsByName['healthkit_uuid']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get occurredAtUtc =>
+      columnsByName['occurred_at_utc']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get utcOffsetMin =>
+      columnsByName['utc_offset_min']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get timeZone =>
+      columnsByName['time_zone']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get localDate =>
+      columnsByName['local_date']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<double> get valueMgDl =>
+      columnsByName['value_mg_dl']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get sourceName =>
+      columnsByName['source_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get source =>
+      columnsByName['source']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get importedAtUtc =>
+      columnsByName['imported_at_utc']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_59(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'healthkit_uuid',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL UNIQUE',
+    );
+i1.GeneratedColumn<double> _column_60(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'value_mg_dl',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_61(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'source_name',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_62(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'source',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL CHECK (source = \'apple_health\')',
+    );
+i1.GeneratedColumn<int> _column_63(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'imported_at_utc',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL',
+    );
+
+class Shape14 extends i0.VersionedTable {
+  Shape14({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get lastAttemptAtUtc =>
+      columnsByName['last_attempt_at_utc']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get lastSuccessAtUtc =>
+      columnsByName['last_success_at_utc']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get newestReadingAtUtc =>
+      columnsByName['newest_reading_at_utc']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get lastError =>
+      columnsByName['last_error']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<int> _column_64(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'last_attempt_at_utc',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_65(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'last_success_at_utc',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_66(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'newest_reading_at_utc',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_67(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'last_error',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -2293,6 +2796,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
+  required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -2326,6 +2830,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from6To7(migrator, schema);
         return 7;
+      case 7:
+        final schema = Schema8(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from7To8(migrator, schema);
+        return 8;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -2339,6 +2848,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
   required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
   required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
+  required Future<void> Function(i1.Migrator m, Schema8 schema) from7To8,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -2347,5 +2857,6 @@ i1.OnUpgrade stepByStep({
     from4To5: from4To5,
     from5To6: from5To6,
     from6To7: from6To7,
+    from7To8: from7To8,
   ),
 );

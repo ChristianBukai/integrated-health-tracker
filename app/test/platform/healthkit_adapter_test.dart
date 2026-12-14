@@ -60,5 +60,16 @@ void main() {
       expect(samples.first.time, DateTime(2026, 3, 9, 9));
       expect(samples.first.sourceName, 'Synthetic source');
     });
+
+    test('passes an Apple Health error on, so that the update can report '
+        'it', () async {
+      final health = FakeHealth(readError: Exception('synthetic failure'));
+      final adapter = HealthKitAdapter(isIOS: true, health: health);
+
+      await expectLater(
+        adapter.readGlucose(start, end),
+        throwsA(isA<Exception>()),
+      );
+    });
   });
 }

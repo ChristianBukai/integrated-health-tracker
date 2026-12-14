@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/glucose_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
@@ -12,6 +13,7 @@ import 'package:integrated_health_tracker/data/repositories/target_repository.da
 import 'package:integrated_health_tracker/data/repositories/water_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/weight_repository.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
+import 'package:integrated_health_tracker/platform/healthkit_adapter.dart';
 
 import '../test_support/fixed_clock.dart';
 import '../test_support/test_database.dart';
@@ -43,13 +45,13 @@ void main() {
     ];
   }
 
-  group('schema version 7', () {
+  group('schema version 8', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 7);
+        expect(database.schemaVersion, 8);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -249,6 +251,45 @@ void main() {
       ]);
     });
 
+    test('has the glucose tables with the designed columns', () async {
+      final database = inMemoryDatabase();
+
+      expect(await columnsOf(database, 'glucose_readings'), [
+        'id TEXT',
+        'healthkit_uuid TEXT',
+        'occurred_at_utc INTEGER',
+        'utc_offset_min INTEGER',
+        'time_zone TEXT',
+        'local_date TEXT',
+        'value_mg_dl REAL',
+        'source_name TEXT',
+        'source TEXT',
+        'imported_at_utc INTEGER',
+      ]);
+      expect(await columnsOf(database, 'glucose_sync_state'), [
+        'id INTEGER',
+        'last_attempt_at_utc INTEGER?',
+        'last_success_at_utc INTEGER?',
+        'newest_reading_at_utc INTEGER?',
+        'last_error TEXT?',
+      ]);
+    });
+
+    test('has one empty glucose status row and takes no second one', () async {
+      final database = inMemoryDatabase();
+
+      await expectLater(
+        database
+            .into(database.glucoseSyncState)
+            .insert(const GlucoseSyncStateCompanion(id: Value(2))),
+        throwsA(anything),
+      );
+
+      expect(await database.select(database.glucoseSyncState).get(), [
+        const GlucoseSyncStateRow(id: 1),
+      ]);
+    });
+
     test('refuses an unknown measure and a second target of one day', () async {
       final database = inMemoryDatabase();
       Future<void> nutrition(String id, String measure, [double? amount = 1]) =>
@@ -295,6 +336,7 @@ void main() {
         'weight_measurements',
         'supplement_intakes',
         'meals',
+        'glucose_readings',
       ]) {
         final indexed = await database
             .customSelect('PRAGMA index_info(${table}_local_date)')
@@ -582,6 +624,36 @@ void main() {
       expect(water, hasLength(2));
       expect(await second.select(second.nutritionTargets).get(), nutrition);
       expect(await second.select(second.waterTargets).get(), water);
+    });
+
+    test('AC-25.1 AC-06.4 glucose readings and their status are all present '
+        'and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = GlucoseRepository(first, FixedClock());
+      await repository.recordAttempt();
+      await repository.importReadings([
+        for (final minute in [0, 5])
+          GlucoseSample(
+            uuid: 'synthetic-$minute',
+            mgPerDl: 100.0 + minute,
+            time: eight.add(Duration(minutes: minute)),
+            sourceName: 'Dexcom G6',
+          ),
+      ]);
+      await repository.recordSuccess();
+      final readings = await first.select(first.glucoseReadings).get();
+      final status = await first.select(first.glucoseSyncState).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(readings, hasLength(2));
+      expect(await second.select(second.glucoseReadings).get(), readings);
+      // Still the one row: reopening does not add an empty one.
+      expect(status, hasLength(1));
+      expect(await second.select(second.glucoseSyncState).get(), status);
     });
 
     test('AC-25.1 settings are present and unchanged', () async {

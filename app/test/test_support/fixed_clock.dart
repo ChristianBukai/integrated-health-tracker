@@ -64,5 +64,9 @@ class FixedClock implements Clock {
   }
 
   @override
+  Duration offsetAtMoment(DateTime momentUtc) =>
+      zone.offsetAtMoment(momentUtc.toUtc());
+
+  @override
   Future<String> timeZone() async => zone.ianaName;
 }

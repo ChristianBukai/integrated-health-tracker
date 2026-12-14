@@ -27,6 +27,15 @@ void main() {
       }
     });
 
+    test('takes the offset at a moment from the device time zone', () {
+      for (final moment in [
+        DateTime.utc(2026, 1, 15, 12),
+        DateTime.utc(2026, 7, 15, 12),
+      ]) {
+        expect(clock.offsetAtMoment(moment), moment.toLocal().timeZoneOffset);
+      }
+    });
+
     test('asks the phone for its time-zone name each time', () async {
       const channel = MethodChannel('flutter_timezone');
       final answers = ['Europe/Bratislava', 'Europe/London'];

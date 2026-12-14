@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'data/database.dart';
 import 'data/repositories/exercise_repository.dart';
+import 'data/repositories/glucose_repository.dart';
 import 'data/repositories/insulin_repository.dart';
 import 'data/repositories/meal_repository.dart';
 import 'data/repositories/saved_meal_repository.dart';
@@ -13,6 +14,7 @@ import 'data/repositories/water_repository.dart';
 import 'data/repositories/weight_repository.dart';
 import 'platform/healthkit_adapter.dart';
 import 'services/clock.dart';
+import 'services/glucose_sync_service.dart';
 import 'services/targets_service.dart';
 import 'services/timeline_service.dart';
 import 'services/units_formatter.dart';
@@ -99,6 +101,12 @@ class AppServices {
   late final TargetRepository target =
       _target ?? TargetRepository(database, clock);
   late final TargetsService targets = TargetsService(target);
+  late final GlucoseRepository glucose = GlucoseRepository(database, clock);
+  late final GlucoseSyncService glucoseSync = GlucoseSyncService(
+    healthKit,
+    glucose,
+    clock,
+  );
   late final TimelineService timeline = TimelineService(
     water,
     insulin,
