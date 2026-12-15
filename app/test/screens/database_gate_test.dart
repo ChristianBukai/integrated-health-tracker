@@ -49,6 +49,7 @@ void main() {
       'works', (tester) async {
     var attempts = 0;
     final services = testServices();
+    await services.settings.update(disclaimerAccepted: true);
     await pumpGate(tester, () async {
       if (++attempts < 3) throw StateError('synthetic failure');
       return services;

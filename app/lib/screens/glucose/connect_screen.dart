@@ -11,7 +11,12 @@ import '../../strings.dart';
 /// sheet and runs the first import. "Not now" only closes the screen: iOS is
 /// not asked and nothing is stored (AC-05.3).
 class ConnectScreen extends StatefulWidget {
-  const ConnectScreen({super.key});
+  const ConnectScreen({super.key, this.onFinished});
+
+  /// What "Not now" and "Done" do. Without it they close the screen. The
+  /// welcome screen shows this screen in place of itself, so there it moves on
+  /// to the app instead.
+  final VoidCallback? onFinished;
 
   @override
   State<ConnectScreen> createState() => _ConnectScreenState();
@@ -62,6 +67,15 @@ class _ConnectScreenState extends State<ConnectScreen> {
       _busy = false;
       _imported = imported;
     });
+  }
+
+  void _close() {
+    final onFinished = widget.onFinished;
+    if (onFinished != null) {
+      onFinished();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   void _stop(String problem) {
@@ -134,7 +148,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
       ),
       const SizedBox(height: 8),
       TextButton(
-        onPressed: _busy ? null : () => Navigator.of(context).pop(),
+        onPressed: _busy ? null : _close,
         child: const Text(Strings.notNow),
       ),
     ];
@@ -155,9 +169,6 @@ class _ConnectScreenState extends State<ConnectScreen> {
       const Text(Strings.changeAccessHelp),
     ],
     const SizedBox(height: 24),
-    FilledButton(
-      onPressed: () => Navigator.of(context).pop(),
-      child: const Text(Strings.done),
-    ),
+    FilledButton(onPressed: _close, child: const Text(Strings.done)),
   ];
 }

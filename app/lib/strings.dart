@@ -583,4 +583,14 @@ abstract final class Strings {
       'Dexcom data in Apple Health may be delayed by up to three hours.';
   static const refresh = 'Refresh';
   static const refreshing = 'Updating glucose data.';
+
+  // The welcome screen and Settings → About (FR-56, AC-29.1 – 29.3). Both show
+  // the same statement. It says what the app is and what it is not, and
+  // nothing about any value.
+  static const welcomeTitle = 'Welcome';
+  static const disclaimerText =
+      '$appTitle is a personal tracking tool. It does not provide medical '
+      'advice, and it does not replace the Dexcom app.';
+  static const understand = 'I understand';
+  static const aboutTitle = 'About';
 }

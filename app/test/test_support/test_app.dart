@@ -72,7 +72,17 @@ AppServices testServices({
 }
 
 /// Starts the whole app on [services] and waits for the first screen.
-Future<void> pumpApp(WidgetTester tester, AppServices services) async {
+///
+/// Unless [acceptDisclaimer] is false, the welcome screen has been
+/// acknowledged already, so that the app opens on its tabs.
+Future<void> pumpApp(
+  WidgetTester tester,
+  AppServices services, {
+  bool acceptDisclaimer = true,
+}) async {
+  if (acceptDisclaimer) {
+    await services.settings.update(disclaimerAccepted: true);
+  }
   await tester.pumpWidget(HealthTrackerApp(openServices: () async => services));
   await tester.pumpAndSettle();
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'screens/app_shell.dart';
 import 'screens/database_gate.dart';
+import 'screens/onboarding/welcome_screen.dart';
 import 'services_scope.dart';
 import 'strings.dart';
 
@@ -23,7 +24,8 @@ class HealthTrackerApp extends StatelessWidget {
       // those opened later, can reach the services.
       builder: (context, navigator) =>
           DatabaseGate(openServices: openServices, child: navigator!),
-      home: const AppShell(),
+      // The welcome screen comes first, until it has been acknowledged.
+      home: const WelcomeGate(child: AppShell()),
     );
   }
 }

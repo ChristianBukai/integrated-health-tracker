@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../strings.dart';
+import 'about_screen.dart';
 import 'health_settings_screen.dart';
 import 'reminders_screen.dart';
 import 'saved_meals_screen.dart';
@@ -78,6 +79,16 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (context) => const WeightHistoryScreen(),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: const Text(Strings.aboutTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const AboutScreen(),
                   ),
                 ),
               ),
