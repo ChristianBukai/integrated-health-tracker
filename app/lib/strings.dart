@@ -461,6 +461,42 @@ abstract final class Strings {
   static String monthName(DateTime day) =>
       DateFormat('MMMM yyyy', 'en_US').format(day);
 
+  // Reminders (FR-48 to FR-50). The text of a reminder is the same for
+  // everyone and says nothing about the user's health (AC-27.6).
+  static const remindersTitle = 'Reminders';
+  static const remindersHelp =
+      'Simple reminders to drink water and to log your meals. Each one comes '
+      'every day at the times you set.';
+  static const remindersUnavailable =
+      'Reminders are available on the iPhone only.';
+  static const waterReminderText = 'Time to drink some water';
+  static const mealReminderText = 'Time to log your meal';
+  static const waterRemindersLabel = 'Water reminders';
+  static const mealRemindersLabel = 'Meal reminders';
+  static const reminderEveryLabel = 'Repeat every';
+  static const reminderStartLabel = 'Start time';
+  static const reminderEndLabel = 'End time';
+  static const mealTimesLabel = 'Reminder times';
+  static const addReminderTime = 'Add a time';
+  static const noReminderTimes = 'No times yet.';
+  static const notificationsOff = 'Notifications are off for this app.';
+  static const notificationsOffHelp =
+      'Reminders will not appear until you turn notifications on. Open the '
+      "iPhone's Settings app, tap Notifications, then $appTitle, and switch "
+      'on Allow Notifications.';
+
+  /// A repeat interval, for example "120 min".
+  static String reminderInterval(int minutes) => '$minutes min';
+
+  /// A time of day given as minutes after midnight, on the 24-hour clock, for
+  /// example 750 as "12:30".
+  static String clockTime(int minuteOfDay) =>
+      '${(minuteOfDay ~/ 60).toString().padLeft(2, '0')}:'
+      '${(minuteOfDay % 60).toString().padLeft(2, '0')}';
+
+  /// What VoiceOver says for the button that removes a reminder time.
+  static String removeReminderTime(String time) => 'Remove $time';
+
   // Placeholder screens, replaced by later build steps.
   static const settingsPlaceholder = 'Your settings will appear here.';
 

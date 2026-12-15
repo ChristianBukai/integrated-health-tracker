@@ -5,6 +5,7 @@ import 'data/repositories/exercise_repository.dart';
 import 'data/repositories/glucose_repository.dart';
 import 'data/repositories/insulin_repository.dart';
 import 'data/repositories/meal_repository.dart';
+import 'data/repositories/reminder_settings_repository.dart';
 import 'data/repositories/saved_meal_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/sleep_repository.dart';
@@ -13,8 +14,10 @@ import 'data/repositories/target_repository.dart';
 import 'data/repositories/water_repository.dart';
 import 'data/repositories/weight_repository.dart';
 import 'platform/healthkit_adapter.dart';
+import 'platform/notifications_adapter.dart';
 import 'services/clock.dart';
 import 'services/glucose_sync_service.dart';
+import 'services/reminder_service.dart';
 import 'services/summary_service.dart';
 import 'services/targets_service.dart';
 import 'services/timeline_service.dart';
@@ -27,6 +30,7 @@ class AppServices {
     required this.database,
     this.clock = const SystemClock(),
     HealthKitAdapter? healthKit,
+    NotificationsAdapter? notifications,
     this._settings,
     this._water,
     this._insulin,
@@ -37,7 +41,8 @@ class AppServices {
     this._meal,
     this._savedMeal,
     this._target,
-  }) : healthKit = healthKit ?? HealthKitAdapter();
+  }) : healthKit = healthKit ?? HealthKitAdapter(),
+       notifications = notifications ?? NotificationsAdapter();
 
   /// Repositories a test passes in, for example ones that fail to save.
   final SettingsRepository? _settings;
@@ -59,12 +64,14 @@ class AppServices {
     AppDatabase Function() createDatabase, {
     Clock clock = const SystemClock(),
     HealthKitAdapter? healthKit,
+    NotificationsAdapter? notifications,
   }) async {
     final database = createDatabase();
     final services = AppServices(
       database: database,
       clock: clock,
       healthKit: healthKit,
+      notifications: notifications,
     );
     try {
       // drift opens the file only on the first query, so make one now.
@@ -83,6 +90,7 @@ class AppServices {
   final AppDatabase database;
   final Clock clock;
   final HealthKitAdapter healthKit;
+  final NotificationsAdapter notifications;
 
   late final SettingsRepository settings =
       _settings ?? SettingsRepository(database);
@@ -107,6 +115,13 @@ class AppServices {
     healthKit,
     glucose,
     clock,
+  );
+  late final ReminderSettingsRepository reminderSettings =
+      ReminderSettingsRepository(database, clock);
+  late final ReminderService reminders = ReminderService(
+    notifications,
+    reminderSettings,
+    settings,
   );
   late final SummaryService summaries = SummaryService(
     meal,

@@ -7,6 +7,7 @@ import 'tables/exercise.dart';
 import 'tables/glucose.dart';
 import 'tables/insulin.dart';
 import 'tables/meals.dart';
+import 'tables/reminders.dart';
 import 'tables/saved_meals.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
@@ -39,6 +40,7 @@ part 'database.g.dart';
     WaterTargets,
     GlucoseReadings,
     GlucoseSyncState,
+    ReminderSettings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -49,7 +51,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -128,6 +130,10 @@ class AppDatabase extends _$AppDatabase {
       await migrator.database.customStatement(
         'INSERT INTO glucose_sync_state (id) VALUES (1)',
       );
+    },
+    // Step 20: the water and meal reminder settings.
+    from8To9: (migrator, schema) async {
+      await migrator.createTable(schema.reminderSettings);
     },
   );
 }

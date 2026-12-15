@@ -10187,6 +10187,504 @@ class GlucoseSyncStateCompanion extends UpdateCompanion<GlucoseSyncStateRow> {
   }
 }
 
+class $ReminderSettingsTable extends ReminderSettings
+    with TableInfo<$ReminderSettingsTable, ReminderSettingsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReminderSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    check: () => kind.isIn(ReminderKind.all),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _intervalMinMeta = const VerificationMeta(
+    'intervalMin',
+  );
+  @override
+  late final GeneratedColumn<int> intervalMin = GeneratedColumn<int>(
+    'interval_min',
+    aliasedName,
+    true,
+    check: () => intervalMin.isIn(waterReminderIntervals),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeFromMeta = const VerificationMeta(
+    'activeFrom',
+  );
+  @override
+  late final GeneratedColumn<String> activeFrom = GeneratedColumn<String>(
+    'active_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeToMeta = const VerificationMeta(
+    'activeTo',
+  );
+  @override
+  late final GeneratedColumn<String> activeTo = GeneratedColumn<String>(
+    'active_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fixedTimesMeta = const VerificationMeta(
+    'fixedTimes',
+  );
+  @override
+  late final GeneratedColumn<String> fixedTimes = GeneratedColumn<String>(
+    'fixed_times',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtc = GeneratedColumn<int>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    kind,
+    enabled,
+    intervalMin,
+    activeFrom,
+    activeTo,
+    fixedTimes,
+    updatedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminder_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReminderSettingsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_enabledMeta);
+    }
+    if (data.containsKey('interval_min')) {
+      context.handle(
+        _intervalMinMeta,
+        intervalMin.isAcceptableOrUnknown(
+          data['interval_min']!,
+          _intervalMinMeta,
+        ),
+      );
+    }
+    if (data.containsKey('active_from')) {
+      context.handle(
+        _activeFromMeta,
+        activeFrom.isAcceptableOrUnknown(data['active_from']!, _activeFromMeta),
+      );
+    }
+    if (data.containsKey('active_to')) {
+      context.handle(
+        _activeToMeta,
+        activeTo.isAcceptableOrUnknown(data['active_to']!, _activeToMeta),
+      );
+    }
+    if (data.containsKey('fixed_times')) {
+      context.handle(
+        _fixedTimesMeta,
+        fixedTimes.isAcceptableOrUnknown(data['fixed_times']!, _fixedTimesMeta),
+      );
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind};
+  @override
+  ReminderSettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminderSettingsRow(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      intervalMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_min'],
+      ),
+      activeFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}active_from'],
+      ),
+      activeTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}active_to'],
+      ),
+      fixedTimes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fixed_times'],
+      ),
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+    );
+  }
+
+  @override
+  $ReminderSettingsTable createAlias(String alias) {
+    return $ReminderSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class ReminderSettingsRow extends DataClass
+    implements Insertable<ReminderSettingsRow> {
+  final String kind;
+  final bool enabled;
+
+  /// Water only: minutes between two reminders.
+  final int? intervalMin;
+
+  /// Water only: the first and the last time of day a reminder may be at.
+  final String? activeFrom;
+  final String? activeTo;
+
+  /// Meal only: a JSON list of 1 to 6 times of day, for example
+  /// `["08:00","12:30"]`.
+  final String? fixedTimes;
+  final int updatedAtUtc;
+  const ReminderSettingsRow({
+    required this.kind,
+    required this.enabled,
+    this.intervalMin,
+    this.activeFrom,
+    this.activeTo,
+    this.fixedTimes,
+    required this.updatedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['enabled'] = Variable<bool>(enabled);
+    if (!nullToAbsent || intervalMin != null) {
+      map['interval_min'] = Variable<int>(intervalMin);
+    }
+    if (!nullToAbsent || activeFrom != null) {
+      map['active_from'] = Variable<String>(activeFrom);
+    }
+    if (!nullToAbsent || activeTo != null) {
+      map['active_to'] = Variable<String>(activeTo);
+    }
+    if (!nullToAbsent || fixedTimes != null) {
+      map['fixed_times'] = Variable<String>(fixedTimes);
+    }
+    map['updated_at_utc'] = Variable<int>(updatedAtUtc);
+    return map;
+  }
+
+  ReminderSettingsCompanion toCompanion(bool nullToAbsent) {
+    return ReminderSettingsCompanion(
+      kind: Value(kind),
+      enabled: Value(enabled),
+      intervalMin: intervalMin == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intervalMin),
+      activeFrom: activeFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeFrom),
+      activeTo: activeTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeTo),
+      fixedTimes: fixedTimes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fixedTimes),
+      updatedAtUtc: Value(updatedAtUtc),
+    );
+  }
+
+  factory ReminderSettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminderSettingsRow(
+      kind: serializer.fromJson<String>(json['kind']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      intervalMin: serializer.fromJson<int?>(json['intervalMin']),
+      activeFrom: serializer.fromJson<String?>(json['activeFrom']),
+      activeTo: serializer.fromJson<String?>(json['activeTo']),
+      fixedTimes: serializer.fromJson<String?>(json['fixedTimes']),
+      updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'enabled': serializer.toJson<bool>(enabled),
+      'intervalMin': serializer.toJson<int?>(intervalMin),
+      'activeFrom': serializer.toJson<String?>(activeFrom),
+      'activeTo': serializer.toJson<String?>(activeTo),
+      'fixedTimes': serializer.toJson<String?>(fixedTimes),
+      'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
+    };
+  }
+
+  ReminderSettingsRow copyWith({
+    String? kind,
+    bool? enabled,
+    Value<int?> intervalMin = const Value.absent(),
+    Value<String?> activeFrom = const Value.absent(),
+    Value<String?> activeTo = const Value.absent(),
+    Value<String?> fixedTimes = const Value.absent(),
+    int? updatedAtUtc,
+  }) => ReminderSettingsRow(
+    kind: kind ?? this.kind,
+    enabled: enabled ?? this.enabled,
+    intervalMin: intervalMin.present ? intervalMin.value : this.intervalMin,
+    activeFrom: activeFrom.present ? activeFrom.value : this.activeFrom,
+    activeTo: activeTo.present ? activeTo.value : this.activeTo,
+    fixedTimes: fixedTimes.present ? fixedTimes.value : this.fixedTimes,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+  );
+  ReminderSettingsRow copyWithCompanion(ReminderSettingsCompanion data) {
+    return ReminderSettingsRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      intervalMin: data.intervalMin.present
+          ? data.intervalMin.value
+          : this.intervalMin,
+      activeFrom: data.activeFrom.present
+          ? data.activeFrom.value
+          : this.activeFrom,
+      activeTo: data.activeTo.present ? data.activeTo.value : this.activeTo,
+      fixedTimes: data.fixedTimes.present
+          ? data.fixedTimes.value
+          : this.fixedTimes,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderSettingsRow(')
+          ..write('kind: $kind, ')
+          ..write('enabled: $enabled, ')
+          ..write('intervalMin: $intervalMin, ')
+          ..write('activeFrom: $activeFrom, ')
+          ..write('activeTo: $activeTo, ')
+          ..write('fixedTimes: $fixedTimes, ')
+          ..write('updatedAtUtc: $updatedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    kind,
+    enabled,
+    intervalMin,
+    activeFrom,
+    activeTo,
+    fixedTimes,
+    updatedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminderSettingsRow &&
+          other.kind == this.kind &&
+          other.enabled == this.enabled &&
+          other.intervalMin == this.intervalMin &&
+          other.activeFrom == this.activeFrom &&
+          other.activeTo == this.activeTo &&
+          other.fixedTimes == this.fixedTimes &&
+          other.updatedAtUtc == this.updatedAtUtc);
+}
+
+class ReminderSettingsCompanion extends UpdateCompanion<ReminderSettingsRow> {
+  final Value<String> kind;
+  final Value<bool> enabled;
+  final Value<int?> intervalMin;
+  final Value<String?> activeFrom;
+  final Value<String?> activeTo;
+  final Value<String?> fixedTimes;
+  final Value<int> updatedAtUtc;
+  final Value<int> rowid;
+  const ReminderSettingsCompanion({
+    this.kind = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.intervalMin = const Value.absent(),
+    this.activeFrom = const Value.absent(),
+    this.activeTo = const Value.absent(),
+    this.fixedTimes = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReminderSettingsCompanion.insert({
+    required String kind,
+    required bool enabled,
+    this.intervalMin = const Value.absent(),
+    this.activeFrom = const Value.absent(),
+    this.activeTo = const Value.absent(),
+    this.fixedTimes = const Value.absent(),
+    required int updatedAtUtc,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       enabled = Value(enabled),
+       updatedAtUtc = Value(updatedAtUtc);
+  static Insertable<ReminderSettingsRow> custom({
+    Expression<String>? kind,
+    Expression<bool>? enabled,
+    Expression<int>? intervalMin,
+    Expression<String>? activeFrom,
+    Expression<String>? activeTo,
+    Expression<String>? fixedTimes,
+    Expression<int>? updatedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (enabled != null) 'enabled': enabled,
+      if (intervalMin != null) 'interval_min': intervalMin,
+      if (activeFrom != null) 'active_from': activeFrom,
+      if (activeTo != null) 'active_to': activeTo,
+      if (fixedTimes != null) 'fixed_times': fixedTimes,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReminderSettingsCompanion copyWith({
+    Value<String>? kind,
+    Value<bool>? enabled,
+    Value<int?>? intervalMin,
+    Value<String?>? activeFrom,
+    Value<String?>? activeTo,
+    Value<String?>? fixedTimes,
+    Value<int>? updatedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return ReminderSettingsCompanion(
+      kind: kind ?? this.kind,
+      enabled: enabled ?? this.enabled,
+      intervalMin: intervalMin ?? this.intervalMin,
+      activeFrom: activeFrom ?? this.activeFrom,
+      activeTo: activeTo ?? this.activeTo,
+      fixedTimes: fixedTimes ?? this.fixedTimes,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (intervalMin.present) {
+      map['interval_min'] = Variable<int>(intervalMin.value);
+    }
+    if (activeFrom.present) {
+      map['active_from'] = Variable<String>(activeFrom.value);
+    }
+    if (activeTo.present) {
+      map['active_to'] = Variable<String>(activeTo.value);
+    }
+    if (fixedTimes.present) {
+      map['fixed_times'] = Variable<String>(fixedTimes.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<int>(updatedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderSettingsCompanion(')
+          ..write('kind: $kind, ')
+          ..write('enabled: $enabled, ')
+          ..write('intervalMin: $intervalMin, ')
+          ..write('activeFrom: $activeFrom, ')
+          ..write('activeTo: $activeTo, ')
+          ..write('fixedTimes: $fixedTimes, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10213,6 +10711,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $GlucoseSyncStateTable glucoseSyncState = $GlucoseSyncStateTable(
+    this,
+  );
+  late final $ReminderSettingsTable reminderSettings = $ReminderSettingsTable(
     this,
   );
   late final Index waterIntakesLocalDate = Index(
@@ -10275,6 +10776,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     waterTargets,
     glucoseReadings,
     glucoseSyncState,
+    reminderSettings,
     waterIntakesLocalDate,
     insulinEventsLocalDate,
     exerciseSessionsLocalDate,
@@ -15665,6 +16167,273 @@ typedef $$GlucoseSyncStateTableProcessedTableManager =
       GlucoseSyncStateRow,
       PrefetchHooks Function()
     >;
+typedef $$ReminderSettingsTableCreateCompanionBuilder =
+    ReminderSettingsCompanion Function({
+      required String kind,
+      required bool enabled,
+      Value<int?> intervalMin,
+      Value<String?> activeFrom,
+      Value<String?> activeTo,
+      Value<String?> fixedTimes,
+      required int updatedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$ReminderSettingsTableUpdateCompanionBuilder =
+    ReminderSettingsCompanion Function({
+      Value<String> kind,
+      Value<bool> enabled,
+      Value<int?> intervalMin,
+      Value<String?> activeFrom,
+      Value<String?> activeTo,
+      Value<String?> fixedTimes,
+      Value<int> updatedAtUtc,
+      Value<int> rowid,
+    });
+
+class $$ReminderSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReminderSettingsTable> {
+  $$ReminderSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalMin => $composableBuilder(
+    column: $table.intervalMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activeFrom => $composableBuilder(
+    column: $table.activeFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activeTo => $composableBuilder(
+    column: $table.activeTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fixedTimes => $composableBuilder(
+    column: $table.fixedTimes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReminderSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReminderSettingsTable> {
+  $$ReminderSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalMin => $composableBuilder(
+    column: $table.intervalMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activeFrom => $composableBuilder(
+    column: $table.activeFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activeTo => $composableBuilder(
+    column: $table.activeTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fixedTimes => $composableBuilder(
+    column: $table.fixedTimes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReminderSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReminderSettingsTable> {
+  $$ReminderSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get intervalMin => $composableBuilder(
+    column: $table.intervalMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get activeFrom => $composableBuilder(
+    column: $table.activeFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get activeTo =>
+      $composableBuilder(column: $table.activeTo, builder: (column) => column);
+
+  GeneratedColumn<String> get fixedTimes => $composableBuilder(
+    column: $table.fixedTimes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+}
+
+class $$ReminderSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReminderSettingsTable,
+          ReminderSettingsRow,
+          $$ReminderSettingsTableFilterComposer,
+          $$ReminderSettingsTableOrderingComposer,
+          $$ReminderSettingsTableAnnotationComposer,
+          $$ReminderSettingsTableCreateCompanionBuilder,
+          $$ReminderSettingsTableUpdateCompanionBuilder,
+          (
+            ReminderSettingsRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ReminderSettingsTable,
+              ReminderSettingsRow
+            >,
+          ),
+          ReminderSettingsRow,
+          PrefetchHooks Function()
+        > {
+  $$ReminderSettingsTableTableManager(
+    _$AppDatabase db,
+    $ReminderSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReminderSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReminderSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReminderSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> kind = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<int?> intervalMin = const Value.absent(),
+                Value<String?> activeFrom = const Value.absent(),
+                Value<String?> activeTo = const Value.absent(),
+                Value<String?> fixedTimes = const Value.absent(),
+                Value<int> updatedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderSettingsCompanion(
+                kind: kind,
+                enabled: enabled,
+                intervalMin: intervalMin,
+                activeFrom: activeFrom,
+                activeTo: activeTo,
+                fixedTimes: fixedTimes,
+                updatedAtUtc: updatedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kind,
+                required bool enabled,
+                Value<int?> intervalMin = const Value.absent(),
+                Value<String?> activeFrom = const Value.absent(),
+                Value<String?> activeTo = const Value.absent(),
+                Value<String?> fixedTimes = const Value.absent(),
+                required int updatedAtUtc,
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderSettingsCompanion.insert(
+                kind: kind,
+                enabled: enabled,
+                intervalMin: intervalMin,
+                activeFrom: activeFrom,
+                activeTo: activeTo,
+                fixedTimes: fixedTimes,
+                updatedAtUtc: updatedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReminderSettingsTable, ReminderSettingsRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ReminderSettingsTable,
+                    ReminderSettingsRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReminderSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReminderSettingsTable,
+      ReminderSettingsRow,
+      $$ReminderSettingsTableFilterComposer,
+      $$ReminderSettingsTableOrderingComposer,
+      $$ReminderSettingsTableAnnotationComposer,
+      $$ReminderSettingsTableCreateCompanionBuilder,
+      $$ReminderSettingsTableUpdateCompanionBuilder,
+      (
+        ReminderSettingsRow,
+        BaseReferences<
+          _$AppDatabase,
+          $ReminderSettingsTable,
+          ReminderSettingsRow
+        >,
+      ),
+      ReminderSettingsRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15699,4 +16468,6 @@ class $AppDatabaseManager {
       $$GlucoseReadingsTableTableManager(_db, _db.glucoseReadings);
   $$GlucoseSyncStateTableTableManager get glucoseSyncState =>
       $$GlucoseSyncStateTableTableManager(_db, _db.glucoseSyncState);
+  $$ReminderSettingsTableTableManager get reminderSettings =>
+      $$ReminderSettingsTableTableManager(_db, _db.reminderSettings);
 }

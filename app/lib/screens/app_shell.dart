@@ -11,7 +11,8 @@ import 'summaries/summaries_screen.dart';
 /// Today, Glucose, Summaries and Settings (DESIGN §5).
 ///
 /// It also fetches new glucose readings when the app is opened and when it
-/// returns to the foreground (FR-16).
+/// returns to the foreground (FR-16), and schedules the reminders again every
+/// time the app is opened (AC-27.7).
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -40,6 +41,7 @@ class _AppShellState extends State<AppShell> {
     _services = ServicesScope.of(context);
     if (!_opened) {
       _opened = true;
+      _rebuildReminders();
       _refreshGlucose();
     }
   }
@@ -48,6 +50,16 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// Cancels and schedules the reminders again from the stored settings.
+  Future<void> _rebuildReminders() async {
+    try {
+      await _services.reminders.rebuildAll();
+    } catch (_) {
+      // Nothing to show here: the Reminders screen schedules them again
+      // whenever a setting is changed.
+    }
   }
 
   /// Fetches new readings, but only once the user has tried to connect: before

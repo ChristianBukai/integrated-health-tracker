@@ -5,6 +5,7 @@ import 'package:integrated_health_tracker/data/repositories/exercise_repository.
 import 'package:integrated_health_tracker/data/repositories/glucose_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/reminder_settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
@@ -45,13 +46,13 @@ void main() {
     ];
   }
 
-  group('schema version 8', () {
+  group('schema version 9', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 8);
+        expect(database.schemaVersion, 9);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -288,6 +289,66 @@ void main() {
       expect(await database.select(database.glucoseSyncState).get(), [
         const GlucoseSyncStateRow(id: 1),
       ]);
+    });
+
+    test('has the reminder settings table with the designed columns', () async {
+      final database = inMemoryDatabase();
+
+      expect(await columnsOf(database, 'reminder_settings'), [
+        'kind TEXT',
+        'enabled INTEGER',
+        'interval_min INTEGER?',
+        'active_from TEXT?',
+        'active_to TEXT?',
+        'fixed_times TEXT?',
+        'updated_at_utc INTEGER',
+      ]);
+      expect(await database.select(database.reminderSettings).get(), isEmpty);
+    });
+
+    test('refuses reminder settings that break the designed rules', () async {
+      final database = inMemoryDatabase();
+      Future<void> insert(
+        String kind, {
+        int enabled = 1,
+        int? interval,
+        String? from,
+        String? to,
+        String? times,
+      }) => database.customStatement(
+        'INSERT INTO reminder_settings (kind, enabled, interval_min, '
+        'active_from, active_to, fixed_times, updated_at_utc) '
+        'VALUES (?, ?, ?, ?, ?, ?, 0)',
+        [kind, enabled, interval, from, to, times],
+      );
+      for (final refused in [
+        // A third kind.
+        () => insert('sleep'),
+        // An interval that is not offered, a time that is not HH:MM, a start
+        // that is not before the end.
+        () => insert('water', interval: 45),
+        () => insert('water', from: '8:00', to: '20:00'),
+        () => insert('water', from: '20:00', to: '08:00'),
+        () => insert('water', from: '08:00', to: '08:00'),
+        // Water settings on a meal row and the other way round.
+        () => insert('meal', interval: 60),
+        () => insert('water', times: '["08:00"]'),
+        () => insert('water', enabled: 2),
+      ]) {
+        await expectLater(refused(), throwsA(anything));
+      }
+      expect(await database.select(database.reminderSettings).get(), isEmpty);
+
+      await insert('water', interval: 120, from: '08:00', to: '20:00');
+      await insert('meal', times: '["08:00"]');
+      // A second row of a kind.
+      await expectLater(insert('water'), throwsA(anything));
+      await expectLater(insert('meal'), throwsA(anything));
+
+      expect(
+        await database.select(database.reminderSettings).get(),
+        hasLength(2),
+      );
     });
 
     test('refuses an unknown measure and a second target of one day', () async {
@@ -624,6 +685,43 @@ void main() {
       expect(water, hasLength(2));
       expect(await second.select(second.nutritionTargets).get(), nutrition);
       expect(await second.select(second.waterTargets).get(), water);
+    });
+
+    test('AC-25.1 reminder settings are all present and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = ReminderSettingsRepository(first, FixedClock());
+      await repository.saveWater(
+        const WaterReminder(
+          enabled: true,
+          intervalMin: 90,
+          fromMinute: 7 * 60 + 30,
+          toMinute: 21 * 60,
+        ),
+      );
+      await repository.saveMeal(
+        const MealReminder(enabled: true, times: [13 * 60, 8 * 60]),
+      );
+      final rows = await first.select(first.reminderSettings).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(rows, hasLength(2));
+      expect(await second.select(second.reminderSettings).get(), rows);
+      expect(
+        await ReminderSettingsRepository(second, FixedClock()).get(),
+        const Reminders(
+          water: WaterReminder(
+            enabled: true,
+            intervalMin: 90,
+            fromMinute: 7 * 60 + 30,
+            toMinute: 21 * 60,
+          ),
+          meal: MealReminder(enabled: true, times: [8 * 60, 13 * 60]),
+        ),
+      );
     });
 
     test('AC-25.1 AC-06.4 glucose readings and their status are all present '

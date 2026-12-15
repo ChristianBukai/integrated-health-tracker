@@ -6,6 +6,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/strings.dart';
 
 /// The list of DESIGN §17.5. Changing it is a design change.
 ///
@@ -153,7 +154,7 @@ int _readString(
 }
 
 void main() {
-  test('AC-29.4 AC-02.6 AC-07.6 AC-08.5 AC-14.4 AC-20.3 AC-22.5 AC-23.3 no text in '
+  test('AC-29.4 AC-02.6 AC-07.6 AC-08.5 AC-14.4 AC-20.3 AC-22.5 AC-23.3 AC-27.6 no text in '
       'lib/strings.dart contains a forbidden term', () {
     final texts = stringsIn(File('lib/strings.dart').readAsStringSync());
 
@@ -165,6 +166,34 @@ void main() {
         for (final term in forbiddenTermsIn(text)) '"$term" in "$text"',
     ];
     expect(violations, isEmpty);
+  });
+
+  test('AC-27.6 the notification texts are the generic ones and say nothing '
+      'about the user\'s health', () {
+    const texts = [
+      Strings.appTitle,
+      Strings.waterReminderText,
+      Strings.mealReminderText,
+    ];
+
+    expect(Strings.waterReminderText, 'Time to drink some water');
+    expect(Strings.mealReminderText, 'Time to log your meal');
+    for (final text in texts) {
+      // No value of any kind, and no word for something that is measured.
+      expect(text, isNot(matches(RegExp(r'[0-9]'))), reason: text);
+      expect(
+        text.toLowerCase(),
+        isNot(
+          matches(
+            RegExp(
+              r'glucose|sugar|insulin|carb|calorie|kcal|mg|dl|weight|sleep',
+            ),
+          ),
+        ),
+        reason: text,
+      );
+      expect(forbiddenTermsIn(text), isEmpty, reason: text);
+    }
   });
 
   // The tests below check the checker itself, so that a mistake in it cannot

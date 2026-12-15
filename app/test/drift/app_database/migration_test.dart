@@ -16,6 +16,7 @@ import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1587,6 +1588,162 @@ void main() {
       );
       expect(raw.select('PRAGMA user_version').single['user_version'], 7);
       expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
+    });
+  });
+
+  group('the upgrade to version 9 (reminders)', () {
+    // 10 March 2026, 07:00 UTC.
+    const eight = 1773126000000;
+
+    test('AC-25.7 from version 8 keeps every record, glucose reading and the '
+        'settings, and starts with no reminder settings', () async {
+      const oldWater = [
+        v8.WaterIntakesData(
+          id: 'synthetic-water',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Glass',
+          amountMl: 250,
+        ),
+      ];
+      // Not the default values, so that adding the defaults again would show.
+      const oldSettings = [
+        v8.AppSettingsData(
+          id: 1,
+          glucoseUnit: 'mmol_l',
+          weightUnit: 'lb',
+          waterUnit: 'fl_oz',
+          disclaimerAccepted: 1,
+          healthConnectAttempted: 1,
+          notificationsRequested: 1,
+        ),
+      ];
+      const oldReadings = [
+        v8.GlucoseReadingsData(
+          id: 'synthetic-reading',
+          healthkitUuid: 'synthetic-uuid',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          valueMgDl: 100,
+          sourceName: 'Dexcom G6',
+          source: 'apple_health',
+          importedAtUtc: eight,
+        ),
+      ];
+      const oldStatus = [
+        v8.GlucoseSyncStateData(
+          id: 1,
+          lastAttemptAtUtc: eight,
+          lastSuccessAtUtc: eight,
+          newestReadingAtUtc: eight,
+          lastError: 'synthetic error',
+        ),
+      ];
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 8,
+        newVersion: 9,
+        createOld: v8.DatabaseAtV8.new,
+        createNew: v9.DatabaseAtV9.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.waterIntakes, oldWater);
+          batch.insertAll(oldDb.appSettings, oldSettings);
+          batch.insertAll(oldDb.glucoseReadings, oldReadings);
+          batch.insertAll(oldDb.glucoseSyncState, oldStatus);
+        },
+        validateItems: (newDb) async {
+          Future<List<Map<String, dynamic>>> rows(
+            TableInfo<Table, DataClass> table,
+          ) async => [
+            for (final row in await newDb.select(table).get()) row.toJson(),
+          ];
+
+          expect(await rows(newDb.waterIntakes), [
+            for (final row in oldWater) row.toJson(),
+          ]);
+          expect(await rows(newDb.appSettings), [
+            for (final row in oldSettings) row.toJson(),
+          ]);
+          expect(await rows(newDb.glucoseReadings), [
+            for (final row in oldReadings) row.toJson(),
+          ]);
+          expect(await rows(newDb.glucoseSyncState), [
+            for (final row in oldStatus) row.toJson(),
+          ]);
+          expect(await rows(newDb.reminderSettings), isEmpty);
+        },
+      );
+    });
+
+    // The oldest database an iPhone can still hold: eight versions behind.
+    test('AC-25.7 from version 1 keeps every water entry and the '
+        'settings', () async {
+      final schema = await verifier.schemaAt(1);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO water_intakes (id, occurred_at_utc, utc_offset_min, '
+          'time_zone, local_date, created_at_utc, updated_at_utc, source, '
+          "amount_ml) VALUES ('kept', 0, 0, 'Europe/London', '2026-03-10', 0, "
+          "0, 'manual', 250)",
+        )
+        ..execute(
+          "INSERT INTO app_settings (id, water_unit) VALUES (1, 'fl_oz')",
+        );
+      final db = AppDatabase(schema.newConnection());
+
+      await verifier.migrateAndValidate(db, 9);
+
+      final water = await db.select(db.waterIntakes).getSingle();
+      expect((water.id, water.amountMl), ('kept', 250));
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.waterUnit, 'fl_oz');
+      expect(await db.select(db.reminderSettings).get(), isEmpty);
+      await db.close();
+    });
+
+    test('AC-25.7 an upgraded database refuses the same reminder values as a '
+        'new one, and is marked as version 9', () async {
+      final schema = await verifier.schemaAt(8);
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 9);
+      const insert =
+          'INSERT INTO reminder_settings (kind, enabled, interval_min, '
+          'active_from, active_to, fixed_times, updated_at_utc) VALUES';
+      for (final refused in [
+        // An unknown kind.
+        "$insert ('sleep', 0, NULL, NULL, NULL, NULL, 0)",
+        // An interval that is not offered.
+        "$insert ('water', 0, 45, NULL, NULL, NULL, 0)",
+        // A start that is not before the end, and a time that is not HH:MM.
+        "$insert ('water', 0, NULL, '20:00', '08:00', NULL, 0)",
+        "$insert ('water', 0, NULL, '8:00', '20:00', NULL, 0)",
+        // Meal times on a water row, and an interval on a meal row.
+        "$insert ('water', 0, NULL, NULL, NULL, '[\"08:00\"]', 0)",
+        "$insert ('meal', 0, 60, NULL, NULL, NULL, 0)",
+      ]) {
+        await expectLater(db.customStatement(refused), throwsA(anything));
+      }
+      await db.customStatement(
+        "$insert ('water', 1, 120, '08:00', '20:00', NULL, 0)",
+      );
+      // A second row of the same kind.
+      await expectLater(
+        db.customStatement("$insert ('water', 0, NULL, NULL, NULL, NULL, 0)"),
+        throwsA(anything),
+      );
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+
+      expect(version.read<int>('user_version'), 9);
+      expect(await db.select(db.reminderSettings).get(), hasLength(1));
+      await db.close();
     });
   });
 }
