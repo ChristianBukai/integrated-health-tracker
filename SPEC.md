@@ -144,6 +144,8 @@ These come from `project.md`: food database integration, automatic activity and 
 
 **Common-foods list** *(requested by the owner; not designed or approved for building yet)*: a short list built into the app (for example a banana, an apple, an orange, 5 % fat ground beef, 100 g potatoes, 100 g rice) with their nutrition filled in, plus foods the user adds themselves. A meal could then hold several of them. The built-in values must come from a published source that is free to use, never guessed.
 
+**The "no medical features" rule may be revisited** *(noted by the owner on 2026-12-15; not decided)*: in the future the owner may reconsider some of the excluded features (dose suggestions, predictions, alerts, diagnoses or interpretations, §4.2). **Until the owner changes this spec, the rule stays in force in full**, and agents keep following it (`CLAUDE.md`, R-01, R-02, the forbidden-terms test). Changing it would be a spec change touching §4.2, FR-23, FR-35, FR-46, NFR-10, INITIATIVE success criterion 10, DESIGN §17.5 – §17.6 and `CLAUDE.md`, and it would need its own safety review first.
+
 ---
 
 ## 5. Functional requirements
