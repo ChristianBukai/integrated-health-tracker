@@ -426,6 +426,24 @@ abstract final class Strings {
   static String supplementRecords(int count) =>
       '$count ${count == 1 ? 'record' : 'records'}';
 
+  // Glucose in the summaries: plain statistics, with no interpretation
+  // (AC-23.3).
+  static const glucoseSummaryTitle = glucoseUnitLabel;
+
+  /// The number of readings, for example "Readings: 1,234".
+  static String glucoseReadingCount(int count) =>
+      'Readings: ${NumberFormat('#,##0', 'en_US').format(count)}';
+
+  /// The mean, lowest and highest value, each with its unit already attached.
+  static String glucoseAverage(String value) => 'Average: $value';
+  static String glucoseLowest(String value) => 'Lowest: $value';
+  static String glucoseHighest(String value) => 'Highest: $value';
+
+  /// The days of the period with a reading, for example "Days with readings:
+  /// 5 of 7".
+  static String glucoseDaysWithReadings(int days, int periodDays) =>
+      'Days with readings: $days of $periodDays';
+
   /// A week, for example "9 – 15 Mar 2026" or "30 Mar – 5 Apr 2026".
   static String weekRange(DateTime first, DateTime last) {
     String format(String pattern, DateTime date) =>

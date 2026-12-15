@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/models/summary.dart';
 
+import '../test_support/fake_healthkit_adapter.dart';
 import '../test_support/fixtures.dart';
 import '../test_support/test_app.dart';
 
@@ -153,6 +154,111 @@ void main() {
 
     test('AC-22.4 the test week is a period with data', () {
       expect(week.hasData, isTrue);
+    });
+  });
+
+  group('AC-23.1 glucose statistics', () {
+    test('AC-23.1 a week with readings has their count, mean, lowest and '
+        'highest value, and the days that have one', () async {
+      final services = testServices();
+      await storeTestGlucoseWeek(services);
+
+      final summary = await services.summaries
+          .watch(SummaryKind.week, tuesday)
+          .first;
+
+      final glucose = summary.glucose!;
+      expect(glucose.readingCount, 5);
+      expect(glucose.mean, closeTo(122, 1e-9));
+      expect(glucose.minimum, 90);
+      expect(glucose.maximum, 180);
+      expect(glucose.daysWithReadings, 3);
+      expect(glucose.periodDays, 7);
+      expect(summary.hasData, isTrue);
+    });
+
+    test('AC-23.1 a reading belongs to the period of its own local date, not '
+        'of its UTC date', () async {
+      final services = testServices();
+      await storeTestGlucoseWeek(services);
+
+      // 23:30 UTC on Sun 15 is 00:30 on Mon 16 in Bratislava, so it is not in
+      // the week (the 40 would be its lowest value); 23:30 UTC on Sun 08 is
+      // 00:30 on Mon 09, so it is.
+      await services.glucose.importReadings([
+        fakeSample('g-edge', DateTime.utc(2026, 3, 8, 23, 30), mgPerDl: 70),
+      ]);
+      final summary = await services.summaries
+          .watch(SummaryKind.week, tuesday)
+          .first;
+
+      final glucose = summary.glucose!;
+      expect(glucose.readingCount, 6);
+      expect(glucose.minimum, 70);
+      expect(glucose.daysWithReadings, 3);
+    });
+
+    test('AC-23.1 a month counts the days of the month', () async {
+      final services = testServices();
+      await storeTestGlucoseWeek(services);
+
+      final summary = await services.summaries
+          .watch(SummaryKind.month, tuesday)
+          .first;
+
+      final glucose = summary.glucose!;
+      expect(glucose.readingCount, 7);
+      expect(glucose.mean, closeTo(950 / 7, 1e-9));
+      expect(glucose.minimum, 40);
+      expect(glucose.maximum, 300);
+      expect(glucose.daysWithReadings, 5);
+      expect(glucose.periodDays, 31);
+    });
+
+    test('AC-23.1 a period without readings has no glucose figures, and '
+        'other records do not make any up', () async {
+      final services = testServices();
+      await storeTestWeek(services);
+
+      final summary = await services.summaries
+          .watch(SummaryKind.week, tuesday)
+          .first;
+
+      expect(summary.glucose, isNull);
+      expect(summary.hasData, isTrue);
+    });
+
+    test('AC-23.1 readings alone make a period with data', () async {
+      final services = testServices();
+      await storeTestGlucoseWeek(services);
+
+      final summary = await services.summaries
+          .watch(SummaryKind.week, DateTime.utc(2026, 3, 2))
+          .first;
+
+      // The week before has only the reading of Sun 08 at 21:00.
+      expect(summary.glucose!.readingCount, 1);
+      expect(summary.hasData, isTrue);
+    });
+
+    test('AC-23.1 the figures follow a new import', () async {
+      final services = testServices();
+      final stream = services.summaries.watch(SummaryKind.week, tuesday);
+      final counts = <int?>[];
+      final subscription = stream.listen(
+        (summary) => counts.add(summary.glucose?.readingCount),
+      );
+      addTearDown(subscription.cancel);
+      Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+      await settle();
+      await services.glucose.importReadings([
+        fakeSample('g-new', DateTime.utc(2026, 3, 10, 9, 0)),
+      ]);
+      await settle();
+
+      expect(counts.first, isNull);
+      expect(counts.last, 1);
     });
   });
 

@@ -153,7 +153,7 @@ int _readString(
 }
 
 void main() {
-  test('AC-29.4 AC-02.6 AC-07.6 AC-08.5 AC-14.4 AC-20.3 AC-22.5 no text in '
+  test('AC-29.4 AC-02.6 AC-07.6 AC-08.5 AC-14.4 AC-20.3 AC-22.5 AC-23.3 no text in '
       'lib/strings.dart contains a forbidden term', () {
     final texts = stringsIn(File('lib/strings.dart').readAsStringSync());
 

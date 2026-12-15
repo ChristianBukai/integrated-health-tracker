@@ -1,7 +1,10 @@
 // The hand-calculated test data of DESIGN §17.4. All foods and figures are
 // invented; none of it is real health data.
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
+import 'package:integrated_health_tracker/platform/healthkit_adapter.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
+
+import 'fake_healthkit_adapter.dart';
 
 /// Tuesday 10 March 2026, the date `FixedClock` shows unless told otherwise.
 const testDay = '2026-03-10';
@@ -193,4 +196,34 @@ Future<void> storeTestWeek(AppServices services) async {
   await weight(15, 79.2);
   // Ends on Mon 16, so it is not in this week.
   await sleep(at(15, 23), at(16, 7));
+}
+
+/// Invented glucose readings for the test week (synthetic values only), as
+/// moments in UTC. The clock's zone is Bratislava, UTC+1 in March.
+///
+/// In the week, 5 readings on 3 days: 100 and 110 on Mon 09, 90 on Tue 10, 180
+/// and 130 on Thu 12. That is a mean of 610 / 5 = 122, a lowest value of 90 and
+/// a highest of 180 mg/dL.
+///
+/// Next to the week, not in it: 300 at 21:00 on Sun 08 and 40 at 00:30 on Mon
+/// 16 (both local time), and 500 in February. The month of March therefore has
+/// 7 readings on 5 days.
+Future<void> storeTestGlucoseWeek(AppServices services) async {
+  GlucoseSample sample(String id, DateTime momentUtc, double mgPerDl) =>
+      fakeSample(id, momentUtc, mgPerDl: mgPerDl);
+
+  await services.glucose.importReadings([
+    // In the week.
+    sample('g-1', DateTime.utc(2026, 3, 9, 10, 0), 100),
+    sample('g-2', DateTime.utc(2026, 3, 9, 10, 5), 110),
+    sample('g-3', DateTime.utc(2026, 3, 10, 12, 0), 90),
+    sample('g-4', DateTime.utc(2026, 3, 12, 8, 0), 180),
+    sample('g-5', DateTime.utc(2026, 3, 12, 14, 0), 130),
+    // Just outside, by local date: 20:00 UTC is 21:00 on Sun 08, and 23:30 UTC
+    // on Sun 15 is 00:30 on Mon 16.
+    sample('g-6', DateTime.utc(2026, 3, 8, 20, 0), 300),
+    sample('g-7', DateTime.utc(2026, 3, 15, 23, 30), 40),
+    // Another month.
+    sample('g-8', DateTime.utc(2026, 2, 20, 12, 0), 500),
+  ]);
 }

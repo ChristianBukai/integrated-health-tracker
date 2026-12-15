@@ -115,6 +115,7 @@ class AppServices {
     sleep,
     weight,
     supplement,
+    glucose,
   );
   late final TimelineService timeline = TimelineService(
     water,

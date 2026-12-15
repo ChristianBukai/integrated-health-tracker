@@ -174,6 +174,7 @@ class _SummaryFigures extends StatelessWidget {
     final sleep = summary.sleepMinutes;
     final firstWeight = summary.firstWeight;
     final lastWeight = summary.lastWeight;
+    final glucose = summary.glucose;
     // A few items only, so a column that scrolls is enough.
     return SingleChildScrollView(
       child: Column(
@@ -226,6 +227,28 @@ class _SummaryFigures extends StatelessWidget {
             Strings.supplementSummaryTitle,
             Strings.supplementRecords(summary.supplementRecords),
           ),
+          // Only with imported readings. Numbers in the chosen unit and
+          // nothing else: no rating of them (AC-23.3).
+          if (glucose != null)
+            _figure(
+              Strings.glucoseSummaryTitle,
+              Strings.lines([
+                Strings.glucoseReadingCount(glucose.readingCount),
+                Strings.glucoseAverage(
+                  UnitsFormatter.glucose(glucose.mean, units.glucose),
+                ),
+                Strings.glucoseLowest(
+                  UnitsFormatter.glucose(glucose.minimum, units.glucose),
+                ),
+                Strings.glucoseHighest(
+                  UnitsFormatter.glucose(glucose.maximum, units.glucose),
+                ),
+                Strings.glucoseDaysWithReadings(
+                  glucose.daysWithReadings,
+                  glucose.periodDays,
+                ),
+              ]),
+            ),
         ],
       ),
     );

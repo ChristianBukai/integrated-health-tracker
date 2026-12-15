@@ -110,6 +110,57 @@ class PeriodAverage {
   String toString() => 'PeriodAverage($value, $daysWithData of $periodDays)';
 }
 
+/// The glucose readings of one period as plain statistics (FR-45): how many
+/// there are, their mean, lowest and highest value, and on how many days there
+/// is at least one. All values are in mg/dL as stored and not rounded; they are
+/// converted for display only. Nothing here rates them (AC-23.3).
+class GlucoseStats {
+  const GlucoseStats({
+    required this.readingCount,
+    required this.mean,
+    required this.minimum,
+    required this.maximum,
+    required this.daysWithReadings,
+    required this.periodDays,
+  });
+
+  final int readingCount;
+  final double mean;
+  final double minimum;
+  final double maximum;
+
+  /// The number of days of the period with at least one reading.
+  final int daysWithReadings;
+
+  /// N: the number of days in the period.
+  final int periodDays;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlucoseStats &&
+      other.readingCount == readingCount &&
+      other.mean == mean &&
+      other.minimum == minimum &&
+      other.maximum == maximum &&
+      other.daysWithReadings == daysWithReadings &&
+      other.periodDays == periodDays;
+
+  @override
+  int get hashCode => Object.hash(
+    readingCount,
+    mean,
+    minimum,
+    maximum,
+    daysWithReadings,
+    periodDays,
+  );
+
+  @override
+  String toString() =>
+      'GlucoseStats($readingCount readings, mean $mean, $minimum – $maximum, '
+      '$daysWithReadings of $periodDays days)';
+}
+
 /// What the records of one period add up to. Nothing here rates the figures:
 /// they are counts, sums and averages only (FR-46).
 class PeriodSummary {
@@ -123,6 +174,7 @@ class PeriodSummary {
     required this.firstWeight,
     required this.lastWeight,
     required this.supplementRecords,
+    required this.glucose,
   });
 
   final SummaryPeriod period;
@@ -150,6 +202,10 @@ class PeriodSummary {
 
   final int supplementRecords;
 
+  /// The statistics of the imported glucose readings, or null if the period
+  /// has none.
+  final GlucoseStats? glucose;
+
   /// False if there is nothing at all to show: "No records in this period."
   bool get hasData =>
       nutrition.isNotEmpty ||
@@ -157,5 +213,6 @@ class PeriodSummary {
       exerciseSessions > 0 ||
       sleepMinutes != null ||
       firstWeight != null ||
-      supplementRecords > 0;
+      supplementRecords > 0 ||
+      glucose != null;
 }

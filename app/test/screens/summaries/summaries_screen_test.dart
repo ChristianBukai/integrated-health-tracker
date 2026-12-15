@@ -4,6 +4,8 @@ import 'package:integrated_health_tracker/screens/summaries/summaries_screen.dar
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
+import '../../safety/forbidden_terms_test.dart' show forbiddenTermsIn;
+import '../../test_support/fake_healthkit_adapter.dart';
 import '../../test_support/fixtures.dart';
 import '../../test_support/test_app.dart';
 
@@ -216,6 +218,158 @@ void main() {
       '49.0 fl oz',
       'avg over 2 of 7 days',
     ]);
+  });
+
+  group('glucose statistics', () {
+    testWidgets('AC-23.1 a week with readings shows their count, average, '
+        'lowest and highest value and days with readings', (tester) async {
+      final services = testServices();
+      await storeTestWeek(services);
+      await storeTestGlucoseWeek(services);
+
+      await openTab(tester, services);
+
+      expect(lines(tester, 'Glucose'), [
+        'Readings: 5',
+        'Average: 122 mg/dL',
+        'Lowest: 90 mg/dL',
+        'Highest: 180 mg/dL',
+        'Days with readings: 3 of 7',
+      ]);
+      // It comes after the figures of the other records.
+      expect(titles(tester).last, 'Glucose');
+    });
+
+    testWidgets('AC-23.1 a month shows its own statistics', (tester) async {
+      final services = testServices();
+      await storeTestGlucoseWeek(services);
+
+      await openTab(tester, services);
+      await tap(tester, inSummaries(find.text(Strings.summaryMonth)));
+
+      expect(lines(tester, 'Glucose'), [
+        'Readings: 7',
+        'Average: 136 mg/dL',
+        'Lowest: 40 mg/dL',
+        'Highest: 300 mg/dL',
+        'Days with readings: 5 of 31',
+      ]);
+    });
+
+    testWidgets('AC-23.1 without readings there is no glucose figure', (
+      tester,
+    ) async {
+      final services = testServices();
+      await storeTestWeek(services);
+
+      await openTab(tester, services);
+
+      expect(titles(tester), isNot(contains('Glucose')));
+    });
+
+    testWidgets('AC-23.1 a period with only readings is not empty', (
+      tester,
+    ) async {
+      final services = testServices();
+      await storeTestGlucoseWeek(services);
+
+      await openTab(tester, services);
+
+      expect(find.text(Strings.noRecordsInPeriod), findsNothing);
+      expect(lines(tester, 'Glucose').first, 'Readings: 5');
+      // The other figures say that nothing is recorded.
+      expect(lines(tester, 'Average daily water'), [Strings.notRecorded]);
+    });
+
+    testWidgets('AC-23.2 the statistics use the glucose unit setting', (
+      tester,
+    ) async {
+      final services = testServices();
+      await storeTestGlucoseWeek(services);
+      await services.settings.update(glucoseUnit: 'mmol_l');
+
+      await openTab(tester, services);
+
+      // 122, 90 and 180 mg/dL divided by 18.016.
+      expect(lines(tester, 'Glucose'), [
+        'Readings: 5',
+        'Average: 6.8 mmol/L',
+        'Lowest: 5.0 mmol/L',
+        'Highest: 10.0 mmol/L',
+        'Days with readings: 3 of 7',
+      ]);
+    });
+
+    testWidgets('AC-23.2 the unit follows a change in Settings while the '
+        'tab is open', (tester) async {
+      final services = testServices();
+      await storeTestGlucoseWeek(services);
+      await openTab(tester, services);
+      expect(lines(tester, 'Glucose')[1], 'Average: 122 mg/dL');
+
+      await services.settings.update(glucoseUnit: 'mmol_l');
+      await tester.pumpAndSettle();
+
+      expect(lines(tester, 'Glucose')[1], 'Average: 6.8 mmol/L');
+    });
+
+    testWidgets('AC-23.3 the statistics are numbers only: no rating, '
+        'classification or advice', (tester) async {
+      final services = testServices();
+      await storeTestWeek(services);
+      await storeTestGlucoseWeek(services);
+
+      await openTab(tester, services);
+
+      final texts = textsIn<SummariesScreen>(tester);
+      expect(texts.where((text) => text.contains('Readings')), isNotEmpty);
+      // Every text on the screen, apart from the figures themselves, is one
+      // of the labels of the statistics.
+      final tile = tester.widget<ListTile>(
+        inSummaries(find.widgetWithText(ListTile, 'Glucose')),
+      );
+      final shown = [
+        (tile.title! as Text).data!,
+        ...(tile.subtitle! as Text).data!.split('\n'),
+      ];
+      expect(shown, [
+        'Glucose',
+        'Readings: 5',
+        'Average: 122 mg/dL',
+        'Lowest: 90 mg/dL',
+        'Highest: 180 mg/dL',
+        'Days with readings: 3 of 7',
+      ]);
+      for (final text in texts) {
+        expect(forbiddenTermsIn(text), isEmpty, reason: text);
+      }
+      // No colour is given to the figure.
+      expect(
+        tester
+            .widgetList<Text>(
+              find.descendant(
+                of: find.widgetWithText(ListTile, 'Glucose'),
+                matching: find.byType(Text),
+              ),
+            )
+            .every((text) => text.style?.color == null),
+        isTrue,
+      );
+    });
+
+    testWidgets('AC-26.3 the statistics follow a new update', (tester) async {
+      final services = testServices();
+      await storeTestWeek(services);
+      await openTab(tester, services);
+      expect(titles(tester), isNot(contains('Glucose')));
+
+      await services.glucose.importReadings([
+        fakeSample('g-new', DateTime.utc(2026, 3, 10, 9), mgPerDl: 150),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(lines(tester, 'Glucose').first, 'Readings: 1');
+    });
   });
 
   testWidgets('AC-22.6 a period with no records says so', (tester) async {

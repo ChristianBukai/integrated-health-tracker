@@ -1,5 +1,6 @@
 import '../data/database.dart';
 import '../data/repositories/exercise_repository.dart';
+import '../data/repositories/glucose_repository.dart';
 import '../data/repositories/meal_repository.dart';
 import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/supplement_repository.dart';
@@ -24,6 +25,7 @@ class SummaryService {
     this._sleep,
     this._weight,
     this._supplement,
+    this._glucose,
   );
 
   final MealRepository _meal;
@@ -32,6 +34,7 @@ class SummaryService {
   final SleepRepository _sleep;
   final WeightRepository _weight;
   final SupplementRepository _supplement;
+  final GlucoseRepository _glucose;
 
   /// The summary of the week or month of [kind] that [day] is in, and a new one
   /// after every change to the records it covers (AC-26.3).
@@ -46,6 +49,7 @@ class SummaryService {
       _sleep.watchByDateRange(from, to),
       _weight.watchByDateRange(from, to),
       _supplement.watchByDateRange(from, to),
+      _glucose.watchInRange(from, to),
     ]).map(
       (latest) => summarize(
         period,
@@ -55,6 +59,7 @@ class SummaryService {
         sleep: latest[3] as List<SleepRecord>,
         weights: latest[4] as List<WeightMeasurement>,
         supplements: latest[5] as List<SupplementIntake>,
+        glucose: latest[6] as List<GlucoseReading>,
       ),
     );
   }
@@ -72,6 +77,7 @@ class SummaryService {
     required List<SleepRecord> sleep,
     required List<WeightMeasurement> weights,
     required List<SupplementIntake> supplements,
+    required List<GlucoseReading> glucose,
   }) {
     PeriodAverage? average(Iterable<double> dailyValues) {
       final values = dailyValues.toList();
@@ -126,6 +132,31 @@ class SummaryService {
       }
     }
 
+    // Glucose: plain statistics of the values as stored, in mg/dL. A reading
+    // belongs to the day of its own local_date.
+    GlucoseStats? glucoseStats;
+    if (glucose.isNotEmpty) {
+      var sum = 0.0;
+      var lowest = glucose.first.valueMgDl;
+      var highest = lowest;
+      final days = <String>{};
+      for (final reading in glucose) {
+        final value = reading.valueMgDl;
+        sum += value;
+        if (value < lowest) lowest = value;
+        if (value > highest) highest = value;
+        days.add(reading.localDate);
+      }
+      glucoseStats = GlucoseStats(
+        readingCount: glucose.length,
+        mean: sum / glucose.length,
+        minimum: lowest,
+        maximum: highest,
+        daysWithReadings: days.length,
+        periodDays: period.dayCount,
+      );
+    }
+
     return PeriodSummary(
       period: period,
       nutrition: nutrition,
@@ -139,6 +170,7 @@ class SummaryService {
       firstWeight: first,
       lastWeight: last,
       supplementRecords: supplements.length,
+      glucose: glucoseStats,
     );
   }
 }
