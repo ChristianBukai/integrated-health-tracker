@@ -1,16 +1,18 @@
 # Getting started — what to do and how
 
-This guide takes you from "documents are approved" to "the first build of the app is on my iPhone". Everything here is **free**.
+This guide covers setting up the PC (Parts B – D), running build steps (Part E), getting the app onto the iPhone (Part F) and the routine for each step (Part G). Everything here is **free**.
 
 The big picture, following the teacher's workflow:
 
 | Step | Who | Status |
 |---|---|---|
-| 1. Write and approve the spec | You | ✅ Done (`SPEC.md` v1.0) |
+| 1. Write and approve the spec | You | ✅ Done (`SPEC.md`) |
 | 2. Agent drafts the design | Claude | ✅ Done |
-| 3. Approve the design | You | ✅ Done (`DESIGN.md` v1.0) |
-| 4. Agent implements, one step at a time | Claude, via `/implement` | ⏳ Next, after the setup below |
+| 3. Approve the design | You | ✅ Done (`DESIGN.md`) |
+| 4. Agent implements, one step at a time | Claude, via `/implement` | ⏳ In progress (`DESIGN.md` §18 shows which steps are done) |
 | 5. Check the result against the acceptance criteria | You | after each step |
+
+**Setup status:** Parts B, C and D are done on your PC; you only need them again on a new PC. What you use regularly: Part A (push), Part F (build and install), Part F3 (every 7 days) and Part G (the loop).
 
 ---
 
@@ -29,7 +31,7 @@ You'll do this after every `/implement` step too.
 
 ## Part B — Install Git for Windows (about 5 minutes)
 
-*Why:* the AI helpers run `git` commands to see what changed. Right now `git` only exists inside GitHub Desktop.
+*Why:* the AI helpers run `git` commands to see what changed. GitHub Desktop has its own copy of `git`, but other programs can't use it.
 
 1. Go to **git-scm.com** → *Download for Windows* and run the installer.
 2. Keep the default options; just click **Next** through the screens.
@@ -76,7 +78,7 @@ The project uses one exact Flutter version, **3.47.9**, so your PC, the cloud bu
 
 If you want to look at the app on your PC before (or instead of) putting it on the phone, install **Visual Studio Community** (free, visualstudio.microsoft.com). In the installer, tick **"Desktop development with C++"**.
 
-After step 1 exists, you can run:
+The preview also needs Windows **Developer Mode**: Settings → System → For developers → Developer Mode ([SPIKE-03](spikes/SPIKE-03.md)). Then you can run:
 ```powershell
 cd app
 flutter run -d windows
@@ -98,17 +100,17 @@ You don't need to sign in to this Apple ID on your iPhone. It's only used by the
 
 ---
 
-## Part E — Run the first implementation step
+## Part E — Run an implementation step
 
 1. Make sure everything is committed and pushed (Part A). The pipeline refuses to start with uncommitted changes.
 2. Open Claude Code in this project. A new session is safest, so it loads the new `/implement` command.
-3. Type:
+3. Type, with the step's number:
    ```
-   /implement DESIGN.md 1
+   /implement DESIGN.md <step>
    ```
 4. What happens next, automatically:
    1. The **orchestrator** checks that the design document is complete.
-   2. The **implementer** creates the Flutter project in `app/` and the cloud-build workflow, then runs the tests.
+   2. The **implementer** builds the step and its tests, then runs the tests.
    3. A fresh **verifier** re-runs the tests and checks the changes against `DESIGN.md`. It never fixes anything itself.
    4. If something fails, it goes back to the implementer (a limited number of times).
    5. You get a summary: what changed, the verifier's verdict, and anything **you** need to do.
@@ -116,7 +118,7 @@ You don't need to sign in to this Apple ID on your iPhone. It's only used by the
 
 ---
 
-## Part F — Get the app onto your iPhone (after step 1)
+## Part F — Get the app onto your iPhone
 
 ### F1. Download the build from GitHub
 
@@ -128,9 +130,9 @@ Two workflows exist:
 2. Wait for the green tick. A build takes several minutes.
 3. Open the run, scroll down to **Artifacts** and download `ios-app`. It's a `.zip` containing an `.ipa`, the iPhone app file. Unzip it.
 
-The free plan includes a limited number of cloud-Mac minutes per month (roughly 10–20 builds). Only build for the phone when you actually want to test on it.
+The free plan includes a limited number of cloud-Mac minutes per month (roughly 10–20 builds). A build takes about 4 – 5 minutes. Only build for the phone when you actually want to test on it. If a run fails because GitHub has no Mac free, just run it again.
 
-### F2. Install it with a sideloading tool
+### F2. Install it with Impactor
 
 1. Install **Impactor 2.7.3** (`Impactor-windows-x86_64-setup.exe` from github.com/claration/impactor/releases). It needs Apple's iTunes. It appears as **PlumeImpactor** in the Start menu. Don't use Sideloadly: it removes the HealthKit permission ([SPIKE-02](spikes/SPIKE-02.md)).
 2. Connect the iPhone to the PC with a USB cable. On the phone, tap **Trust This Computer**.
@@ -138,11 +140,11 @@ The free plan includes a limited number of cloud-Mac minutes per month (roughly 
 4. On the iPhone:
    1. Go to **Settings → General → VPN & Device Management**, tap the developer entry and choose **Trust**.
    2. Go to **Settings → Privacy & Security → Developer Mode**, turn it on and restart the phone when asked. This option only appears after a self-signed app has been installed.
-5. Open the app. If it starts, SPIKE-02's basic test passed 🎉 Tick **MC-01** in [`docs/MANUAL_CHECKS.md`](MANUAL_CHECKS.md).
+5. Open the app. Installing a newer build later works the same way, over the old one: your data stays (MC-06). The trust and Developer Mode settings are only needed once.
 
 ### F3. Every 7 days
 
-Apps signed with a free Apple ID stop opening after 7 days. Reconnect the phone and sign and install the same `.ipa` again in Impactor. Your data in the app should survive this; we'll test that in step 3. Set a weekly reminder.
+Apps signed with a free Apple ID stop opening after 7 days. Reconnect the phone and sign and install the same `.ipa` again in Impactor. Your data in the app should survive this. The first time you do it, check that your entries and the glucose graph are still there, and tick the last part of **MC-06** in [`docs/MANUAL_CHECKS.md`](MANUAL_CHECKS.md). Set a weekly reminder.
 
 ---
 
@@ -156,9 +158,7 @@ For each step in `DESIGN.md` §18:
 4. Try the result against the step's criteria (`AC-xx.y` in `EPICS_AND_USER_STORIES.md`; `DESIGN.md` §18 lists which ones belong to each step).
 5. Commit and push.
 
-There are 28 steps (0–27), each small on purpose. You don't need to install on the phone after every step, only when the step lists manual checks (steps 1, 2, 5, 16, 17, 20, 22, 27), or whenever you want to.
-
-Step 2 is the important one: it tests whether the app can read your Dexcom glucose from Apple Health. Write down what you see on the phone (MC-02 – MC-04). The result decides whether glucose stays in the MVP.
+There are 29 steps (0–27, plus 14a), each small on purpose. You don't need to install on the phone after every step, only when the step lists manual checks (steps 1, 2, 5, 16, 17, 20, 22, 27), or whenever you want to.
 
 ## If you get stuck
 

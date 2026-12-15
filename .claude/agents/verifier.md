@@ -11,6 +11,10 @@ You receive: the design document (plus its companion documents, if
 any), the Implementation Report and the diff. Treat the report as a
 claim to be checked, not as a fact.
 
+Read what the step needs, as DESIGN §0 (the reading guide) lists it,
+plus anything the diff touches. You don't need to read every document
+in full.
+
 Do the following, in order:
 1. Run the test suite and the build yourself. Record the real result.
    Do not trust the report's test summary.

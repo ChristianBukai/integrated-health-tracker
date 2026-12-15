@@ -21,6 +21,13 @@ project: `SPEC.md` and `EPICS_AND_USER_STORIES.md`), treat them as part
 of the design document: pass them to every subagent wherever this
 skill says "the design document".
 
+**Reading guide.** If the design document has a reading guide (in this
+project: `DESIGN.md` §0) and the run has a single step in scope, give
+each subagent the document paths plus the reading guide's list for that
+step (the step's row, the sections it needs, and the user stories whose
+criteria the step lists), instead of asking it to read everything. Tell
+it that it may open any other section the step refers to.
+
 **Manual steps.** If the step in scope is marked as an owner step (done
 by a human, not an agent), do not start the subagents. Tell the user
 what they need to do, and stop.
@@ -39,7 +46,7 @@ clean base.
 
 ## Step 1 — Implement
 Use the `implementer` subagent (model: sonnet). Pass it:
-- the full design document
+- the design document (following the reading guide above, if there is one)
 - the scope (step number, or "whole document")
 - nothing else from this conversation
 Wait for its Implementation Report.

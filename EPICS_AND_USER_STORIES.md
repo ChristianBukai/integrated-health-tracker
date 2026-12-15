@@ -1,8 +1,6 @@
 # Epics and User Stories — Integrated Health Tracker
 
-> **Status:** **v1.1.**
-> - v1.0 was approved together with `SPEC.md` on 2026-11-27.
-> - v1.1 (2026-11-28, at the owner's request): every acceptance criterion now has an ID and is written as *Given / When / Then*. Missing criteria were added, and US-29 (disclaimer) was added so that FR-56 has criteria too.
+> **Status:** v1.2 (2026-12-15), approved with `SPEC.md` (v1.0 on 2026-11-27). Changes are agreed with the owner; their history is in git.
 >
 > **Parent initiative:** INIT-01, one personal timeline for glucose history and daily lifestyle ([`INITIATIVE.md`](INITIATIVE.md)).
 > **Related:** [`SPEC.md`](SPEC.md) says *what* the app must do (FR/NFR IDs). [`DESIGN.md`](DESIGN.md) says *how* it is built. DESIGN §17.3 maps every criterion below to its test, and §18 gives the build step that delivers it.
@@ -23,7 +21,7 @@
   - **Should have:** important, but the MVP still works without it.
   - **Could have:** nice to have if time allows.
   - **Won't have (MVP):** deliberately excluded from this version.
-- **⚠ HealthKit-dependent:** the story or criterion can only be delivered if the HealthKit checks (SPIKE-01 and SPIKE-02) succeed. If they fail, it is dropped (SPEC OQ-1).
+- **⚠ HealthKit:** the story or criterion uses Apple Health (tested and working: SPIKE-01, SPIKE-02).
 - **"The user"** in every story means the single individual using the app on their own iPhone.
 - **Test values** in the criteria (amounts, times, dates) are synthetic examples, never real health data.
 
@@ -31,7 +29,7 @@
 
 The six suggested functional areas were kept, with two adjustments:
 
-1. **EPIC-02 is renamed "Glucose History and Apple Health Integration".** This makes clear that glucose data comes *only* from Apple Health and depends on an unverified integration.
+1. **EPIC-02 is renamed "Glucose History and Apple Health Integration".** This makes clear that glucose data comes *only* from Apple Health, through an integration that had to be tested first.
 2. **EPIC-06 became "Reminders, Settings and Data Persistence".** Editing and deleting records and choosing measurement units apply to *every* record type, so they sit here instead of being repeated in each epic.
 
 Technical investigation tasks are **not** user stories (a user does not "want" a feasibility study), so they are listed separately as **spikes** in section 3.
@@ -55,13 +53,13 @@ Technical investigation tasks are **not** user stories (a user does not "want" a
 
 A **spike** is a short, time-boxed investigation that answers a technical question before you build on top of it. `project_context.md` says to "validate technical risks early", so these come first.
 
-| ID | Spike | Question to answer | Build step (DESIGN §18) | Blocks |
-|---|---|---|---|---|
-| SPIKE-02 | **Build and install pipeline (zero cost, no Mac)** | Can a Flutter app be built on GitHub Actions' free macOS runner, signed with a free Apple ID and sideloaded from Windows onto the iPhone 16 Pro, **with the HealthKit capability still working**? Checklist: DESIGN §11.1. | 1, 2 | All stories |
-| SPIKE-01 | **HealthKit glucose feasibility** | Can the sideloaded app request permission for and read Dexcom G6 blood-glucose samples from Apple Health? How far back does the history go? Is the delay about 3 hours, as documented? Can Dexcom readings be told apart from other sources? Checklist: DESIGN §10.5. | 2 | US-05 – US-09, US-23 |
-| SPIKE-03 | **Storage verification** | The database is chosen (SQLite through `drift`, DESIGN §9). Does it work in Windows tests, and does data survive a force-quit, a phone restart and the weekly reinstall on the iPhone? | 3 (Windows part), 5 (iPhone part) | US-25 and every logging story |
+| ID | Spike | Question it answered | Build step (DESIGN §18) | Needed for | Result |
+|---|---|---|---|---|---|
+| SPIKE-02 | **Build and install pipeline (zero cost, no Mac)** | Can a Flutter app be built on GitHub Actions' free macOS runner, signed with a free Apple ID and sideloaded from Windows onto the iPhone 16 Pro, **with the HealthKit capability still working**? Checklist: DESIGN §11.1. | 1, 2 | All stories | ✅ **Works, with limitations:** install with Impactor, not Sideloadly. [SPIKE-02](docs/spikes/SPIKE-02.md) |
+| SPIKE-01 | **HealthKit glucose feasibility** | Can the sideloaded app request permission for and read Dexcom G6 blood-glucose samples from Apple Health? How far back does the history go? Is the delay about 3 hours, as documented? Can Dexcom readings be told apart from other sources? Checklist: DESIGN §10.5. | 2 | US-05 – US-09, US-23 | ✅ **Works, with limitations:** at least 90 days, about 1 hour delay seen, source `Dexcom G6`. [SPIKE-01](docs/spikes/SPIKE-01.md) |
+| SPIKE-03 | **Storage verification** | The database is chosen (SQLite through `drift`, DESIGN §9). Does it work in Windows tests, and does data survive a force-quit, a phone restart and the weekly reinstall on the iPhone? | 3 (Windows part), 5 (iPhone part) | US-25 and every logging story | ✅ **Works** in Windows tests and on the iPhone (force-quit, restart, newer builds). The weekly re-sign is not tested yet (MC-06). [SPIKE-03](docs/spikes/SPIKE-03.md) |
 
-**Outcome of each spike:** a short written result (works / works with limitations / does not work) in `docs/spikes/`, plus an update to `SPEC.md` and `DESIGN.md` if anything changes.
+Each spike's full result is written up in `docs/spikes/`.
 
 ---
 
@@ -217,15 +215,15 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 | **Objective** | Put historical glucose in the same daily context as lifestyle records, **without** replacing Dexcom or attempting real-time monitoring. |
 | **User value** | The user can review glucose history next to meals, insulin and exercise for the same day. |
 | **Related stories** | US-05, US-06, US-07, US-08, US-09 |
-| **Status** | **Conditional.** Every story in this epic depends on SPIKE-01 and SPIKE-02 (build step 2). If they fail, the whole epic, US-23 and every ⚠ criterion elsewhere are **removed from the MVP**, with no fallback (owner decision 2026-11-27, SPEC OQ-1). |
+| **Status** | In the MVP. Apple Health was tested first (SPIKE-01, SPIKE-02, build step 2). |
 
-> **Known limitation:** Dexcom documents a **three-hour delay** for data shared to Apple Health. The newest reading in the app can therefore be about three hours old or more (about 1 hour was seen on the owner's iPhone, so the app says "up to" three hours). This is expected behaviour, not a bug.
+> **Known limitation:** Dexcom shares data to Apple Health with a delay of up to about **three hours** (about 1 hour was seen in testing). The newest reading in the app can therefore be up to about three hours old. This is expected behaviour, not a bug.
 
 ---
 
 #### US-05 — Allow the app to read glucose from Apple Health ⚠
 
-- **Epic:** EPIC-02 · **Priority:** Must have *(conditional)* · **Spec:** FR-11, FR-12
+- **Epic:** EPIC-02 · **Priority:** Must have · **Spec:** FR-11, FR-12
 - **Story:** As a user, I want to give the app permission to read my glucose readings from Apple Health, so that my Dexcom history can appear alongside my other records.
 - **Acceptance criteria:**
   - **AC-05.1:**
@@ -252,7 +250,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 
 #### US-06 — Import historical glucose readings ⚠
 
-- **Epic:** EPIC-02 · **Priority:** Must have *(conditional)* · **Spec:** FR-13 – FR-15, FR-22, SPEC §10.2
+- **Epic:** EPIC-02 · **Priority:** Must have · **Spec:** FR-13 – FR-15, FR-22, SPEC §10.2
 - **Story:** As a user, I want my historical glucose readings imported from Apple Health, so that I can review them without opening another app.
 - **Acceptance criteria:**
   - **AC-06.1:**
@@ -287,7 +285,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 
 #### US-07 — See how up to date glucose data is, and where it is missing ⚠
 
-- **Epic:** EPIC-02 · **Priority:** Must have *(conditional)* · **Spec:** FR-16 – FR-18
+- **Epic:** EPIC-02 · **Priority:** Must have · **Spec:** FR-16 – FR-18
 - **Story:** As a user, I want to see when glucose data was last updated and where readings are missing, so that I never mistake old or incomplete data for current data.
 - **Acceptance criteria:**
   - **AC-07.1:**
@@ -318,7 +316,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 
 #### US-08 — View the day's glucose graph ⚠
 
-- **Epic:** EPIC-02 · **Priority:** Must have *(conditional)* · **Spec:** FR-19, FR-20, FR-23
+- **Epic:** EPIC-02 · **Priority:** Must have · **Spec:** FR-19, FR-20, FR-23
 - **Story:** As a user, I want to see the selected day's glucose readings on a graph aligned with my timeline, so that I can see glucose in the context of my meals, insulin and activities.
 - **Acceptance criteria:**
   - **AC-08.1:**
@@ -345,7 +343,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 
 #### US-09 — View glucose history over several days ⚠
 
-- **Epic:** EPIC-02 · **Priority:** Should have *(conditional)* · **Spec:** FR-21
+- **Epic:** EPIC-02 · **Priority:** Should have · **Spec:** FR-21
 - **Story:** As a user, I want to view glucose history over a week or a month, so that I can review it over longer periods.
 - **Acceptance criteria:**
   - **AC-09.1:**
@@ -368,7 +366,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 
 | Field | Content |
 |---|---|
-| **Description** | Manual meal logging with food items, quantities, calories, macronutrients and selected micronutrients; saved meals for reuse; personal daily nutrition targets; daily nutrition review. |
+| **Description** | Manual meal logging (a name with its calories, macronutrients and selected micronutrients); saved meals for reuse; personal daily nutrition targets; daily nutrition review. |
 | **Objective** | Make nutrition logging simple and reusable without a food database. |
 | **User value** | The user sees exactly what they ate and how it compares with their own targets. |
 | **Related stories** | US-10, US-11, US-12, US-13 |
@@ -378,7 +376,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 #### US-10 — Log a meal with nutritional values
 
 - **Epic:** EPIC-03 · **Priority:** Must have · **Spec:** FR-24 – FR-27, SPEC §10
-- **Story:** As a user, I want to record a meal by its name and nutritional values, so that my nutrition intake is tracked. *(Simple meals, owner decision 2026-12-14.)*
+- **Story:** As a user, I want to record a meal by its name and nutritional values, so that my nutrition intake is tracked. *(Simple meals, owner decision.)*
 - **Acceptance criteria:**
   - **AC-10.1:**
     - *Given* the meal form for a new meal,
@@ -747,7 +745,7 @@ A **spike** is a short, time-boxed investigation that answers a technical questi
 
 #### US-23 — Include glucose in summaries ⚠
 
-- **Epic:** EPIC-05 · **Priority:** Should have *(conditional)* · **Spec:** FR-45, FR-46
+- **Epic:** EPIC-05 · **Priority:** Should have · **Spec:** FR-45, FR-46
 - **Story:** As a user, I want weekly and monthly summaries to include basic glucose statistics, so that I can review glucose history together with my other records.
 - **Acceptance criteria:**
   - **AC-23.1:**
@@ -962,11 +960,11 @@ Excluded on purpose, based on the non-goals in `project.md` and `project_context
 | US-02 | EPIC-01 | Must | AC-02.4 only | FR-07 | AC-02.1 – 02.6 | 13 (AC-02.4 in 17) |
 | US-03 | EPIC-01 | Must | No | FR-08 | AC-03.1 – 03.6 | 5 (AC-03.1 completed in 7–10) |
 | US-04 | EPIC-01 | Could | No | FR-10 | AC-04.1 – 04.3 | 24 |
-| US-05 | EPIC-02 | Must* | **Yes** | FR-11, FR-12 | AC-05.1 – 05.5 | 16 |
-| US-06 | EPIC-02 | Must* | **Yes** | FR-13 – FR-15, FR-22 | AC-06.1 – 06.7 | 15 (AC-06.5 in 17) |
-| US-07 | EPIC-02 | Must* | **Yes** | FR-16 – FR-18 | AC-07.1 – 07.6 | 15 (logic), 17 (display) |
-| US-08 | EPIC-02 | Must* | **Yes** | FR-19, FR-20, FR-23 | AC-08.1 – 08.5 | 17 |
-| US-09 | EPIC-02 | Should* | **Yes** | FR-21 | AC-09.1 – 09.3 | 23 |
+| US-05 | EPIC-02 | Must | **Yes** | FR-11, FR-12 | AC-05.1 – 05.5 | 16 |
+| US-06 | EPIC-02 | Must | **Yes** | FR-13 – FR-15, FR-22 | AC-06.1 – 06.7 | 15 (AC-06.5 in 17) |
+| US-07 | EPIC-02 | Must | **Yes** | FR-16 – FR-18 | AC-07.1 – 07.6 | 15 (logic), 17 (display) |
+| US-08 | EPIC-02 | Must | **Yes** | FR-19, FR-20, FR-23 | AC-08.1 – 08.5 | 17 |
+| US-09 | EPIC-02 | Should | **Yes** | FR-21 | AC-09.1 – 09.3 | 23 |
 | US-10 | EPIC-03 | Must | No | FR-24 – FR-27 | AC-10.1 – 10.12 | 10, 14a |
 | US-11 | EPIC-03 | Must | No | FR-28 – FR-30 | AC-11.1 – 11.5 | 11 |
 | US-12 | EPIC-03 | Must | No | FR-31, FR-33 | AC-12.1 – 12.7 | 12, 14a |
@@ -980,7 +978,7 @@ Excluded on purpose, based on the non-goals in `project.md` and `project_context
 | US-20 | EPIC-04 | Must | No | FR-42 | AC-20.1 – 20.3 | 9 |
 | US-21 | EPIC-04 | Should | No | FR-43 | AC-21.1 – 21.3 | 22 |
 | US-22 | EPIC-05 | Must | No | FR-44, FR-46 | AC-22.1 – 22.6 | 18 |
-| US-23 | EPIC-05 | Should* | **Yes** | FR-45 | AC-23.1 – 23.3 | 19 |
+| US-23 | EPIC-05 | Should | **Yes** | FR-45 | AC-23.1 – 23.3 | 19 |
 | US-24 | EPIC-05 | Could | No | FR-47 | AC-24.1 | 26 |
 | US-25 | EPIC-06 | Must | No | FR-51, FR-52, NFR-04 | AC-25.1 – 25.7 | 3 (database), 4 (open error), 5 (forms, iPhone check), 7+ (migrations) |
 | US-26 | EPIC-06 | Must | AC-26.4 only | FR-53, FR-54 | AC-26.1 – 26.4 | 6 (AC-26.3: 13, 18; AC-26.4: 17) |
@@ -988,21 +986,19 @@ Excluded on purpose, based on the non-goals in `project.md` and `project_context
 | US-28 | EPIC-06 | Should | No | FR-55 | AC-28.1 – 28.4 | 14 |
 | US-29 | EPIC-06 | Should | No | FR-56 | AC-29.1 – 29.4 | 21 (AC-29.4 from step 1) |
 
-\* Conditional on SPIKE-01 and SPIKE-02.
-
 **Build order:** the authoritative order is [`DESIGN.md`](DESIGN.md) §18, where each step is one `/implement` run. In short:
 1. Prove the risky parts first: build pipeline, HealthKit and storage.
 2. Build the first end-to-end slice: log water, see it on the timeline, and confirm it is still there after a restart.
 3. Add the remaining logging types one or two at a time.
 4. Then nutrition, targets and the overview.
-5. Then units, glucose (if the spikes passed), summaries, reminders and the disclaimer.
+5. Then units, glucose, summaries, reminders and the disclaimer.
 6. Should- and Could-have stories come last.
 
 ---
 
 ## 7. Tasks per user story
 
-These follow the course format: *initiative → epic → user story → tasks*. Each task is small enough to be implemented and checked on its own. The AI agent implements **one build step at a time** (DESIGN §18). Tasks for HealthKit-dependent stories (⚠) are only started if SPIKE-01 and SPIKE-02 succeed. Every task that adds behaviour also adds the tests listed for its criteria in DESIGN §17.3.
+These follow the course format: *initiative → epic → user story → tasks*. Each task is small enough to be implemented and checked on its own. The AI agent implements **one build step at a time** (DESIGN §18). Every task that adds behaviour also adds the tests listed for its criteria in DESIGN §17.3.
 
 Component names (Timeline service, repositories, etc.) refer to [`DESIGN.md`](DESIGN.md) §3.
 
@@ -1011,8 +1007,8 @@ Component names (Timeline service, repositories, etc.) refer to [`DESIGN.md`](DE
 | Task | Description | Step |
 |---|---|---|
 | T-S2.1 | Flutter project created on Windows with the pinned Flutter version; `flutter test` passes. | 0 (install), 1 |
-| T-S2.2 | GitHub Actions workflow that builds an unsigned iOS `.ipa`; second workflow that runs the tests. | 1 |
-| T-S2.3 | Sideload the `.ipa` onto the iPhone with a separate free Apple ID. | 1 (owner) |
+| T-S2.2 | GitHub Actions workflow that builds the iOS `.ipa` (ad-hoc signed with the HealthKit entitlement since step 2); second workflow that runs the tests. | 1 |
+| T-S2.3 | Install the `.ipa` on the iPhone with Impactor and a separate free Apple ID. | 1 (owner) |
 | T-S2.4 | Add the HealthKit entitlement and usage text, rebuild and confirm the Health permission prompt appears. | 2 |
 | T-S1.1 | Read and show the last 24 h of Dexcom glucose readings on the iPhone. | 2 |
 | T-S1.2 | Read 90 days of readings; record count, timing, source names and observed delay. | 2 (owner) |
@@ -1043,9 +1039,9 @@ Component names (Timeline service, repositories, etc.) refer to [`DESIGN.md`](DE
 
 | Story | Tasks | Step |
 |---|---|---|
-| US-10 Log a meal | T-10.1 Meal and meal-item tables and repository · T-10.2 Meal form and food item form with validation · T-10.3 Nutrition calculator: meal totals with "incomplete" and "not recorded" | 10 |
+| US-10 Log a meal | T-10.1 Meal and meal-item tables and repository · T-10.2 Meal form and food item form with validation · T-10.3 Nutrition calculator: meal totals with "incomplete" and "not recorded" · T-10.4 Simple meal form (name and nutrition on one form) and the calorie check | 10 (T-10.4: 14a) |
 | US-11 Saved meals | T-11.1 Saved meal tables and repository · T-11.2 "Use saved meal" picker with a servings multiplier (copies values) · T-11.3 "Save as saved meal" and a screen to rename, edit and delete saved meals | 11 |
-| US-12 Nutrition targets | T-12.1 Dated targets tables and the "target in effect on a date" lookup · T-12.2 Targets screen (nutrition and water) | 12 |
+| US-12 Nutrition targets | T-12.1 Dated targets tables and the "target in effect on a date" lookup · T-12.2 Targets screen (nutrition and water) · T-12.3 Calorie check on the targets | 12 (T-12.3: 14a) |
 | US-13 Review vs targets | T-13.1 Daily nutrition totals · T-13.2 Nutrition review view (consumed / target / remaining or exceeded) | 13 |
 
 ### EPIC-04 — Lifestyle and Health Logging

@@ -1,7 +1,7 @@
 # SPIKE-01 — HealthKit glucose feasibility
 
 > **Verdict (2026-12-13): works, with limitations. Glucose stays in the MVP.**
-> Question (EPICS_AND_USER_STORIES §2): can the sideloaded app ask for and read Dexcom G6 blood-glucose samples from Apple Health? Checklist: DESIGN §10.5.
+> Question (EPICS_AND_USER_STORIES §3): can the sideloaded app ask for and read Dexcom G6 blood-glucose samples from Apple Health? Summary in DESIGN §10.5.
 > This file holds counts and timings only, never glucose values.
 
 ## How it was tested
@@ -27,7 +27,7 @@
 
 - **Reading works.** The history of at least 90 days is available (older data was not tried).
 - **Speed is not a problem** for the 90-day first import (DESIGN §10.2).
-- **Delay:** about 1 hour was seen, while SPEC and DESIGN expect about 3 hours. This is one observation. Decided 2026-12-14 (owner): the Glucose tab's note says the data may be delayed by up to 3 hours.
+- **Delay:** about 1 hour was seen, while Dexcom documents about 3 hours. This is one observation. Decided 2026-12-14 (owner): the Glucose tab's note says the data may be delayed by up to 3 hours.
 - **Source filter (DESIGN §10.2):** the Dexcom source name is `Dexcom G6`. Step 15 keeps samples from this source. No other source was reported.
 - Not tested: what happens when permission is refused, and reading while the phone is locked.
 

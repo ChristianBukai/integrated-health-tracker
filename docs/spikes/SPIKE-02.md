@@ -1,12 +1,12 @@
 # SPIKE-02 — Build and install pipeline (zero cost, no Mac)
 
 > **Status (2026-12-13): works, with limitations.** Part 1 (step 1) and the HealthKit test (step 2) passed. The install must be done with Impactor.
-> Question (EPICS_AND_USER_STORIES §2, SPEC OQ-3): can a Flutter app be built on GitHub Actions' free macOS runner, signed with a free Apple ID and sideloaded from Windows onto the iPhone 16 Pro, **with the HealthKit capability still working**?
-> Checklist: DESIGN §11.1.
+> Question (EPICS_AND_USER_STORIES §3, SPEC OQ-3): can a Flutter app be built on GitHub Actions' free macOS runner, signed with a free Apple ID and sideloaded from Windows onto the iPhone 16 Pro, **with the HealthKit capability still working**?
+> The checks are in the table below; the pipeline itself is DESIGN §11.1.
 
 ## Results
 
-| # | Check (DESIGN §11.1) | Result | Date |
+| # | Check | Result | Date |
 |---|---|---|---|
 | 1 | Flutter 3.47.9 on Windows; project created; tests pass | ✅ `flutter analyze` clean, `flutter test` 8/8 (step 1) | 2026-11-30 |
 | 2 | Tests workflow green; iOS build workflow produces an `.ipa` | ✅ iOS build produced `integrated-health-tracker.ipa` (artifact `ios-app`, about 6 MB). Tests workflow green (checked on the Actions page 2026-12-13) | 2026-11-30 |
@@ -18,15 +18,15 @@
 
 ## What we learned (part 1)
 
-- **No Mac needed so far.** The unsigned build on GitHub's macOS runner, signed and installed by Sideloadly on Windows, works.
+- **No Mac needed.** The unsigned build on GitHub's macOS runner, signed and installed by Sideloadly on Windows, works. (From step 2 the install tool is Impactor; see part 2.)
 - **Windows connection:** Sideloadly showed "no devices detected" until the iPhone was unlocked and "Trust This Computer" was accepted on the phone. After that it found the phone over USB **without iTunes installed**. Sideloadly's FAQ recommends the web (not Microsoft Store) version of iTunes if the phone isn't found.
 - **On the phone**, two one-time settings were needed:
   1. Settings → General → VPN & Device Management → trust the signing Apple ID.
   2. Settings → Privacy & Security → Developer Mode → on, which restarts the phone.
-- **Every 7 days:** with a free Apple ID the app stops opening after 7 days. Re-install the same `.ipa` with Sideloadly (GETTING_STARTED Part F3).
-- **Podfile:** `ios/Podfile` was added by hand in step 1, so Flutter didn't link it into the Xcode settings files. The two `#include?` lines were added to `ios/Flutter/Debug.xcconfig` and `Release.xcconfig` before step 2, which adds the first plug-in. They're optional includes, so they change nothing until CocoaPods runs. **Verified only by the next iOS build (step 2).**
+- **Every 7 days:** with a free Apple ID the app stops opening after 7 days. Re-install the same `.ipa`, now with Impactor (GETTING_STARTED Part F3).
+- **Podfile:** `ios/Podfile` was added by hand in step 1, so Flutter didn't link it into the Xcode settings files. The two `#include?` lines were added to `ios/Flutter/Debug.xcconfig` and `Release.xcconfig` before step 2, which adds the first plug-in. They're optional includes, so they change nothing until CocoaPods runs. The iOS builds with plug-ins have worked since step 2.
 
-## What we learned (part 2, so far)
+## What we learned (part 2)
 
 - **The build is not the problem.** iOS build run #2 (commit `d953f13`) passed its entitlement check, and the `.ipa` downloaded to the PC contains `com.apple.developer.healthkit`.
 - **Sideloadly v0.80 lost it.** The installed app opened, but "Request access", "Last 24 h" and "Read 90 days" failed with "Missing com.apple.developer.healthkit entitlement".
@@ -38,4 +38,4 @@
 **Works, with limitations.** A free Apple ID can use HealthKit, installed from Windows at no cost. Limitations:
 
 - The install and the weekly reinstall need **Impactor**, not Sideloadly. Impactor was archived on 2026-12-04 and gets no more fixes.
-- The app stops opening after 7 days until it is reinstalled. Whether data and HealthKit access survive that is not tested yet (MC-06).
+- The app stops opening after 7 days until it is reinstalled. Whether data and HealthKit access survive that is not tested yet (MC-06). Data does survive installing a newer build over the old one (MC-06, newer-build part).

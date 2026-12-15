@@ -14,7 +14,7 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 - [x] **MC-01:**
   1. On GitHub, go to Actions → **iOS build** → **Run workflow**.
   2. Download the `ios-app` artifact and unzip it.
-  3. Sideload the `.ipa` with Sideloadly.
+  3. Sideload the `.ipa`. (This first check used Sideloadly; since step 2, install with Impactor, because Sideloadly removes the HealthKit permission.)
   4. Trust the developer on the phone, and turn on Developer Mode if asked.
   - **Pass:** the app opens and shows its tabs.
   - Date / note: 2026-12-13. **Pass.** The app opens on the iPhone 16 Pro and shows the three tabs (Today, Summaries, Settings). Build from 2026-11-30. Sideloadly v0.80 found the phone over USB after "Trust This Computer"; iTunes was not needed. Trusted the developer and turned on Developer Mode (phone restarted).
@@ -22,7 +22,7 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 
 ## After step 2: HealthKit test (the big one)
 
-- [x] **MC-02:** In the app, go to Settings → HealthKit test → **Request access**.
+- [x] **MC-02:** In the app, go to Settings → HealthKit test → **Request access**. (This test screen was removed in step 16; MC-08 checks the real connect flow.)
   - **Pass:** the iOS sheet asks only to **read Blood Glucose**, with nothing to write.
   - Date / note: 2026-12-13. **Pass**, installed with Impactor (Sideloadly removed the HealthKit entitlement). Only Blood Glucose was asked for.
 - [x] **MC-03:** Tap **Last 24 h**. Compare three readings (time and value) with the Apple Health app (Browse → Blood Glucose → Show All Data).
@@ -32,10 +32,10 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
   - number of readings;
   - seconds taken;
   - source names shown;
-  - how old the newest reading is (about 3 hours is expected).
+  - how old the newest reading is (Dexcom documents up to about 3 hours).
   - Date / note: 2026-12-13. 24,537 readings in about 0.8 – 1 s. Newest reading about 1 hour old. Source name: **Dexcom G6** (shown in the "Last 24 h" list).
 
-**Result:** works with limitations (2026-12-13). Claude writes this up in `docs/spikes/SPIKE-01.md` from your notes. If it doesn't work, glucose is dropped (SPEC OQ-1).
+**Result:** works with limitations (2026-12-13), written up in [`docs/spikes/SPIKE-01.md`](spikes/SPIKE-01.md). Glucose stays in the MVP.
 
 ## After step 5: data survives
 
@@ -44,7 +44,7 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
   2. Restart the phone and open the app. The entry is still there.
   - Date / note: 2026-12-13. **Pass.** The water entry was still there after a force-quit and after a phone restart.
 - [ ] **MC-06:** Build and sideload the newer build over the old one. The entries are still there. Repeat after the next 7-day re-sign.
-  - Date / note: 2026-12-13. Newer build: **pass.** The step-6 build was installed over the step-5 build and the water entries were still there. 2026-12-14: the build with steps 7–9 (the first database upgrade, version 1 → 4) was reported as "everything works". Also 2026-12-14: the build with steps 10–14 (database version 4 → 7) was reported as "it all works". Also 2026-12-14, step 14a build (no database change): meals with calories too high or too low for their protein, carbs and fat were refused and not saved, and logging 2 servings worked; the Targets screen check was also good. Meals logged before this build were not checked on the phone (none to hand; the automated tests cover them). Also 2026-12-14, step 16 build (database version 7 → 8): the earlier entries were still there. After the weekly re-sign: *not tested yet*.
+  - Date / note: 2026-12-13. Newer build: **pass.** The step-6 build was installed over the step-5 build and the water entries were still there. 2026-12-14: the build with steps 7–9 (the first database upgrade, version 1 → 4) was reported as "everything works". Also 2026-12-14: the build with steps 10–14 (database version 4 → 7) was reported as "it all works". Also 2026-12-14, step 14a build (no database change): meals with calories too high or too low for their protein, carbs and fat were refused and not saved, and logging 2 servings worked; the Targets screen check was also good. Meals logged before this build were not checked on the phone (none to hand; the automated tests cover them). Also 2026-12-14, step 16 build (database version 7 → 8): the earlier entries were still there. Also 2026-12-15, step 21 build (database version 8 → 9): reported as "everything works". After the weekly re-sign: *not tested yet*.
 - [x] **MC-07:**
   1. Log water at 08:00 today.
   2. In Settings → General → Date & Time, switch "Set Automatically" off, pick another time zone (for example London) and open the app. The entry still shows **08:00** on the same day.
@@ -73,16 +73,16 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 
 ## After step 20: reminders
 
-- [ ] **MC-11:**
+- [x] **MC-11:**
   1. Turn on water reminders, starting in the next few minutes, and set a meal reminder time.
   2. Close the app.
   - **Pass:** both notifications arrive. Their text is generic ("Time to drink some water" / "Time to log your meal") with no numbers or health data.
-  - Date / note:
-- [ ] **MC-12:**
+  - Date / note: 2026-12-15. **Pass.** Reported on the step 21 build as "notis work, all good". A reminder due while the app is open on screen is not shown (known gap, DESIGN §11.2); the owner chose to leave it for now.
+- [x] **MC-12:**
   1. On a fresh install, the notification question only appears when you turn on the first reminder.
   2. Decline it.
   - **Pass:** the Reminders screen then explains how to turn notifications on in iOS Settings.
-  - Date / note:
+  - Date / note: 2026-12-15. **Pass**, reported together with MC-11 ("everything works"). Done on the existing install without deleting the app: the app had never asked for notifications before this build.
 
 ## After step 22: speed of logging
 
@@ -101,7 +101,7 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
   - [ ] SC-1 The dashboard shows a chronological daily timeline.
   - [ ] SC-2 Every record type can be created, viewed, edited and deleted.
   - [ ] SC-3 The test day from DESIGN §17.4, typed in by hand, shows the expected totals.
-  - [ ] SC-4 Glucose readings for a sample day match Apple Health ⚠ (or "not feasible", if dropped after step 2).
+  - [ ] SC-4 Glucose readings for a sample day match Apple Health ⚠.
   - [ ] SC-5 Records survive a force-quit and a restart (MC-05, re-checked).
   - [ ] SC-6 Reminders arrive as configured (MC-11).
   - [ ] SC-7 The app runs on the iPhone 16 Pro.

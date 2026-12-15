@@ -1,27 +1,37 @@
 # Software Design — Integrated Health Tracker
 
-> **Status:** **v1.1.**
-> - v1.0 was approved by the project owner on 2026-11-27.
-> - v1.1 was revised on 2026-11-28 at the owner's request, to close the gaps found against the course review notes:
->   - the database is decided (SQLite through `drift`);
->   - every tool and package version is pinned;
->   - every column has a type;
->   - calculation, time and unit rules are exact;
->   - every acceptance criterion is mapped to a test (§17.3);
->   - the build is split into small, one-run steps (§18).
-> - Amended on 2026-12-13 with the owner's approval: the iOS build ad-hoc signs the app so that the HealthKit entitlement is inside it (§11.1).
-> - Items still marked ❓ depend on the spikes, and their results will be recorded here.
+> **Status:** v1.2 (2026-12-15), approved by the owner (v1.0 on 2026-11-27). Changes are agreed with the owner; their history is in git. Which build steps are done: §18.
 >
 > **Purpose:** describe **how** the app is built to deliver what [`SPEC.md`](SPEC.md) requires. IDs refer to `SPEC.md` (FR-xx, NFR-xx) and [`EPICS_AND_USER_STORIES.md`](EPICS_AND_USER_STORIES.md) (US-xx, AC-xx.y).
-> **For agents:** this document, `SPEC.md` and `EPICS_AND_USER_STORIES.md` together are the design input of `/implement`. The step list is §18. The test commands are §17.2. The pinned versions are §11.2.
+> **For agents:** this document, `SPEC.md` and `EPICS_AND_USER_STORIES.md` together are the design input of `/implement`. Don't read all three in full: §0 says which parts a step needs. The step list is §18. The test commands are §17.2. The pinned versions are §11.2.
 
 **Decision status markers**
 
 | Marker | Meaning |
 |---|---|
 | ✅ **Decided** | Confirmed by the owner, or by the source documents. |
-| 🟡 **Proposed** | A design choice an agent follows. It can be changed only by changing this document. |
-| ❓ **Unverified** | Depends on something not yet tested (HealthKit and the build/install route). |
+| 🟡 **Design choice** | Made in this design rather than by the owner. Agents follow it; changing it means changing this document. |
+| ⚠ **Apple Health** | Uses Apple Health (HealthKit). Tested and working on the owner's iPhone ([`SPIKE-01`](docs/spikes/SPIKE-01.md), [`SPIKE-02`](docs/spikes/SPIKE-02.md)). |
+
+---
+
+## 0. Reading guide (for agents)
+
+The planning documents are long (about 43,000 words together). An agent working on one step reads only what that step needs:
+
+| Always | `CLAUDE.md`; the step's row in §18 and "Every agent step is done when" above the table; §17.2 (commands and naming); §11.2 (pinned versions); §17.6 (review checks) |
+|---|---|
+| **The step's criteria** | In `EPICS_AND_USER_STORIES.md` §4, only the user stories whose `AC-` IDs the step lists. In §17.3 below, only those rows (they name the test files). |
+| Tables or migrations | §6.2 – §6.4, §7, §9.2 |
+| Dates, times, sorting | §6.6 |
+| Totals, targets, summaries, units | §6.5, §6.7, and §17.4 for the test data |
+| Screens and navigation | §2.1, §3, §3.1, §4, §5, §16 |
+| Apple Health ⚠ | §10, §13 |
+| Reminders | §8.4 |
+| Validation messages | `SPEC.md` §10.1 |
+| Build workflows | §11.1 |
+
+Open any other section when the step refers to it. If two documents disagree, `SPEC.md` wins over `DESIGN.md`, and both win over the code; stop and ask the owner (`CLAUDE.md`).
 
 ---
 
@@ -40,16 +50,16 @@ Guiding design principles (from `project_context.md`):
 | Decision | Status |
 |---|---|
 | iOS app for iPhone, tested on iPhone 16 Pro, minimum iOS 16.0 | ✅ Decided |
-| Glucose source: Dexcom G6 → Apple Health → app | ✅ Intended route · ❓ Unverified (step 2) |
-| Zero cost: no paid services, plans or memberships | ✅ Decided (owner, 2026-11-27) |
-| No App Store, no TestFlight; personal sideloaded install only | ✅ Decided (owner, 2026-11-27) |
-| Framework: **Flutter 3.47.9** (FlutterFlow ruled out: its free plan can't export or deploy) | ✅ Decided (owner, 2026-11-27; version pinned 2026-11-28) |
-| Build in free cloud macOS (GitHub Actions) → sideload from Windows with a free Apple ID | ✅ Chosen route · ❓ Unverified (steps 1–2) |
-| No backend server; all data on the device | ✅ Decided (owner, 2026-11-27, SPEC OQ-6) |
-| Local database: **SQLite through the `drift` package** | ✅ Decided (2026-11-28, §9) |
-| Local notifications for reminders (`flutter_local_notifications`) | 🟡 Proposed |
-| No state-management package; screens listen to database streams (§2.1) | 🟡 Proposed |
-| Coding agent: **Claude Code** with the `/implement` pipeline (implementer → verifier) | ✅ Decided (owner, 2026-11-27) |
+| Glucose source: Dexcom G6 → Apple Health → app | ✅ Decided · ✅ Verified (step 2, SPIKE-01) |
+| Zero cost: no paid services, plans or memberships | ✅ Decided (owner) |
+| No App Store, no TestFlight; personal sideloaded install only | ✅ Decided (owner) |
+| Framework: **Flutter 3.47.9** (FlutterFlow ruled out: its free plan can't export or deploy) | ✅ Decided (owner; version pinned in §11.2) |
+| Build in free cloud macOS (GitHub Actions) → sideload from Windows with a free Apple ID, using Impactor | ✅ Decided · ✅ Verified (steps 1–2, SPIKE-02) |
+| No backend server; all data on the device | ✅ Decided (owner, SPEC OQ-6) |
+| Local database: **SQLite through the `drift` package** | ✅ Decided (§9) |
+| Local notifications for reminders (`flutter_local_notifications`) | 🟡 Design choice (built in step 20) |
+| No state-management package; screens listen to database streams (§2.1) | 🟡 Design choice (built from step 4) |
+| Coding agent: **Claude Code** with the `/implement` pipeline (implementer → verifier) | ✅ Decided (owner) |
 
 ---
 
@@ -62,7 +72,7 @@ flowchart TB
     subgraph UI["1. Presentation layer (screens)"]
         S1[Dashboard / Timeline]
         S2[Entry forms]
-        S3[Glucose ❓]
+        S3[Glucose ⚠]
         S4[Summaries]
         S5[Settings]
     end
@@ -72,7 +82,7 @@ flowchart TB
         L2[Nutrition calculator]
         L3[Targets service]
         L4[Summary service]
-        L5[Glucose sync service ❓]
+        L5[Glucose sync service ⚠]
         L6[Reminder service]
         L7[Units formatter]
         L8[Validation + record time]
@@ -84,7 +94,7 @@ flowchart TB
     end
 
     subgraph PLATFORM["4. Platform adapters (iOS features)"]
-        HK[HealthKit adapter ❓]
+        HK[HealthKit adapter ⚠]
         NT[Notifications adapter]
     end
 
@@ -100,7 +110,7 @@ flowchart TB
 
 - **No server and no internet dependency** for core features (NFR-02, NFR-09).
 - **Screens may call repositories directly** for simple save, update, delete and lists. Anything with rules (totals, targets, summaries, sync, reminders, units) goes through a service.
-- **Adapters** wrap iOS-specific features. If HealthKit turns out to be infeasible, the HealthKit adapter and glucose sync service are simply not built, and nothing else changes.
+- **Adapters** wrap iOS-specific features. Keeping HealthKit inside one adapter means a HealthKit problem affects only the adapter and the glucose sync service.
 - **Other platforms:**
   - The app is also created for **Windows**, so the owner can preview it on the PC (`flutter run -d windows`, optional).
   - On any platform other than iOS, the HealthKit adapter reports "not available" and the notifications adapter does nothing. Every glucose and reminder screen must handle that state.
@@ -134,14 +144,14 @@ Rules:
 | **Nutrition calculator** | `services/nutrition_calculator.dart` | Sums food items into meal totals and meals into daily totals with "incomplete" / "not recorded" flags. Scales saved meals by servings. Calculates remaining/exceeded (§6.7). | FR-27, FR-29, FR-32, NFR-05 |
 | **Targets service** | `services/targets_service.dart` | Stores dated targets and returns the target in effect on any date (§6.7). | FR-31, FR-33, FR-38 |
 | **Summary service** | `services/summary_service.dart` | Weekly and monthly averages, counts and "n of N days" coverage (§6.7). | FR-44 – FR-46 |
-| **Glucose sync service** ❓ | `services/glucose_sync_service.dart` | Asks the HealthKit adapter for readings, saves them without duplicates and records the sync status (§10). | FR-13 – FR-18 |
+| **Glucose sync service** ⚠ | `services/glucose_sync_service.dart` | Asks the HealthKit adapter for readings, saves them without duplicates and records the sync status (§10). | FR-13 – FR-18 |
 | **Reminder service** | `services/reminder_service.dart` | Turns reminder settings into daily repeating local notifications. It cancels and rebuilds them on every settings change and at app launch (§8.4). | FR-48 – FR-50 |
 | **Units formatter** | `services/units_formatter.dart` | Converts stored canonical values to display units and user input back to canonical units, with fixed rounding (§6.5). | FR-55 |
 | **Validation** | `services/validation.dart` | All input rules of SPEC §10.1 with their exact messages, as pure functions. | SPEC §10 |
 | **Record time** | `services/record_time.dart` | Calculates `occurred_at_utc`, `utc_offset_min`, `time_zone` and `local_date` from what the user entered (§6.6). | NFR-06 |
 | **Clock** | `services/clock.dart` | Supplies "now" and the device time zone, so tests can fix both. | NFR-06 |
 | **Repositories** | `data/repositories/*.dart` | The only code that reads and writes the database. There is one per record group. Every write runs in a transaction. | FR-51, FR-52 |
-| **HealthKit adapter** ❓ | `platform/healthkit_adapter.dart` | A thin wrapper around the `health` package: availability, read-permission request, query by date range, result mapping. | FR-11, FR-12 |
+| **HealthKit adapter** ⚠ | `platform/healthkit_adapter.dart` | A thin wrapper around the `health` package: availability, read-permission request, query by date range, result mapping. | FR-11, FR-12 |
 | **Notifications adapter** | `platform/notifications_adapter.dart` | A thin wrapper around `flutter_local_notifications`: permission, schedule a daily repeating notification, cancel by ID range. | FR-49 |
 
 ### 3.1 Internal API (service operations)
@@ -192,7 +202,7 @@ Rules:
 | **Insulin / Exercise / Water / Sleep / Weight / Supplement forms** | `screens/entry_forms/` | One simple form per type, using `validation.dart`. Water has quick-add buttons; supplement has a saved-supplement picker (Should). | US-14 – US-18, US-20, US-21 |
 | **Entry detail** | `screens/entry_detail/` | Read-only view of any record. Manual records offer Edit and Delete (with confirmation); imported glucose offers neither. | US-26 |
 | **Nutrition review** | `screens/dashboard/` | Opened by tapping the overview: per nutrient consumed / target / remaining or exceeded. | US-13 |
-| **Glucose tab** ❓ | `screens/glucose/` | Day graph (and week/month, Should), sync status, delay note, Refresh. Added in step 17. | US-07 – US-09 |
+| **Glucose tab** ⚠ | `screens/glucose/` | Day graph (and week/month, Should), sync status, delay note, Refresh. Added in step 17. | US-07 – US-09 |
 | **Summaries tab** | `screens/summaries/` | Week / month toggle, period navigation, figures, optional tap-through to a day. | US-22 – US-24 |
 | **Settings tab** | `screens/settings/` | Targets, units, reminders, Apple Health ⚠, saved meals, saved supplements, weight history (+ chart, Could), about. | US-12, US-16, US-18, US-19, US-21, US-27, US-28, US-29 |
 
@@ -201,8 +211,7 @@ Rules:
 ## 5. Navigation structure 🟡
 
 A bottom **navigation bar** (Material 3 `NavigationBar`) is a standard phone pattern.
-- Steps 1–16 have three tabs: Today, Summaries and Settings.
-- Step 17 adds the **Glucose** tab between Today and Summaries ⚠.
+- It has four tabs: Today, **Glucose** ⚠, Summaries and Settings. (The Glucose tab was added in step 17; before that there were three.)
 - Logging always starts from the dashboard's "Add" button, so it never depends on which tab the user is on.
 - Navigation between screens uses Flutter's standard `Navigator` with `MaterialPageRoute`. No routing package is used.
 
@@ -212,7 +221,7 @@ flowchart LR
 
     subgraph Tabs
         T[Today<br/>Dashboard + Timeline]
-        G[Glucose ❓<br/>from step 17]
+        G[Glucose ⚠<br/>from step 17]
         S[Summaries]
         X[Settings]
     end
@@ -228,14 +237,12 @@ flowchart LR
     X --> X1[Targets]
     X --> X2[Units]
     X --> X3[Reminders]
-    X --> X4[Apple Health ❓]
+    X --> X4[Apple Health ⚠]
     X --> X5[Saved meals]
     X --> X5b[Saved supplements]
     X --> X6[Weight history + chart]
     X --> X7[About / disclaimer]
 ```
-
-If SPIKE-01 or SPIKE-02 fails, the Glucose tab and the Apple Health settings entry are never built. The rest of the navigation is unchanged.
 
 ---
 
@@ -280,11 +287,11 @@ If SPIKE-01 or SPIKE-02 fails, the Glucose tab and the Apple Health settings ent
 | `meals` + `meal_items` | `meal_type?`, `name?`; items with nutrients | 5 (step 10) |
 | `saved_meals` + `saved_meal_items` | `name`; items with nutrients | 6 (step 11) |
 | `nutrition_targets`, `water_targets` | measure, amount, `effective_from` | 7 (step 12) |
-| `glucose_readings` ❓, `glucose_sync_state` ❓ | `value_mg_dl`, `healthkit_uuid`, `source_name`; sync status | 8 (step 15) |
+| `glucose_readings` ⚠, `glucose_sync_state` ⚠ | `value_mg_dl`, `healthkit_uuid`, `source_name`; sync status | 8 (step 15) |
 | `reminder_settings` | kind, enabled, times | 9 (step 20) |
 | `saved_supplements` | `name`, `default_amount?`, `default_unit?` | 10 (step 22) |
 
-The rule is "each step that changes tables raises the version by one", so the numbers above show the expected order. If glucose is dropped, reminders become version 8 and saved supplements version 9.
+The rule is "each step that changes tables raises the version by one". The current version is `schemaVersion` in `lib/data/app_database.dart`.
 
 ### 6.4 Tables, column types and constraints
 
@@ -381,7 +388,7 @@ The rule is "each step that changes tables raises the version by one", so the nu
 | `health_connect_attempted` | INTEGER, 0/1 | 0 |
 | `notifications_requested` | INTEGER, 0/1 | 0 |
 
-**`glucose_readings` ❓:**
+**`glucose_readings` ⚠:**
 - `id` TEXT primary key;
 - `healthkit_uuid` TEXT not null **UNIQUE**;
 - `occurred_at_utc` INTEGER not null, `utc_offset_min` INTEGER, `time_zone` TEXT;
@@ -392,7 +399,7 @@ The rule is "each step that changes tables raises the version by one", so the nu
 - `imported_at_utc` INTEGER not null.
 - There is no `notes` and no `updated_at_utc`, because readings are read-only (FR-22).
 
-**`glucose_sync_state` ❓** (exactly one row, `id` = 1):
+**`glucose_sync_state` ⚠** (exactly one row, `id` = 1):
 - `last_attempt_at_utc?`, `last_success_at_utc?`, `newest_reading_at_utc?` INTEGER;
 - `last_error?` TEXT.
 
@@ -446,7 +453,7 @@ Values are **stored** in one canonical unit and converted only for display and i
 - Otherwise the total is the sum of the values present, and it is marked **incomplete** if at least one item has no value (AC-10.6).
 - Meal total = its items. Daily total = all items of all meals with that `local_date`.
 
-**Calorie check** (validation, SPEC §6.3; owner decision 2026-12-14). Input only: no table or database constraint changes.
+**Calorie check** (validation, SPEC §6.3; owner decision). Input only: no table or database constraint changes.
 - macro kcal = 4 × protein + 4 × carbs + 9 × fat, over the values filled in; margin = the larger of 20 and 10 % of kcal.
 - Refused if kcal is entered and (a) macro kcal > kcal + margin, or (b) protein, carbs and fat are all filled in and kcal > macro kcal + 2 × fibre + margin. Exactly on the margin is accepted.
 - {sum} in the message is macro kcal for (a), and macro kcal + 2 × fibre for (b), rounded to a whole number.
@@ -606,7 +613,7 @@ sequenceDiagram
 
 "One transaction" means the meal and all its items are saved together or not at all. This prevents half-saved meals.
 
-### 8.3 Glucose refresh ❓
+### 8.3 Glucose refresh ⚠
 
 See §10.3.
 
@@ -627,7 +634,7 @@ See §10.3.
 
 ---
 
-## 9. Data storage ✅ (decided 2026-11-28)
+## 9. Data storage ✅
 
 ### 9.1 Options considered
 
@@ -637,7 +644,7 @@ See §10.3.
 | **B. Cloud database** (e.g., Firebase or Supabase) | Data stored on a provider's servers. | Built-in backup; future multi-device. | Health data leaves the device; needs a sign-in; free tiers can change, which risks the zero-cost rule (NFR-11); privacy questions; Apple's health-data rules. |
 | **C. Simple key-value app state** | Small values saved as settings. | Easiest. | Not suitable for thousands of records, date queries or totals. |
 
-**Decision: Option A** (owner decision OQ-6, 2026-11-27). Settings are also stored in the same database (`app_settings`), so there is only one storage mechanism.
+**Decision: Option A** (owner decision, OQ-6). Settings are also stored in the same database (`app_settings`), so there is only one storage mechanism.
 
 ### 9.2 Package choice: `drift` (instead of `sqflite`)
 
@@ -669,23 +676,20 @@ See §10.3.
 
 **Accepted risk:**
 - If the phone is lost or the app is deleted, data may be lost. Normal iPhone backups *may* include app data, but this is not verified and must not be relied on.
-- The owner accepted this risk for the MVP (OQ-6, decided 2026-11-27).
+- The owner accepted this risk for the MVP (OQ-6).
 - Data export (a future extension) is the planned mitigation.
 
-**SPIKE-03 checks (verification, not selection):**
+**Storage checks (SPIKE-03):** results in [`docs/spikes/SPIKE-03.md`](docs/spikes/SPIKE-03.md).
 
-1. In Windows tests (step 3): create, read, update and delete records, including a transaction that rolls back. Close and reopen a file database and find the data intact.
-   - If `flutter test` cannot find the SQLite library on Windows, follow the `sqlite3` package's instructions for desktop tests and record what was done in `docs/spikes/SPIKE-03.md`.
-2. On the iPhone (step 5):
-   - data survives a force-quit and a phone restart (MC-05);
-   - data survives installing a newer build, and the weekly re-sign and reinstall (MC-06).
-3. Opening a day with ~300 glucose readings and ~30 records is under 2 seconds (MC-13, step 17).
+1. ✅ Windows tests (step 3): create, read, update and delete, a transaction that rolls back, and a file database that keeps its data when closed and reopened. SQLite needs no setup on Windows.
+2. On the iPhone (step 5): ✅ data survives a force-quit and a phone restart (MC-05) and installing a newer build (MC-06). Still open: the weekly re-sign and reinstall (MC-06).
+3. ✅ A day with ~300 glucose readings and ~30 records opens in under 2 seconds (MC-13).
 
 ---
 
-## 10. HealthKit integration ❓ (UNVERIFIED)
+## 10. HealthKit integration ⚠
 
-> Step 2 (2026-12-13) confirmed permission and reading on the iPhone: see [`docs/spikes/SPIKE-01.md`](docs/spikes/SPIKE-01.md). The observed delay was about **1 hour**, not the ~3 hours assumed below. The app's note therefore says the data may be delayed by **up to** 3 hours (owner decision 2026-12-14). The sync design (§10.2, §10.3) was built in step 15.
+> Tested on the owner's iPhone in step 2 ([`docs/spikes/SPIKE-01.md`](docs/spikes/SPIKE-01.md)). Dexcom documents a delay of about 3 hours; about **1 hour** was seen, so the app's note says the data may be delayed by **up to** 3 hours (owner decision).
 
 ### 10.1 Data path
 
@@ -706,12 +710,12 @@ flowchart LR
 | Topic | Design | Why |
 |---|---|---|
 | **Permission** | Request **read** access for `BLOOD_GLUCOSE` only. No write access. Show the connect screen first (FR-11). | Minimum permissions. |
-| **Platform bridge** | The free `health` package (version in §11.2), wrapped by `healthkit_adapter.dart`. | "Reuse existing technologies". Step 2 must confirm it returns sample IDs and source names. |
-| **Native configuration** | `ios/Runner/Info.plist`: `NSHealthShareUsageDescription` text. `ios/Runner/Runner.entitlements`: `com.apple.developer.healthkit` = true, linked from the Xcode project (`CODE_SIGN_ENTITLEMENTS`). | Required by Apple. These are plain text files, so they can be edited on Windows. **Whether the sideloading tool keeps the HealthKit entitlement is the key question of step 2.** |
+| **Platform bridge** | The free `health` package (version in §11.2), wrapped by `healthkit_adapter.dart`. | "Reuse existing technologies". It gives each sample's source name and ID (the ID is used for de-duplication). |
+| **Native configuration** | `ios/Runner/Info.plist`: `NSHealthShareUsageDescription` text. `ios/Runner/Runner.entitlements`: `com.apple.developer.healthkit` = true, linked from the Xcode project (`CODE_SIGN_ENTITLEMENTS`). | Required by Apple. These are plain text files, so they can be edited on Windows. The install tool decides whether the entitlement survives: Impactor keeps it, Sideloadly does not (SPIKE-02). |
 | **Initial import** | From *now − 90 days* to now (OQ-7), in 7-day batches. Each batch is saved in its own transaction. | Bounded first load. A failure keeps the finished batches (AC-06.7). |
-| **Refresh** | On app open, on return to the foreground and on Refresh, query from (newest stored reading − 48 h) to now. If nothing is stored yet, run the initial import instead. A window longer than 7 days (after a long absence) is read in 7-day batches like the initial import. Insert each reading whose `healthkit_uuid` is new. | Simple to understand and test. The overlap catches readings that arrive late because of the 3-hour delay (AC-07.5). |
+| **Refresh** | On app open, on return to the foreground and on Refresh, query from (newest stored reading − 48 h) to now. If nothing is stored yet, run the initial import instead. A window longer than 7 days (after a long absence) is read in 7-day batches like the initial import. Insert each reading whose `healthkit_uuid` is new. | Simple to understand and test. The overlap catches readings that arrive late because of Dexcom's delay (AC-07.5). |
 | **De-duplication** | UNIQUE `healthkit_uuid` + insert-or-ignore. | Guarantees FR-15, even if the sync code has a bug. |
-| **Source filter** | Decided after step 2. If other glucose sources exist in Apple Health, keep only the Dexcom app's samples (by source name, recorded in `docs/spikes/SPIKE-01.md`). | Avoids mixing in unrelated entries. |
+| **Source filter** | Keep only samples whose source name is `Dexcom G6`, the name recorded in `docs/spikes/SPIKE-01.md` (built in step 15). | Avoids mixing in unrelated entries. |
 | **Units** | Ask for mg/dL, store mg/dL, convert for display (§6.5). | Canonical storage. |
 | **Background sync** | **Not** in the MVP. Sync only while the app is open. | The data is delayed anyway; background delivery adds complexity. |
 | **Deletions in Apple Health** | Not detected in the MVP. A reading deleted in Apple Health stays in the app. | Rare case. Anchored queries could fix it later. |
@@ -751,15 +755,9 @@ sequenceDiagram
 - **The simulator and Windows have no Dexcom data.** Real testing requires the iPhone 16 Pro.
 - **No real readings leave the phone.** Spike write-ups record counts, timings and source names, **never glucose values** (CLAUDE.md hard rule).
 
-### 10.5 SPIKE-01 checklist (done in step 2)
+### 10.5 SPIKE-01 (done in step 2)
 
-1. Build the step-2 probe app with HealthKit enabled, using the pipeline from step 1.
-2. Sideload it onto the iPhone 16 Pro.
-3. Tap "Request access" and check the iOS sheet asks only to read Blood Glucose (MC-02).
-4. "Last 24 h" lists readings with time, source and UUID. Compare three of them with the Apple Health app (MC-03).
-5. "Read 90 days" shows how many readings came back and how many seconds it took (MC-04).
-6. Note the source names shown and the observed delay of the newest reading.
-7. Write up the result in `docs/spikes/SPIKE-01.md`: works / works with limitations / doesn't work, without any glucose values.
+A temporary probe screen asked for access, listed the last 24 hours and read 90 days on the iPhone (MC-02 – MC-04). **Result: works, with limitations** ([`SPIKE-01`](docs/spikes/SPIKE-01.md)): readings match Apple Health, at least 90 days are available and read in about 1 second, the source name is `Dexcom G6`, and the observed delay was about 1 hour. No glucose values are recorded anywhere.
 
 ---
 
@@ -767,12 +765,12 @@ sequenceDiagram
 
 | Dependency | Role | Status | Notes |
 |---|---|---|---|
-| Apple HealthKit | Source of glucose history | ❓ Unverified | Read-only; native configuration. |
-| Dexcom G6 app | Writes readings to Apple Health | ✅ Existing (user-side) | ~3-hour delay; not integrated directly. |
-| iOS local notifications | Reminders | 🟡 Proposed | No server needed. |
+| Apple HealthKit | Source of glucose history | ✅ Verified (step 2, SPIKE-01) | Read-only; native configuration. |
+| Dexcom G6 app | Writes readings to Apple Health | ✅ Existing (user-side) | Dexcom documents a delay of up to ~3 hours (about 1 hour was seen); not integrated directly. |
+| iOS local notifications | Reminders | 🟡 Design choice · ✅ Works with the app closed (MC-11) | No server needed. |
 | Flutter SDK | App framework | ✅ Decided | Free and open source; runs on Windows. |
 | Free Apple ID (a separate one) | Code signing for personal install | ✅ Decided | Never the main Apple ID. |
-| GitHub Actions | `tests.yml` runs the tests on every push (Linux); `ios-build.yml` compiles the iOS app, ad-hoc signed only, on request (macOS) | ✅ Chosen · ❓ Unverified (step 1) | Free minutes on private repos: 2,000 per month, macOS counted ×10. Build for the iPhone only when needed. |
+| GitHub Actions | `tests.yml` runs the tests on every push (Linux); `ios-build.yml` compiles the iOS app, ad-hoc signed only, on request (macOS) | ✅ Decided · ✅ Verified (step 1) | Free minutes on private repos: 2,000 per month, macOS counted ×10. Build for the iPhone only when needed. |
 | Sideloading tool on Windows (**Impactor**, §11.1) | Sign with the free Apple ID and install on the iPhone | ✅ Chosen · ✅ Verified (step 2) | Third-party software; 7-day expiry; keeps HealthKit (Sideloadly did not). Archived, so no more fixes. |
 | ~~FlutterFlow~~ | ~~Visual app builder~~ | ❌ Ruled out | Its free plan can't download code or deploy (zero-cost rule). |
 | Packages from pub.dev | Database, HealthKit, notifications, charts, IDs | ✅ Pinned (§11.2) | Free, open source, widely used. |
@@ -781,7 +779,7 @@ sequenceDiagram
 
 **No backend server, no cloud database and no analytics** are part of the design.
 
-### 11.1 Build and install pipeline (no Mac, zero cost) ❓
+### 11.1 Build and install pipeline (no Mac, zero cost) ✅ (tested, SPIKE-02)
 
 **Plain-language explanation:**
 - An iPhone app must be *compiled* (turned into an app file) on a Mac, and *signed* (stamped with an Apple identity so the iPhone trusts it).
@@ -820,33 +818,24 @@ flowchart LR
   8. print the Xcode version used, for the record.
 - **Never** add certificates, provisioning profiles, Apple ID details or secrets to either workflow.
 
-**Why the ad-hoc signature** (added 2026-12-13, found while verifying step 2): an app's entitlements are stored inside its code signature. A `--no-codesign` build is expected to have none, so the sideloading tool would not know the app needs HealthKit. An ad-hoc signature needs no certificate, Apple ID or secret and costs nothing; the sideloading tool replaces it with the real one. ❓ That the sideloading tool then keeps HealthKit is still unverified (MC-02).
+**Why the ad-hoc signature:** an app's entitlements are stored inside its code signature. A `--no-codesign` build is expected to have none, so the sideloading tool would not know the app needs HealthKit. An ad-hoc signature needs no certificate, Apple ID or secret and costs nothing; the sideloading tool replaces it with the real one. Installed with Impactor, the app keeps HealthKit (MC-02, SPIKE-02).
 
 | Step | Where | Notes |
 |---|---|---|
-| Write code and test logic | Windows | Everything except HealthKit, notifications and real-device behaviour is tested here (`flutter test`). Optional preview: `flutter run -d windows`, which needs Visual Studio Community (free). |
+| Write code and test logic | Windows | Everything except HealthKit, notifications and real-device behaviour is tested here (`flutter test`). Optional preview: `flutter run -d windows`, which needs Visual Studio Community (free) and Windows Developer Mode (SPIKE-03). |
 | Compile | GitHub Actions macOS runner | Only when an iPhone build is needed. |
 | Package | GitHub Actions | `Runner.app` → `Payload/` → `.ipa`. |
 | Sign + install | Windows, Impactor | The owner types the separate Apple ID's password into Impactor. It is never stored in the repo or typed by an AI tool. |
 | Keep working | Weekly | Re-sign and reinstall before the 7-day expiry. Data must survive this (NFR-04, MC-06). |
 
-**SPIKE-02 checklist** (steps 1 and 2):
+**SPIKE-02** (steps 1 and 2): **works, with limitations** ([`SPIKE-02`](docs/spikes/SPIKE-02.md)). The `.ipa` from this pipeline keeps HealthKit only when installed with **Impactor**; Sideloadly removes it.
 
-1. Flutter installed on Windows (step 0), with the project created and the tests passing (step 1).
-2. The tests workflow is green on GitHub, and the iOS build workflow produces an `.ipa` (step 1).
-3. A separate free Apple ID exists for signing (step 0).
-4. Sideload the `.ipa` and confirm the app opens (MC-01). Developer Mode appears in iPhone settings after the first sideload.
-5. Add the HealthKit entitlement and usage text, rebuild and sideload again. The Health permission sheet must appear (MC-02, step 2). **This is the key test.**
-6. Record the macOS minutes one build used, from the Actions run page.
-7. Write up the result in `docs/spikes/SPIKE-02.md`: works / works with limitations / doesn't work.
+**If the HealthKit permission ever disappears again** (for example after a tool or iOS update):
+1. First check the Actions run that built the installed `.ipa`: the entitlement check must be green. If it isn't, fix the build; this says nothing about HealthKit yet.
+2. Impactor's repository was archived on 2026-12-04, so it gets no more fixes (TR-2). A replacement tool must keep HealthKit. AltStore/AltServer is unlikely to: its AltSign signing code, as read on 2026-12-13, does not list HealthKit.
+3. If no free tool keeps HealthKit, glucose can no longer be refreshed under the zero-cost rule. Readings already imported stay in the app's database.
 
-**If check 5 fails:**
-- **First rule out a missing entitlement.** In the Actions run that built the installed `.ipa`, the entitlement check must be green and show `com.apple.developer.healthkit`. If it does not, fix the build and repeat check 5; this says nothing about HealthKit yet.
-- **Try Impactor instead of Sideloadly** (decided by the owner on 2026-12-13). Sideloadly v0.80 installed build #2 without the HealthKit entitlement although the `.ipa` contained it. Apple's capability table allows HealthKit for a free account, and Impactor's source code asks Apple for the capabilities the app carries. ✅ **Impactor passed check 5** on 2026-12-13 and is now the install tool. Note: Impactor's repository was archived on 2026-12-04, so it gets no more fixes.
-- Then AltStore/AltServer (its AltSign signing code, as read on 2026-12-13, does not list HealthKit, so it is unlikely to help).
-- If none keeps HealthKit, glucose import is impossible under the zero-cost rule. Glucose is then dropped (OQ-1, decided): steps 15, 16, 17, 19 and 23 and every ⚠ criterion are removed, and the rest proceeds unchanged.
-
-### 11.2 Pinned versions ✅ (2026-11-28)
+### 11.2 Pinned versions ✅
 
 **Plain-language explanation:**
 - "Latest version" changes from week to week. An agent installing "the latest" next month could get something that behaves differently.
@@ -861,12 +850,12 @@ flowchart LR
 |---|---|---|
 | Flutter SDK | **3.47.9** (stable, includes Dart 3.13.7) | The latest patch of a mature release line. Install from the Flutter SDK archive (`docs/GETTING_STARTED.md`). |
 | iOS deployment target | **16.0** | Set in `ios/Podfile` and the Xcode project. The iPhone 16 Pro runs a newer iOS. |
-| Bundle identifier | `dev.personal.integratedHealthTracker` | From `flutter create --org dev.personal`. Sideloadly may append a suffix when signing; that is fine. |
+| Bundle identifier | `dev.personal.integratedHealthTracker` | From `flutter create --org dev.personal`. If the signing tool changes it when signing, that is fine. |
 | GitHub Actions runners | `ubuntu-24.04` (tests), `macos-26` (iOS build, default Xcode of that image) | Pinned labels instead of `-latest`. |
 | GitHub Actions | `actions/checkout@v7.0.1`, `subosito/flutter-action@v2.23.0`, `actions/upload-artifact@v7.0.2` | |
 | Git for Windows | Current installer at setup time | Not part of the build. |
-| Sideloadly | Current version at setup time | Not part of the build. Updates are free. |
-| Impactor | **2.7.3** (`claration/impactor`, last release) | Not part of the build. Free and open source (MIT). Needs iTunes on Windows. Added 2026-12-13 for the HealthKit test (§11.1). |
+| Impactor | **2.7.3** (`claration/impactor`, last release) | The install tool. Not part of the build. Free and open source (MIT). Needs iTunes on Windows. |
+| ~~Sideloadly~~ | — | Not used: it removes the HealthKit entitlement (SPIKE-02). |
 
 **Packages** (added in the step that first needs them)
 
@@ -878,14 +867,16 @@ flowchart LR
 | `drift_flutter` | 0.3.1 | Opens the database file on iOS/Windows | 3 |
 | `drift_dev` (dev) | 2.35.3 | drift code generation and schema snapshots | 3 |
 | `build_runner` (dev) | 2.17.1 | Runs the code generation | 3 |
-| `uuid` | 4.7.0 | Record IDs. Changed from 4.6.0 on 2026-12-13 (owner): `health` already brings in 4.7.0. | 3 |
+| `uuid` | 4.7.0 | Record IDs. The same version `health` brings in. | 3 |
 | `flutter_timezone` | 5.1.1 | The phone's IANA time-zone name | 3 |
 | `intl` | 0.20.3 | Date and number formatting | 4 |
 | `fl_chart` | 1.3.2 | Glucose and weight charts | 17 (25 for weight) |
-| `flutter_local_notifications` | 23.0.4 | Reminders | 20 |
+| `flutter_local_notifications` | 23.0.4 | Reminders. Written **without** a caret (`23.0.4`) in `pubspec.yaml`, because a caret would pick up 23.2.0. Do not change it to `^23.0.4`. | 20 |
 | `timezone` | 0.11.2 | Daily notifications at local times | 20 |
 
 No other packages may be added without changing this table.
+
+*Known gap, left open on purpose (owner decision):* a reminder that comes due while the app is open on screen is not shown, because `ios/Runner/AppDelegate.swift` does not set the notification-centre delegate (one line, from the plug-in's setup notes). Reminders with the app closed work (MC-11). Add the line only if the owner asks for it.
 
 ---
 
@@ -910,8 +901,8 @@ No other packages may be added without changing this table.
 |---|---|
 | **Saving records** | Validate in the form first (`validation.dart`, messages next to the fields). Write in a single transaction. Close the form only on success. On `SaveFailed`, keep the form open with the data and show "Couldn't save. Please try again." (FR-52, AC-25.5). |
 | **Opening the database** | If it can't be opened, show "Couldn't open your data." with **Try again**. **Never** reset, delete or recreate the database (AC-25.6). |
-| **Glucose sync** ❓ | "Best effort": a failure never deletes or changes existing readings. The status shows the last success and the last error. Unique identifiers make retries safe: running it twice has the same result as once. |
-| **Late-arriving glucose** | Expected because of the 3-hour delay. The 48-hour overlap window picks it up. |
+| **Glucose sync** ⚠ | "Best effort": a failure never deletes or changes existing readings. The status shows the last success and the last error. Unique identifiers make retries safe: running it twice has the same result as once. |
+| **Late-arriving glucose** | Expected because of the delay of up to 3 hours. The 48-hour overlap window picks it up. |
 | **Time zones / DST** | Store UTC + offset + time zone + `local_date` (§6.6). Day views query by `local_date`. |
 | **Device clock changes** | Records keep the time the user entered. The future-time check uses the current device time. |
 | **Reminders** | Rebuild the schedule after every settings change and at app launch. |
@@ -924,9 +915,9 @@ No other packages may be added without changing this table.
 
 | ID | Risk | Impact | Likelihood | Mitigation |
 |---|---|---|---|---|
-| TR-1 | HealthKit glucose import is not feasible | High (EPIC-02 lost) | Unknown | Tested in step 2; adapter isolation; if it fails, drop glucose (OQ-1). |
-| TR-2 | The sideloading tool drops the HealthKit entitlement | High (EPIC-02 lost) | Happened with Sideloadly; solved with Impactor | Install with Impactor (§11.1). It is archived: if it stops working, another tool that keeps HealthKit is needed. |
-| TR-3 | The no-Mac pipeline doesn't work, or free macOS minutes run out | High | Medium | Proven in step 1; iOS builds only on request; tests run on cheap Linux minutes. |
+| TR-1 | HealthKit glucose import stops working | High (EPIC-02 lost) | Low | Works on the owner's iPhone (SPIKE-01). HealthKit is isolated in one adapter. |
+| TR-2 | The sideloading tool drops the HealthKit entitlement | High (EPIC-02 lost) | Low with Impactor (Sideloadly drops it) | Install with Impactor (§11.1). It is archived: if it stops working, another tool that keeps HealthKit is needed. |
+| TR-3 | The no-Mac pipeline doesn't work, or free macOS minutes run out | High | Low | Proven in step 1 (a build takes about 4 – 5 minutes, SPIKE-02); iOS builds only on request; tests run on cheap Linux minutes. |
 | TR-4 | Data loss (phone lost, app deleted, failed migration) | High | Low–Medium | Transactions, add-only migrations with generated tests, no reset path; data export after the MVP. |
 | TR-5 | Timeline cluttered by ~288 glucose readings per day | Medium | High if naive | Graph above the timeline, tap for a reading (OQ-12). |
 | TR-6 | Time-zone / DST bugs | Medium | Medium | §6.6 rules; tests on a DST day (AC-01.10) and a time-zone change (AC-01.9). |
@@ -939,7 +930,7 @@ No other packages may be added without changing this table.
 | TR-13 | A third-party sideloading tool misuses the Apple ID | Medium | Low | Separate Apple ID only for signing. |
 | TR-14 | A free tier changes terms (GitHub minutes, a tool becomes paid) | Medium | Low–Medium | Keep the pipeline simple and swappable; recheck terms before relying on them. |
 | TR-15 | A pinned package or the Flutter version misbehaves (for example with the `macos-26` Xcode) | Medium | Low–Medium | Steps 1–3 exercise the toolchain first. A needed version change is made as a recorded design change, not silently. |
-| TR-16 | SQLite isn't found when running drift tests on Windows | Low | Low–Medium | Checked in step 3; the fix is recorded in `docs/spikes/SPIKE-03.md`. |
+| TR-16 | SQLite isn't found when running drift tests on Windows | Low | Low | Works without setup; the first run needs an internet connection (`docs/spikes/SPIKE-03.md`). |
 
 **Key trade-offs:**
 
@@ -976,7 +967,7 @@ app/                                   Flutter project [1]
   pubspec.yaml / pubspec.lock          dependencies, exact versions (§11.2) [1]
   analysis_options.yaml                includes package:flutter_lints/flutter.yaml [1]
   build.yaml                           drift settings: schema dir drift_schemas/, tests test/drift/ [3]
-  drift_schemas/                       generated schema snapshots, one per version [3]
+  drift_schemas/app_database/          generated schema snapshots, one per version [3]
   lib/
     main.dart                          opens the database, builds AppServices, shows the app [1]
     app.dart                           MaterialApp and theme; shows screens/app_shell.dart [1]
@@ -991,6 +982,7 @@ app/                                   Flutter project [1]
       summary_service.dart [18]  reminder_service.dart [20]
     data/
       database.dart / database.g.dart  AppDatabase, schemaVersion, migrations [3]
+      database.steps.dart              generated by the snapshot command: one step per schema version [7]
       tables/                          common.dart, water.dart, settings.dart [3]; insulin.dart,
                                        exercise.dart [7]; sleep.dart, weight.dart [8];
                                        supplements.dart [9]; meals.dart [10]; saved_meals.dart [11];
@@ -999,7 +991,8 @@ app/                                   Flutter project [1]
       repositories/                    water_ [3] settings_ [3] insulin_ exercise_ [7] sleep_ weight_ [8]
                                        supplement_ [9] meal_ [10] saved_meal_ [11] target_ [12]
                                        glucose_ [15] reminder_settings_ [20] saved_supplement_ [22]
-                                       (each <name>_repository.dart)
+                                       (each <name>_repository.dart); repository_support.dart,
+                                       shared helpers such as SaveFailed [3]
     platform/
       healthkit_adapter.dart [2]  notifications_adapter.dart [20]
     screens/
@@ -1008,7 +1001,8 @@ app/                                   Flutter project [1]
                         timeline_item_tile.dart [4]; overview_panel.dart,
                         nutrition_review_screen.dart [13]; timeline_filter.dart [24]
       entry_forms/      add_entry_chooser.dart, water_form.dart, form_save.dart [5];
-                        insulin_form.dart, exercise_form.dart [7]; sleep_form.dart,
+                        insulin_form.dart, exercise_form.dart, entry_form_fields.dart
+                        (shared form fields) [7]; sleep_form.dart,
                         weight_form.dart [8]; supplement_form.dart [9]; meal_form.dart,
                         food_item_form.dart [10]
       entry_detail/     entry_detail_screen.dart [6]
@@ -1024,7 +1018,7 @@ app/                                   Flutter project [1]
   test/                                mirrors lib/ (see §17.3 for which test covers which AC)
     test_support/                      fakes, in-memory database, fixed clock, §17.4 fixtures [3+]
     safety/forbidden_terms_test.dart   §17.5 [1]
-    drift/                             generated migration tests [7+]
+    drift/app_database/                generated migration tests [7+]
   ios/Runner/Info.plist                Health usage description [2]
   ios/Runner/Runner.entitlements       HealthKit capability [2]
   windows/                             Windows preview (from flutter create) [1]
@@ -1067,7 +1061,7 @@ All tests use **synthetic data only**, with fixed clocks and fixed time zones. N
 | Optional Windows preview (owner, needs Visual Studio) | `flutter run -d windows` |
 | iOS build | Not possible on Windows. On GitHub: Actions → **iOS build** → **Run workflow**. |
 
-If drift's snapshot command has a different name in the pinned version, follow drift's migration documentation for that version and record the command used in this table.
+The snapshot command works as written; the snapshots are in `drift_schemas/app_database/`.
 
 **Rules for the implementer and the verifier:**
 
@@ -1375,6 +1369,8 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
+**Progress (2026-12-15):** steps 0 – 21, including 14a, are done and committed, and their manual checks passed except MC-06's weekly re-sign. Steps 22 – 27 are not started. There are 29 steps: 0 – 27 plus 14a.
+
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).
 2. Every automated criterion listed for the step has a passing test carrying its ID (§17.2).
@@ -1387,20 +1383,20 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 |---|---|---|---|
 | 0 | **Owner** | Install Git for Windows and **Flutter 3.47.9** (`docs/GETTING_STARTED.md`); `flutter --version` shows 3.47.9. Optional: Visual Studio Community with "Desktop development with C++" for the Windows preview. Create a separate free Apple ID before the first install (step 1). | — |
 | 1 | Agent → Owner | Run `flutter create --org dev.personal --project-name integrated_health_tracker --platforms ios,windows app`. Add `analysis_options.yaml`, `strings.dart`, `app.dart` with a 3-tab shell (Today, Summaries, Settings) and placeholder screens, iOS deployment target 16.0, `.gitignore` additions (§12), both workflows (§11.1), `app_shell_test.dart` and the forbidden-terms test. **Then the owner** runs the iOS build, sideloads it and records the result in `docs/spikes/SPIKE-02.md`. | AC-29.4 · MC-01 |
-| 2 | Agent → Owner | Add `health`, the HealthKit entitlement and usage text (§10.2), `healthkit_adapter.dart` (returns "not available" off iOS), and a temporary **HealthKit probe** screen under Settings ("Request access", "Last 24 h", "Read 90 days": count and seconds only). Add a unit test of the off-iOS behaviour. **Then the owner** does MC-02 – MC-04 and writes `docs/spikes/SPIKE-01.md` (no glucose values). **Decision:** pass → glucose steps go ahead; fail → steps 15, 16, 17, 19, 23 and every ⚠ criterion are dropped, and SPEC §13.1 is updated. | AC-05.2 (probe), AC-05.5 · MC-02 – MC-04 |
+| 2 | Agent → Owner | Add `health`, the HealthKit entitlement and usage text (§10.2), `healthkit_adapter.dart` (returns "not available" off iOS), and a temporary **HealthKit probe** screen under Settings ("Request access", "Last 24 h", "Read 90 days": count and seconds only). Add a unit test of the off-iOS behaviour. **Then the owner** does MC-02 – MC-04 and writes `docs/spikes/SPIKE-01.md` (no glucose values). **Result: passed** (SPIKE-01). | AC-05.2 (probe), AC-05.5 · MC-02 – MC-04 |
 | 3 | Agent | drift setup (§9.2), `build.yaml`, `AppDatabase` schema version 1 with `water_intakes` and `app_settings`, the common columns (§6.2), water and settings repositories, `clock.dart`, `record_time.dart` (§6.6), test support (in-memory database, fixed clock). Write `docs/spikes/SPIKE-03.md` (Windows part). | AC-25.1 (these tables) · T-S3.1 |
 | 4 | Agent | `TimelineItem`, timeline service (`watchDay`, sort rules), `ServicesScope`, `database_gate.dart` (open error + Try again), dashboard: date header with previous/next, date picker, Today; timeline list; water item tile; "Nothing logged" message. | AC-01.1 – 01.3, 01.4 (water), 01.5, 01.9, 01.10, 16.5, 25.6 |
 | 5 | Agent → Owner | `validation.dart` (all SPEC §10.1 rules and messages), the "Add" button and chooser (water for now), water form (quick-add 250/500 ml, custom amount, time defaults, past-day confirm, future check), the save-only-on-success pattern (`form_save.dart`), and the "Add" button in the empty state. **Then the owner** sideloads and does MC-05 – MC-07, completing `docs/spikes/SPIKE-03.md`. | AC-01.6, 03.1 (water), 03.2 – 03.6, 16.1, 16.2, 25.4, 25.5; AC-25.2, 25.3 by the owner · MC-05 – MC-07 |
-| 6 | Agent | Entry detail screen; Edit (the form in edit mode); Delete with a confirmation dialog, for water. Add the optional Notes field to the water form and show it on the detail screen (SPEC §9.1; owner decision 2026-12-13). | AC-01.7, 26.1, 26.2 (water) |
+| 6 | Agent | Entry detail screen; Edit (the form in edit mode); Delete with a confirmation dialog, for water. Add the optional Notes field to the water form and show it on the detail screen (SPEC §9.1; owner decision). | AC-01.7, 26.1, 26.2 (water) |
 | 7 | Agent | Insulin and exercise: tables (schema v2 + migration + snapshot), repositories, forms, chooser entries, item tiles, detail/edit/delete. | AC-14.1 – 14.4, 15.1 – 15.3, 01.4, 03.1, 25.1, 25.7, 26.1 (these types) |
 | 8 | Agent | Sleep and weight (v3): forms with the sleep rules (§6.4, AC-17), the weight history list under Settings. Weight in kg only until step 14. | AC-17.1 – 17.5, 18.1 (kg), 18.2 – 18.4, plus 01.4 / 03.1 / 25.x / 26.1 for these types |
 | 9 | Agent | Supplements (v4): form, tile, detail. | AC-20.1 – 20.3, plus 01.4 / 03.1 / 25.x / 26.1 |
-| 10 | Agent | Meals and food items (v5), nutrition calculator (meal totals, incomplete / not recorded), meal form, food item form with all 14 micronutrients under "More nutrients", meal tile. The chooser is now complete. | AC-10.1 – 10.8; AC-14.4 with a carb-heavy meal (owner decision 2026-12-14); AC-01.4, 03.1 and 26.1 complete |
+| 10 | Agent | Meals and food items (v5), nutrition calculator (meal totals, incomplete / not recorded), meal form, food item form with all 14 micronutrients under "More nutrients", meal tile. The chooser is now complete. | AC-10.1 – 10.8; AC-14.4 with a carb-heavy meal (owner decision); AC-01.4, 03.1 and 26.1 complete |
 | 11 | Agent | Saved meals (v6): "Save as saved meal", "Use saved meal" with servings, Settings → Saved meals (rename, edit, delete). | AC-11.1 – 11.5 |
 | 12 | Agent | Targets (v7): targets service (§6.7), Settings → Targets (nutrition + water). | AC-12.1 – 12.6, 16.3 |
 | 13 | Agent | Dashboard overview panel (nutrition and water against targets), nutrition review screen (from tapping the overview). | AC-02.1 – 02.3, 02.5, 02.6, 13.1 – 13.4, 16.4, 26.3 (overview) · MC-13 (without glucose, optional) |
 | 14 | Agent | Units formatter (§6.5), Settings → Units; applied to weight and water display and input. Glucose conversion is included and tested even before glucose screens exist. | AC-28.1 – 28.4, 18.1 (lb), 08.4 (unit part) |
-| 14a | Agent | *Owner changes of 2026-12-14:* simple meals (SPEC §6.3: name and nutrition directly on the meal and saved-meal forms, stored as one food item; meals with several items keep the list) and the calorie check (§6.7) on meals, food items, saved meals and targets. No database change. Not the common-foods list (SPEC §4.3). | AC-10.1, 10.2 (changed), 10.9 – 10.12, 12.7 |
+| 14a | Agent | *Owner changes:* simple meals (SPEC §6.3: name and nutrition directly on the meal and saved-meal forms, stored as one food item; meals with several items keep the list) and the calorie check (§6.7) on meals, food items, saved meals and targets. No database change. Not the common-foods list (SPEC §4.3). | AC-10.1, 10.2 (changed), 10.9 – 10.12, 12.7 |
 | 15 | Agent ⚠ | Glucose tables (v8), glucose repository, real HealthKit adapter, glucose sync service (initial import in 7-day batches, refresh window, sync state, source filter from SPIKE-01). No screens yet; tests use a fake adapter. | AC-06.1 – 06.4, 06.6 (logic), 06.7, 07.5 |
 | 16 | Agent → Owner ⚠ | Connect screen (explanation, Continue / Not now), Settings → Apple Health, initial import after Continue; remove the step-2 probe screen. **Then the owner** does MC-08. | AC-05.1, 05.3, 05.4, 05.5 · MC-08 |
 | 17 | Agent → Owner ⚠ | `fl_chart`; glucose day chart above the timeline; the Glucose tab (day chart, sync status, delay note, Refresh, neutral message); refresh on open and foreground; read-only reading detail; glucose line in the overview. **Then the owner** does MC-09, MC-10, MC-13. | AC-01.8, 02.4, 06.5, 06.6 (message), 07.1 – 07.4, 07.6, 08.1 – 08.5, 26.4 · MC-09, MC-10, MC-13 |
@@ -1415,12 +1411,6 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 26 | Agent | *Could:* open a day from a summary. | AC-24.1 |
 | 27 | **Owner** | Final acceptance on the iPhone: MC-15 – MC-17, a re-check of MC-05/06, and the INITIATIVE metric. | MC-15 – MC-18 |
 
-**If glucose is dropped after step 2:**
-- Skip steps 15, 16, 17, 19 and 23.
-- In step 21, the welcome screen has no Apple Health offer.
-- In step 14, the glucose unit row is not shown.
-- Every ⚠ criterion is marked "dropped" in `EPICS_AND_USER_STORIES.md`.
-
 After each step, the owner checks the result against the step's criteria and manual checks (step 5 of the course workflow), commits and pushes before starting the next step.
 
 ---
@@ -1430,7 +1420,7 @@ After each step, the owner checks the result against the step's criteria and man
 | SPEC area | Covered by design sections |
 |---|---|
 | FR-01 – FR-10 Timeline and dashboard | §3 Timeline service, §4 Dashboard, §6.6 time rules, §8.1 |
-| FR-11 – FR-23 Glucose ❓ | §10, §6.4 `glucose_readings`, `glucose_sync_state`, §6.7 graph gaps |
+| FR-11 – FR-23 Glucose ⚠ | §10, §6.4 `glucose_readings`, `glucose_sync_state`, §6.7 graph gaps |
 | FR-24 – FR-33 Nutrition | §3 Nutrition calculator, Targets service; §6.4 meal tables; §6.7; §8.2 |
 | FR-34 – FR-43 Lifestyle logging | §4 forms; §6.4 tables |
 | FR-44 – FR-47 Summaries | §3 Summary service; §6.7; §4 Summaries tab |

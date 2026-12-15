@@ -9,6 +9,8 @@ turn it into working code. The hard decisions are already made in the
 document — do not redesign.
 
 Rules:
+- Read only what your step needs: DESIGN §0 (the reading guide) lists
+  it. Open further sections when the step refers to them.
 - Follow the implementation steps in the order given. One step at a
   time: implement, write or update its tests, run them, then move on.
 - Stay inside the scope and files the document names. If a step cannot

@@ -6,14 +6,18 @@ A personal iPhone app that puts Dexcom G6 glucose history (via Apple Health) and
 
 | Document | Role |
 |---|---|
-| `SPEC.md` | **What** to build. v1.1, approved by the owner. Functions 1.1–6.5, FR/NFR requirements, validation messages, constraints, out of scope. |
-| `DESIGN.md` | **How** to build it. v1.1, approved. Architecture, data model with column types (§6.4), calculation/time/unit rules (§6.5–6.7), pinned versions (§11.2), project structure (§16), tests and the criterion-to-test map (§17), implementation steps (§18). |
-| `EPICS_AND_USER_STORIES.md` | User stories US-01 – US-29, acceptance criteria `AC-xx.y` in Given/When/Then form (= the test plan), tasks. |
-| `INITIATIVE.md` | Why: goal and success criteria. |
+| `SPEC.md` | **What** to build. v1.2, approved by the owner. Functions 1.1–6.5, FR/NFR requirements, validation messages, constraints, out of scope. |
+| `DESIGN.md` | **How** to build it. v1.2, approved. Reading guide (§0), architecture, data model with column types (§6.4), calculation/time/unit rules (§6.5–6.7), pinned versions (§11.2), project structure (§16), tests and the criterion-to-test map (§17), implementation steps and progress (§18). |
+| `EPICS_AND_USER_STORIES.md` | User stories US-01 – US-29, acceptance criteria `AC-xx.y` in Given/When/Then form (= the test plan), spike results, tasks. |
+| `INITIATIVE.md` | Why: goal, measurable target and success criteria. |
 | `docs/MANUAL_CHECKS.md` | The owner's checklist for things only the iPhone can show (MC-01 – MC-18). |
-| `project.md`, `project_context.md` | Original background. **Never modify `project.md`**; where it names FlutterFlow, it is superseded by SPEC §16 (Flutter, zero cost). `project_context.md` was updated on 2026-11-28 to match. |
+| `docs/spikes/SPIKE-01.md` – `SPIKE-03.md` | Results of the three technical tests: HealthKit, build and install, storage. |
+| `docs/GETTING_STARTED.md` | The owner's setup guide and the build-and-install routine. |
+| `project.md`, `project_context.md` | The project brief and the background (purpose, limits, principles). Updated to the current state on 2026-12-15; the originals are in git history. |
 
-Do not contradict these documents. If something is missing or conflicts, stop and ask the owner.
+**Which document wins:** if two documents disagree, `SPEC.md` wins over `DESIGN.md`, and both win over the code. Do not contradict these documents. If something is missing or conflicts, stop and ask the owner.
+
+**Don't read everything.** The documents are about 43,000 words. For one build step, read what `DESIGN.md` §0 lists for it.
 
 ## Working with the owner
 
@@ -48,10 +52,6 @@ The owner is learning software development and AI-assisted development.
 
 ## Environment
 
-- **Windows PC, no Mac.** The shell is PowerShell. iOS builds happen only on GitHub Actions (free macOS runner, started manually). Installing on the iPhone (sideloading) and anything with an Apple ID is done by the owner, not by an agent.
-- **Flutter 3.47.9.** The app lives in `app/` (DESIGN §16).
-- **git may not be on PATH** until Git for Windows is installed. In that case, use the copy that comes with GitHub Desktop:
-  ```powershell
-  $git = (Get-ChildItem "$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd\git.exe" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
-  & $git status
-  ```
+- **Windows PC, no Mac.** The shell is PowerShell. iOS builds happen only on GitHub Actions (free macOS runner, started manually). Installing on the iPhone (with **Impactor**, not Sideloadly, which removes the HealthKit permission) and anything with an Apple ID is done by the owner, not by an agent.
+- **Flutter 3.47.9** at `C:\src\flutter`. The app lives in `app/` (DESIGN §16).
+- **Git for Windows** is installed (`C:\Program Files\Git\cmd\git.exe`). A shell opened before it was installed may not have it on PATH; use the full path then.
