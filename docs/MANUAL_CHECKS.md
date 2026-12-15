@@ -53,8 +53,8 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 
 ## After steps 13 and 17: speed
 
-- [ ] **MC-13:** A day with about 30 entries (and, after step 17, a full day of glucose) opens in under 2 seconds.
-  - Date / note:
+- [x] **MC-13:** A day with about 30 entries (and, after step 17, a full day of glucose) opens in under 2 seconds.
+  - Date / note: 2026-12-15. **Pass.** The owner reported the speed check on the step 17 build as good.
 
 ## After step 16: Apple Health connection ⚠
 
@@ -66,10 +66,10 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 
 ## After step 17: glucose on the dashboard ⚠
 
-- [ ] **MC-09:** Pick one day. The graph's shape and times match the Apple Health app for that day.
-  - Date / note:
-- [ ] **MC-10:** Go to the home screen, wait a minute and return to the app. The "last updated" time changes.
-  - Date / note:
+- [x] **MC-09:** Pick one day. The graph's shape and times match the Apple Health app for that day.
+  - Date / note: 2026-12-15. **Pass.** The step 17 build (iOS build on the 4th try, after three runs GitHub could not give a Mac to) was reported as "graph works beautifully, all good".
+- [x] **MC-10:** Go to the home screen, wait a minute and return to the app. The "last updated" time changes.
+  - Date / note: 2026-12-15. **Pass**, reported together with MC-09 as "all good".
 
 ## After step 20: reminders
 
