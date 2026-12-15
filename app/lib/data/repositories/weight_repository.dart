@@ -119,6 +119,18 @@ class WeightRepository {
           ]))
           .watch();
 
+  /// The weights from the `local_date` [from] to [to], both included, oldest
+  /// first. A new list arrives after every change. Used by the summaries.
+  Stream<List<WeightMeasurement>> watchByDateRange(String from, String to) =>
+      (_db.select(_db.weightMeasurements)
+            ..where((row) => row.localDate.isBetweenValues(from, to))
+            ..orderBy([
+              (row) => OrderingTerm.asc(row.occurredAtUtc),
+              (row) => OrderingTerm.asc(row.createdAtUtc),
+              (row) => OrderingTerm.asc(row.id),
+            ]))
+          .watch();
+
   static double _twoDecimals(double kg) => (kg * 100).round() / 100;
 
   Expression<bool> Function($WeightMeasurementsTable) _hasId(String id) =>

@@ -143,6 +143,18 @@ class SleepRepository {
             ]))
           .watch();
 
+  /// The records, by the day they ended, from the `local_date` [from] to [to], both included, oldest
+  /// first. A new list arrives after every change. Used by the summaries.
+  Stream<List<SleepRecord>> watchByDateRange(String from, String to) =>
+      (_db.select(_db.sleepRecords)
+            ..where((row) => row.localDate.isBetweenValues(from, to))
+            ..orderBy([
+              (row) => OrderingTerm.asc(row.endUtc),
+              (row) => OrderingTerm.asc(row.createdAtUtc),
+              (row) => OrderingTerm.asc(row.id),
+            ]))
+          .watch();
+
   Expression<bool> Function($SleepRecordsTable) _hasId(String id) =>
       (row) => row.id.equals(id);
 }

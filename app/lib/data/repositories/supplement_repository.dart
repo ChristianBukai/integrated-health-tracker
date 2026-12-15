@@ -118,6 +118,18 @@ class SupplementRepository {
             ]))
           .watch();
 
+  /// The records from the `local_date` [from] to [to], both included, oldest
+  /// first. A new list arrives after every change. Used by the summaries.
+  Stream<List<SupplementIntake>> watchByDateRange(String from, String to) =>
+      (_db.select(_db.supplementIntakes)
+            ..where((row) => row.localDate.isBetweenValues(from, to))
+            ..orderBy([
+              (row) => OrderingTerm.asc(row.occurredAtUtc),
+              (row) => OrderingTerm.asc(row.createdAtUtc),
+              (row) => OrderingTerm.asc(row.id),
+            ]))
+          .watch();
+
   Expression<bool> Function($SupplementIntakesTable) _hasId(String id) =>
       (row) => row.id.equals(id);
 }

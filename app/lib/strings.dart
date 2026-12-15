@@ -386,9 +386,64 @@ abstract final class Strings {
   static const unitTooLong = 'Keep it under 20 characters.';
   static const notesTooLong = 'Keep notes under 500 characters.';
 
+  // The Summaries tab. Counts, sums and averages only: nothing rates or
+  // interprets them (AC-22.5).
+  static const summaryWeek = 'Week';
+  static const summaryMonth = 'Month';
+  static const previousWeek = 'Previous week';
+  static const nextWeek = 'Next week';
+  static const previousMonth = 'Previous month';
+  static const nextMonth = 'Next month';
+  static const thisWeek = 'This week';
+  static const thisMonth = 'This month';
+  static const noRecordsInPeriod = 'No records in this period.';
+  static const averageSleepTitle = 'Average sleep';
+  static const exerciseSummaryTitle = typeExercise;
+  static const weightSummaryTitle = typeWeight;
+  static const supplementSummaryTitle = 'Supplements';
+
+  /// The title of an average of one nutrient, for example "Average daily
+  /// calories".
+  static String averageDailyNutrient(Nutrient nutrient) =>
+      'Average daily ${nutrientNames[nutrient]!.toLowerCase()}';
+  static const averageDailyWater = 'Average daily water';
+
+  /// What an average covers, for example "avg over 5 of 7 days".
+  static String averageCoverage(int daysWithData, int periodDays) =>
+      'avg over $daysWithData of $periodDays days';
+
+  /// The sessions and minutes of exercise, for example "3 sessions, 135 min".
+  static String exerciseTotals(int sessions, int minutes) =>
+      '$sessions ${sessions == 1 ? 'session' : 'sessions'}, '
+      '${NumberFormat('#,##0', 'en_US').format(minutes)} min';
+
+  /// The first and the last weight of a period, for example
+  /// "first 80.0 kg · last 79.2 kg".
+  static String firstAndLastWeight(String first, String last) =>
+      'first $first · last $last';
+
+  /// The number of supplement records, for example "4 records".
+  static String supplementRecords(int count) =>
+      '$count ${count == 1 ? 'record' : 'records'}';
+
+  /// A week, for example "9 – 15 Mar 2026" or "30 Mar – 5 Apr 2026".
+  static String weekRange(DateTime first, DateTime last) {
+    String format(String pattern, DateTime date) =>
+        DateFormat(pattern, 'en_US').format(date);
+    if (first.year != last.year) {
+      return '${format('d MMM yyyy', first)} – ${format('d MMM yyyy', last)}';
+    }
+    if (first.month != last.month) {
+      return '${format('d MMM', first)} – ${format('d MMM yyyy', last)}';
+    }
+    return '${first.day} – ${format('d MMM yyyy', last)}';
+  }
+
+  /// A month, for example "March 2026".
+  static String monthName(DateTime day) =>
+      DateFormat('MMMM yyyy', 'en_US').format(day);
+
   // Placeholder screens, replaced by later build steps.
-  static const summariesPlaceholder =
-      'Weekly and monthly summaries will appear here.';
   static const settingsPlaceholder = 'Your settings will appear here.';
 
   // Connecting Apple Health: the connect screen and Settings → Apple Health

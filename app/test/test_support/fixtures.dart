@@ -117,3 +117,80 @@ Future<void> storeTestDay(AppServices services) async {
   }
   await storeTestTargets(services);
 }
+
+/// Monday 9 to Sunday 15 March 2026, the test week of DESIGN §17.4. It
+/// includes the test day.
+const testWeekFirstDay = '2026-03-09';
+const testWeekLastDay = '2026-03-15';
+
+/// Stores the test week of DESIGN §17.4: the test day (with its targets) and
+/// the records of the six other days, and the sleep that belongs to the Monday
+/// after the week.
+Future<void> storeTestWeek(AppServices services) async {
+  DateTime at(int day, int hour, [int minute = 0]) =>
+      DateTime.utc(2026, 3, day, hour, minute);
+
+  Future<void> oneItemMeal(
+    int day,
+    double kcal,
+    double protein,
+    double carbs,
+    double fat,
+  ) => services.meal.save(
+    enteredTime: at(day, 12),
+    items: [
+      _food('Test meal', 1, 'serving', {
+        Nutrient.kcal: kcal,
+        Nutrient.protein: protein,
+        Nutrient.carbs: carbs,
+        Nutrient.fat: fat,
+      }),
+    ],
+  );
+
+  Future<void> water(int day, int amountMl) =>
+      services.water.save(enteredTime: at(day, 10), amountMl: amountMl);
+
+  Future<void> exercise(int day, String type, int minutes) => services.exercise
+      .save(enteredTime: at(day, 18), activityType: type, durationMin: minutes);
+
+  Future<void> sleep(DateTime start, DateTime end) =>
+      services.sleep.save(enteredStart: start, enteredEnd: end);
+
+  Future<void> weight(int day, double kg) =>
+      services.weight.save(enteredTime: at(day, 7), weightKg: kg);
+
+  Future<void> supplement(int day, String name) =>
+      services.supplement.save(enteredTime: at(day, 8), name: name);
+
+  // Mon 09
+  await oneItemMeal(9, 1800, 90, 200, 60);
+  await water(9, 1500);
+  await exercise(9, 'strength', 60);
+  await sleep(at(8, 22, 45), at(9, 6, 15));
+  await weight(9, 80.0);
+  await supplement(9, 'Vitamin D');
+  // Tue 10, the test day
+  await storeTestDay(services);
+  await sleep(at(9, 23), at(10, 7));
+  await supplement(10, 'Vitamin D');
+  await supplement(10, 'Magnesium');
+  // Wed 11
+  await water(11, 2000);
+  await exercise(11, 'walking', 45);
+  await supplement(11, 'Vitamin D');
+  // Thu 12
+  await oneItemMeal(12, 2103, 100.5, 250.9, 70.8);
+  await sleep(at(12, 0, 15), at(12, 7));
+  await weight(12, 79.6);
+  // Fri 13
+  await water(13, 1750);
+  // Sat 14
+  await exercise(14, 'cardio', 30);
+  await sleep(at(13, 23, 30), at(14, 8, 30));
+  // Sun 15
+  await water(15, 900);
+  await weight(15, 79.2);
+  // Ends on Mon 16, so it is not in this week.
+  await sleep(at(15, 23), at(16, 7));
+}

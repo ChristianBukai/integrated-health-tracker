@@ -15,6 +15,7 @@ import 'data/repositories/weight_repository.dart';
 import 'platform/healthkit_adapter.dart';
 import 'services/clock.dart';
 import 'services/glucose_sync_service.dart';
+import 'services/summary_service.dart';
 import 'services/targets_service.dart';
 import 'services/timeline_service.dart';
 import 'services/units_formatter.dart';
@@ -106,6 +107,14 @@ class AppServices {
     healthKit,
     glucose,
     clock,
+  );
+  late final SummaryService summaries = SummaryService(
+    meal,
+    water,
+    exercise,
+    sleep,
+    weight,
+    supplement,
   );
   late final TimelineService timeline = TimelineService(
     water,

@@ -132,10 +132,17 @@ abstract final class UnitsFormatter {
 
   // Water.
 
-  static double _waterValue(int ml, WaterUnit unit) => switch (unit) {
+  static double _waterValue(num ml, WaterUnit unit) => switch (unit) {
     WaterUnit.ml => ml.toDouble(),
     WaterUnit.flOz => ml / mlPerFlOz,
   };
+
+  /// An average amount of water, with its unit. The average is not rounded
+  /// before it is converted: it is rounded once, for display (§6.5).
+  static String waterAverage(double ml, WaterUnit unit) => Strings.valueWithUnit(
+    _number(_waterValue(ml, unit), decimals: unit == WaterUnit.ml ? 0 : 1),
+    unit.label,
+  );
 
   /// The number alone: whole in ml, with one decimal in fl oz.
   static String waterNumber(int ml, WaterUnit unit) =>

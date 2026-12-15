@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/screens/dashboard/dashboard_screen.dart';
 import 'package:integrated_health_tracker/screens/glucose/glucose_screen.dart';
+import 'package:integrated_health_tracker/screens/summaries/summaries_screen.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
@@ -45,7 +46,7 @@ void main() {
 
     expect(navigationBar(tester).selectedIndex, 0);
     expect(find.byType(DashboardScreen), findsOneWidget);
-    expect(find.text(Strings.summariesPlaceholder), findsNothing);
+    expect(find.byType(SummariesScreen), findsNothing);
     expect(find.text(Strings.settingsPlaceholder), findsNothing);
   });
 
@@ -59,13 +60,13 @@ void main() {
 
     await tapTab(tester, Strings.tabSummaries);
     expect(screenTitle(Strings.tabSummaries), findsOneWidget);
-    expect(find.text(Strings.summariesPlaceholder), findsOneWidget);
+    expect(find.byType(SummariesScreen), findsOneWidget);
     expect(find.byType(DashboardScreen), findsNothing);
 
     await tapTab(tester, Strings.tabSettings);
     expect(screenTitle(Strings.tabSettings), findsOneWidget);
     expect(find.text(Strings.settingsPlaceholder), findsOneWidget);
-    expect(find.text(Strings.summariesPlaceholder), findsNothing);
+    expect(find.byType(SummariesScreen), findsNothing);
 
     await tapTab(tester, Strings.tabToday);
     expect(find.byType(DashboardScreen), findsOneWidget);

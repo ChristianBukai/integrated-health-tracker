@@ -130,6 +130,13 @@ class MealRepository {
   Stream<List<MealWithItems>> watchByDate(String localDate) =>
       _select(_db.meals.localDate.equals(localDate)).watch().map(_withItems);
 
+  /// The meals from the `local_date` [from] to [to], both included, oldest
+  /// first. A new list arrives after every change. Used by the summaries.
+  Stream<List<MealWithItems>> watchByDateRange(String from, String to) =>
+      _select(_db.meals.localDate.isBetweenValues(from, to))
+          .watch()
+          .map(_withItems);
+
   void _checkHasItems(List<FoodItem> items) {
     if (items.isEmpty) throw ArgumentError('A meal needs a food item.');
   }

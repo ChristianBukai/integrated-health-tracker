@@ -5,6 +5,7 @@ import '../strings.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'glucose/glucose_screen.dart';
 import 'settings/settings_screen.dart';
+import 'summaries/summaries_screen.dart';
 
 /// The frame around the main screens: a bottom navigation bar with the tabs
 /// Today, Glucose, Summaries and Settings (DESIGN §5).
@@ -74,10 +75,7 @@ class _AppShellState extends State<AppShell> {
         children: const [
           DashboardScreen(),
           GlucoseScreen(),
-          _PlaceholderScreen(
-            title: Strings.tabSummaries,
-            message: Strings.summariesPlaceholder,
-          ),
+          SummariesScreen(),
           SettingsScreen(),
         ],
       ),
@@ -105,28 +103,6 @@ class _AppShellState extends State<AppShell> {
             label: Strings.tabSettings,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Stands in for the Summaries screen until its build step
-/// (DESIGN §18 step 18).
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({required this.title, required this.message});
-
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(message, textAlign: TextAlign.center),
-        ),
       ),
     );
   }
