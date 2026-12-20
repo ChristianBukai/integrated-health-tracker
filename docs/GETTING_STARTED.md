@@ -158,7 +158,7 @@ For each step in `DESIGN.md` §18:
 4. Try the result against the step's criteria (`AC-xx.y` in `EPICS_AND_USER_STORIES.md`; `DESIGN.md` §18 lists which ones belong to each step).
 5. Commit and push.
 
-There are 29 steps (0–27, plus 14a), each small on purpose. You don't need to install on the phone after every step, only when the step lists manual checks (steps 1, 2, 5, 16, 17, 20, 22, 27), or whenever you want to.
+There are 30 steps (0–27, plus 14a and 21a), each small on purpose. You don't need to install on the phone after every step, only when the step lists manual checks (steps 1, 2, 5, 16, 17, 20, 21a, 22, 27), or whenever you want to.
 
 ## If you get stuck
 

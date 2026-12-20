@@ -15,7 +15,7 @@
 >
 > *How the numbers were chosen (the owner asked Claude to set them, and may adjust them):*
 > - **4 apps today:** the source documents name four places a day is currently spread over: the Dexcom app (glucose), a nutrition app, a fitness app, and other tools or notes (water, sleep, weight, insulin, supplements).
-> - **31 March 2027:** the build has 29 small steps (DESIGN §18). At about two steps a week, the app is complete by mid-March 2027, which leaves the 14 days of real use to finish by the end of March.
+> - **31 March 2027:** the build has 30 small steps (DESIGN §18). At about two steps a week, the app is complete by mid-March 2027, which leaves the 14 days of real use to finish by the end of March.
 > - **Check:** on 31 March 2027, the owner can review a whole day using only this app, and has 14 consecutive days with at least one entry (MC-18 in `docs/MANUAL_CHECKS.md`).
 
 ### What an initiative is (and is not)

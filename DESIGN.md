@@ -30,6 +30,7 @@ The planning documents are long (about 43,000 words together). An agent working 
 | Reminders | §8.4 |
 | Validation messages | `SPEC.md` §10.1 |
 | Build workflows | §11.1 |
+| App icon | §4.1 |
 
 Open any other section when the step refers to it. If two documents disagree, `SPEC.md` wins over `DESIGN.md`, and both win over the code; stop and ask the owner (`CLAUDE.md`).
 
@@ -205,6 +206,26 @@ Rules:
 | **Glucose tab** ⚠ | `screens/glucose/` | Day graph (and week/month, Should), sync status, delay note, Refresh. Added in step 17. | US-07 – US-09 |
 | **Summaries tab** | `screens/summaries/` | Week / month toggle, period navigation, figures, optional tap-through to a day. | US-22 – US-24 |
 | **Settings tab** | `screens/settings/` | Targets, units, reminders, Apple Health ⚠, saved meals, saved supplements, weight history (+ chart, Could), about. | US-12, US-16, US-18, US-19, US-21, US-27, US-28, US-29 |
+
+
+### 4.1 App icon 🟡 (SPEC §6.8)
+
+**The drawing ("day window").** Coordinates are on a 100 × 100 square and are scaled to each image size. Colours are from `ColorScheme.fromSeed(seedColor: appSeedColor)` in light mode (today's values in brackets):
+
+| Layer, bottom to top | Shape | Colour |
+|---|---|---|
+| Background | The full square, no transparency. iOS rounds the corners itself. | `primary` (#006A60) |
+| Day ring | Circle outline, centre (50, 50), radius 34, line width 3 | `tertiaryContainer` (#CCE5FF) |
+| Sky | Filled circle, centre (50, 50), radius 28. Everything in this row and the next two is clipped to this circle. | `primaryContainer` (#9EF2E4) |
+| Hills | Area below the curve: from (18, 58), cubic to (50, 54) with controls (30, 44) and (40, 44), cubic to (82, 50) with controls (60, 64) and (70, 66), then down to (82, 82), across to (18, 82) and closed | `tertiary` (#456179), the glucose graph's colour |
+| Curve | The same curve as the hills' top edge, line width 3.5, round ends | white |
+| Entry dots | Filled circles, radius 3.8, at (34.8, 47), (50, 54) and (65.3, 61.8) | white |
+
+**How the images are made** (no new tool or package):
+- The seed colour moves to one constant, `appSeedColor` in `lib/app_colors.dart`, used by both `app.dart` and the icon drawing. Changing the app's colours is then a one-line change, followed by redrawing the icon.
+- `tool/make_app_icon_test.dart` draws the icon with Flutter's own canvas (`dart:ui`) and writes every PNG listed in `ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json`, each drawn directly at its pixel size (size × scale), so small icons stay sharp. It is run by hand (§17.2), not by `flutter test`, because it lives outside `test/`. If Flutter refuses to run a file outside `test/`, stop and ask the owner.
+- `test/app_icon_test.dart` checks that every listed file exists at its pixel size, and that the 1024-pixel icon is fully opaque and uses the current theme colours (the background corner and the sky). So if the app's colours change and the icon is not redrawn, the tests fail.
+- The Windows preview keeps Flutter's icon.
 
 ---
 
@@ -971,6 +992,7 @@ app/                                   Flutter project [1]
   lib/
     main.dart                          opens the database, builds AppServices, shows the app [1]
     app.dart                           MaterialApp and theme; shows screens/app_shell.dart [1]
+    app_colors.dart                    appSeedColor, the one seed colour of the theme and the icon [21a]
     strings.dart                       ALL user-visible text, in English [1]
     services_scope.dart                AppServices + ServicesScope (§2.1) [4]
     models/                            plain Dart types not stored directly:
@@ -1018,9 +1040,12 @@ app/                                   Flutter project [1]
   test/                                mirrors lib/ (see §17.3 for which test covers which AC)
     test_support/                      fakes, in-memory database, fixed clock, §17.4 fixtures [3+]
     safety/forbidden_terms_test.dart   §17.5 [1]
+    app_icon_test.dart                 icon files and colours (§4.1) [21a]
     drift/app_database/                generated migration tests [7+]
   ios/Runner/Info.plist                Health usage description [2]
   ios/Runner/Runner.entitlements       HealthKit capability [2]
+  tool/make_app_icon_test.dart         draws the app icon PNGs, run by hand (§4.1) [21a]
+  ios/Runner/Assets.xcassets/AppIcon.appiconset/   icon PNGs [1, redrawn in 21a]
   windows/                             Windows preview (from flutter create) [1]
 .github/workflows/tests.yml            analyze + test on every push [1]
 .github/workflows/ios-build.yml        ad-hoc-signed .ipa on request [1]
@@ -1058,6 +1083,7 @@ All tests use **synthetic data only**, with fixed clocks and fixed time zones. N
 | Static checks | `flutter analyze` (must report no issues) |
 | All automated tests | `flutter test` |
 | One test file | `flutter test test/<path>_test.dart` |
+| Redraw the app icon (after changing `appSeedColor` or the drawing) | `flutter test tool/make_app_icon_test.dart` |
 | Optional Windows preview (owner, needs Visual Studio) | `flutter run -d windows` |
 | iOS build | Not possible on Windows. On GitHub: Actions → **iOS build** → **Run workflow**. |
 
@@ -1231,6 +1257,7 @@ The snapshot command works as written; the snapshots are in `drift_schemas/app_d
 | NFR-11 Zero cost | R-06 |
 | NFR-12 Small reviewable changes | One `/implement` step per commit (§18) |
 | NFR-13 English UI | R-07 |
+| NFR-14 App icon | `app_icon_test.dart` (U); the owner looks at the home screen |
 | SC-1 … SC-7 (SPEC §18) | MC-17 (final acceptance), backed by the criteria above |
 
 ### 17.4 Hand-calculated test data (fixtures)
@@ -1369,7 +1396,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
-**Progress (2026-12-15):** steps 0 – 21, including 14a, are done and committed, and their manual checks passed except MC-06's weekly re-sign. Steps 22 – 27 are not started. There are 29 steps: 0 – 27 plus 14a.
+**Progress (2026-12-15):** steps 0 – 21, including 14a, are done and committed, and their manual checks passed except MC-06's weekly re-sign. Steps 21a and 22 – 27 are not started. There are 30 steps: 0 – 27 plus 14a and 21a.
 
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).
@@ -1404,6 +1431,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 19 | Agent ⚠ | Glucose statistics in summaries. | AC-23.1 – 23.3 |
 | 20 | Agent → Owner | Reminders (v9): notifications adapter, reminder service (§8.4), Settings → Reminders, rescheduling at launch. **Then the owner** does MC-11, MC-12. | AC-27.1 – 27.8 · MC-11, MC-12 |
 | 21 | Agent | Welcome screen (disclaimer until "I understand", then the optional Apple Health offer ⚠), Settings → About. | AC-29.1 – 29.3 |
+| 21a | Agent → Owner | *Owner change:* the app icon (§4.1, SPEC §6.8): `app_colors.dart` (and `app.dart` using it), `tool/make_app_icon_test.dart`, the redrawn icon PNGs, `app_icon_test.dart`. No database change. **Then the owner** sees the new icon on the home screen at the next install. | NFR-14 |
 | 22 | Agent | *Should:* saved supplements (v10), list screen and picker in the supplement form. | AC-21.1 – 21.3 · MC-14 |
 | 23 | Agent ⚠ | *Should:* week/month glucose graphs (hourly points for drawing), open a day. | AC-09.1 – 09.3 |
 | 24 | Agent | *Could:* timeline type filter with the "Filter on" indicator. | AC-04.1 – 04.3 |
@@ -1431,4 +1459,4 @@ After each step, the owner checks the result against the step's criteria and man
 | Files and modules, tests, implementation order | §16, §17, §18 |
 | Pinned versions | §11.2 |
 | Every acceptance criterion | §17.3 |
-| NFR-01 – NFR-13 | §17.3 table of non-functional requirements |
+| NFR-01 – NFR-14 | §17.3 table of non-functional requirements |

@@ -126,6 +126,7 @@ There is one user per installation, with no login, accounts or sharing.
 6. Daily, weekly and monthly summaries.
 7. Basic water and meal-logging reminders.
 8. Persistent storage.
+9. Its own app icon (§6.8).
 
 ### 4.2 Non-goals (the MVP shall NOT)
 
@@ -304,6 +305,14 @@ These are weekly and monthly descriptive statistics only (see FR-44, FR-45). Day
 ### 6.7 Reminders
 
 These are local notifications scheduled on the phone. No server is involved, and they work with the app closed. Only two kinds exist: water and meal logging.
+
+### 6.8 App icon *(owner decision, 2026-12-20)*
+
+The app has its own icon instead of Flutter's placeholder logo. The design is the **"day window"**: a round window onto one day, inside a thin ring that stands for the day.
+- In the window: a light sky above darker hills. The edge of the hills is a smooth curve, like the glucose graph, with three white dots along it for logged entries.
+- **Colours come from the app's own colour scheme** (the main colour as the background, the glucose graph's colour for the hills, lighter tints for the sky and the ring), so a change of the app's colours changes the icon too.
+- It is readable at home-screen size, has no text, and has no medical symbols: no hearts, crosses, warning signs or red.
+- The exact drawing is in DESIGN §4.1.
 
 ---
 
@@ -563,6 +572,7 @@ Validation messages shall appear next to the field. The Save button shall not su
 | NFR-11 | Cost | The MVP shall cost nothing to build, run and install: no paid services, subscriptions, memberships or plans *(owner decision)*. | Owner review of every tool and service. |
 | NFR-12 | Maintainability | Source code and documentation shall be kept in the GitHub repository and built incrementally in small, reviewable changes. | Repository history. |
 | NFR-13 | Language | The UI shall be in English *(proposed — OQ-16)*. | Review. |
+| NFR-14 | Identity | The app shall show its own icon (§6.8) on the home screen, not the Flutter placeholder. | Automated check of the icon files; look at the home screen. |
 
 ## 15. Privacy and security considerations
 
