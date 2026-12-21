@@ -1284,6 +1284,103 @@ void main() {
       ]);
     });
 
+    // One piece holds these (invented values, as the label of a product).
+    const perPiece = {
+      Nutrient.magnesium: 42.0,
+      Nutrient.iron: 7.25,
+      Nutrient.vitaminC: 120.0,
+    };
+
+    Future<SupplementIntake> takeWithNutrients(AppServices services) =>
+        services.supplement.save(
+          enteredTime: DateTime.utc(2026, 3, 10, 8),
+          name: 'Test multivitamin',
+          amount: 2,
+          amountUnit: 'tablet',
+          nutrients: perPiece,
+        );
+
+    testWidgets('AC-21.8 the detail view of a supplement with micronutrient '
+        'values shows amount × value for each of them', (tester) async {
+      final services = testServices();
+      await takeWithNutrients(services);
+
+      await openDetail(tester, services);
+
+      expect(textsIn<EntryDetailScreen>(tester), [
+        'Date',
+        today,
+        'Time',
+        '08:00',
+        'Name',
+        'Test multivitamin',
+        'Amount',
+        '2 tablets',
+        'Nutrients counted',
+        'Magnesium',
+        '84.0 mg (2 × 42.0 mg)',
+        'Iron',
+        '14.5 mg (2 × 7.3 mg)',
+        'Vitamin C',
+        '240.0 mg (2 × 120.0 mg)',
+        'Edit',
+        'Delete',
+        'Supplement',
+      ]);
+    });
+
+    testWidgets('AC-21.8 changing or deleting the saved supplement it came '
+        'from does not change them', (tester) async {
+      final services = testServices();
+      final entry = await services.savedSupplement.save(
+        name: 'Test multivitamin',
+        amount: 1,
+        unit: 'tablet',
+        nutrients: perPiece,
+      );
+      await services.supplement.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 8),
+        name: entry.name,
+        amount: 2,
+        amountUnit: entry.defaultUnit,
+        nutrients: PieceNutrients.ofSaved(entry),
+      );
+      await services.savedSupplement.update(
+        entry.id,
+        name: 'Other supplement',
+        unit: 'capsule',
+        nutrients: {Nutrient.magnesium: 1},
+      );
+      await services.savedSupplement.delete(entry.id);
+
+      await openDetail(tester, services);
+
+      expect(inDetail('Test multivitamin'), findsOneWidget);
+      expect(inDetail('84.0 mg (2 × 42.0 mg)'), findsOneWidget);
+      expect(inDetail('14.5 mg (2 × 7.3 mg)'), findsOneWidget);
+      expect(inDetail('240.0 mg (2 × 120.0 mg)'), findsOneWidget);
+    });
+
+    testWidgets('AC-21.8 a changed amount changes what the detail view '
+        'shows, and a changed name removes the values', (tester) async {
+      final services = testServices();
+      await takeWithNutrients(services);
+      await openDetail(tester, services);
+
+      await press(tester, editButton);
+      await tester.enterText(field('Amount (optional)'), '3');
+      await press(tester, saveButton);
+      expect(inDetail('126.0 mg (3 × 42.0 mg)'), findsOneWidget);
+      expect(inDetail('84.0 mg (2 × 42.0 mg)'), findsNothing);
+
+      await press(tester, editButton);
+      await tester.enterText(field('Name'), 'Other supplement');
+      await press(tester, saveButton);
+      expect(inDetail('Other supplement'), findsOneWidget);
+      expect(inDetail('Nutrients counted'), findsNothing);
+      expect(inDetail('Magnesium'), findsNothing);
+    });
+
     testWidgets('AC-26.1 a supplement can be changed, and shows the new values '
         'everywhere', (tester) async {
       final services = testServices();

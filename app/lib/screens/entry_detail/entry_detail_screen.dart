@@ -305,6 +305,7 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
                     for (final (label, value) in fields) _Field(label, value),
                     if (item is MealTimelineItem)
                       ..._foods(item.entry.meal.name, item.foods),
+                    if (item is SupplementItem) ..._nutrients(item.intake),
                     if (notes != null) _Field(Strings.notesLabel, notes),
                     Padding(
                       padding: const EdgeInsets.all(16),
@@ -372,6 +373,24 @@ class _EntryDetailScreenState extends State<EntryDetailScreen> {
       child: MealTotalsList(foods),
     ),
   ];
+
+  /// What a supplement record counts towards the day's micronutrients: its
+  /// amount times the value of one piece, for each value it holds (AC-21.8). It
+  /// is a copy made when the record was saved, so it never changes with the
+  /// saved supplement it came from.
+  List<Widget> _nutrients(SupplementIntake intake) {
+    final amount = intake.amount;
+    final perPiece = PieceNutrients.ofIntake(intake);
+    if (amount == null || perPiece.isEmpty) return const [];
+    return [
+      const _Heading(Strings.supplementNutrientsTitle),
+      for (final MapEntry(key: nutrient, value: value) in perPiece.entries)
+        _Field(
+          Strings.nutrientNames[nutrient]!,
+          Strings.supplementNutrientLine(nutrient, amount, value),
+        ),
+    ];
+  }
 
   /// The record is kept, and the user is told (SPEC §10.2).
   Widget _failedMessage(BuildContext context) => Padding(

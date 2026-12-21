@@ -4102,6 +4102,170 @@ class $SupplementIntakesTable extends SupplementIntakes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fibreGMeta = const VerificationMeta('fibreG');
+  @override
+  late final GeneratedColumn<double> fibreG = GeneratedColumn<double>(
+    'fibre_g',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(fibreG).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sodiumMgMeta = const VerificationMeta(
+    'sodiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> sodiumMg = GeneratedColumn<double>(
+    'sodium_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(sodiumMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _potassiumMgMeta = const VerificationMeta(
+    'potassiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> potassiumMg = GeneratedColumn<double>(
+    'potassium_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(potassiumMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _calciumMgMeta = const VerificationMeta(
+    'calciumMg',
+  );
+  @override
+  late final GeneratedColumn<double> calciumMg = GeneratedColumn<double>(
+    'calcium_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(calciumMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _magnesiumMgMeta = const VerificationMeta(
+    'magnesiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> magnesiumMg = GeneratedColumn<double>(
+    'magnesium_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(magnesiumMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ironMgMeta = const VerificationMeta('ironMg');
+  @override
+  late final GeneratedColumn<double> ironMg = GeneratedColumn<double>(
+    'iron_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(ironMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminAUgMeta = const VerificationMeta(
+    'vitaminAUg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminAUg = GeneratedColumn<double>(
+    'vitamin_a_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminAUg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminCMgMeta = const VerificationMeta(
+    'vitaminCMg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminCMg = GeneratedColumn<double>(
+    'vitamin_c_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminCMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminDUgMeta = const VerificationMeta(
+    'vitaminDUg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminDUg = GeneratedColumn<double>(
+    'vitamin_d_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminDUg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminEMgMeta = const VerificationMeta(
+    'vitaminEMg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminEMg = GeneratedColumn<double>(
+    'vitamin_e_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminEMg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminKUgMeta = const VerificationMeta(
+    'vitaminKUg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminKUg = GeneratedColumn<double>(
+    'vitamin_k_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminKUg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminB6MgMeta = const VerificationMeta(
+    'vitaminB6Mg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminB6Mg = GeneratedColumn<double>(
+    'vitamin_b6_mg',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminB6Mg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitaminB12UgMeta = const VerificationMeta(
+    'vitaminB12Ug',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminB12Ug = GeneratedColumn<double>(
+    'vitamin_b12_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(vitaminB12Ug).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _folateUgMeta = const VerificationMeta(
+    'folateUg',
+  );
+  @override
+  late final GeneratedColumn<double> folateUg = GeneratedColumn<double>(
+    'folate_ug',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(folateUg).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4116,6 +4280,20 @@ class $SupplementIntakesTable extends SupplementIntakes
     name,
     amount,
     amountUnit,
+    fibreG,
+    sodiumMg,
+    potassiumMg,
+    calciumMg,
+    magnesiumMg,
+    ironMg,
+    vitaminAUg,
+    vitaminCMg,
+    vitaminDUg,
+    vitaminEMg,
+    vitaminKUg,
+    vitaminB6Mg,
+    vitaminB12Ug,
+    folateUg,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4228,6 +4406,117 @@ class $SupplementIntakesTable extends SupplementIntakes
         amountUnit.isAcceptableOrUnknown(data['amount_unit']!, _amountUnitMeta),
       );
     }
+    if (data.containsKey('fibre_g')) {
+      context.handle(
+        _fibreGMeta,
+        fibreG.isAcceptableOrUnknown(data['fibre_g']!, _fibreGMeta),
+      );
+    }
+    if (data.containsKey('sodium_mg')) {
+      context.handle(
+        _sodiumMgMeta,
+        sodiumMg.isAcceptableOrUnknown(data['sodium_mg']!, _sodiumMgMeta),
+      );
+    }
+    if (data.containsKey('potassium_mg')) {
+      context.handle(
+        _potassiumMgMeta,
+        potassiumMg.isAcceptableOrUnknown(
+          data['potassium_mg']!,
+          _potassiumMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('calcium_mg')) {
+      context.handle(
+        _calciumMgMeta,
+        calciumMg.isAcceptableOrUnknown(data['calcium_mg']!, _calciumMgMeta),
+      );
+    }
+    if (data.containsKey('magnesium_mg')) {
+      context.handle(
+        _magnesiumMgMeta,
+        magnesiumMg.isAcceptableOrUnknown(
+          data['magnesium_mg']!,
+          _magnesiumMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('iron_mg')) {
+      context.handle(
+        _ironMgMeta,
+        ironMg.isAcceptableOrUnknown(data['iron_mg']!, _ironMgMeta),
+      );
+    }
+    if (data.containsKey('vitamin_a_ug')) {
+      context.handle(
+        _vitaminAUgMeta,
+        vitaminAUg.isAcceptableOrUnknown(
+          data['vitamin_a_ug']!,
+          _vitaminAUgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_c_mg')) {
+      context.handle(
+        _vitaminCMgMeta,
+        vitaminCMg.isAcceptableOrUnknown(
+          data['vitamin_c_mg']!,
+          _vitaminCMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_d_ug')) {
+      context.handle(
+        _vitaminDUgMeta,
+        vitaminDUg.isAcceptableOrUnknown(
+          data['vitamin_d_ug']!,
+          _vitaminDUgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_e_mg')) {
+      context.handle(
+        _vitaminEMgMeta,
+        vitaminEMg.isAcceptableOrUnknown(
+          data['vitamin_e_mg']!,
+          _vitaminEMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_k_ug')) {
+      context.handle(
+        _vitaminKUgMeta,
+        vitaminKUg.isAcceptableOrUnknown(
+          data['vitamin_k_ug']!,
+          _vitaminKUgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_b6_mg')) {
+      context.handle(
+        _vitaminB6MgMeta,
+        vitaminB6Mg.isAcceptableOrUnknown(
+          data['vitamin_b6_mg']!,
+          _vitaminB6MgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_b12_ug')) {
+      context.handle(
+        _vitaminB12UgMeta,
+        vitaminB12Ug.isAcceptableOrUnknown(
+          data['vitamin_b12_ug']!,
+          _vitaminB12UgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('folate_ug')) {
+      context.handle(
+        _folateUgMeta,
+        folateUg.isAcceptableOrUnknown(data['folate_ug']!, _folateUgMeta),
+      );
+    }
     return context;
   }
 
@@ -4285,6 +4574,62 @@ class $SupplementIntakesTable extends SupplementIntakes
         DriftSqlType.string,
         data['${effectivePrefix}amount_unit'],
       ),
+      fibreG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fibre_g'],
+      ),
+      sodiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sodium_mg'],
+      ),
+      potassiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}potassium_mg'],
+      ),
+      calciumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}calcium_mg'],
+      ),
+      magnesiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}magnesium_mg'],
+      ),
+      ironMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}iron_mg'],
+      ),
+      vitaminAUg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_a_ug'],
+      ),
+      vitaminCMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_c_mg'],
+      ),
+      vitaminDUg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_d_ug'],
+      ),
+      vitaminEMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_e_mg'],
+      ),
+      vitaminKUg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_k_ug'],
+      ),
+      vitaminB6Mg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_b6_mg'],
+      ),
+      vitaminB12Ug: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_b12_ug'],
+      ),
+      folateUg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}folate_ug'],
+      ),
     );
   }
 
@@ -4319,6 +4664,20 @@ class SupplementIntake extends DataClass
   /// 0 or more, or nothing if the user gave no amount.
   final double? amount;
   final String? amountUnit;
+  final double? fibreG;
+  final double? sodiumMg;
+  final double? potassiumMg;
+  final double? calciumMg;
+  final double? magnesiumMg;
+  final double? ironMg;
+  final double? vitaminAUg;
+  final double? vitaminCMg;
+  final double? vitaminDUg;
+  final double? vitaminEMg;
+  final double? vitaminKUg;
+  final double? vitaminB6Mg;
+  final double? vitaminB12Ug;
+  final double? folateUg;
   const SupplementIntake({
     required this.id,
     required this.occurredAtUtc,
@@ -4332,6 +4691,20 @@ class SupplementIntake extends DataClass
     required this.name,
     this.amount,
     this.amountUnit,
+    this.fibreG,
+    this.sodiumMg,
+    this.potassiumMg,
+    this.calciumMg,
+    this.magnesiumMg,
+    this.ironMg,
+    this.vitaminAUg,
+    this.vitaminCMg,
+    this.vitaminDUg,
+    this.vitaminEMg,
+    this.vitaminKUg,
+    this.vitaminB6Mg,
+    this.vitaminB12Ug,
+    this.folateUg,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4353,6 +4726,48 @@ class SupplementIntake extends DataClass
     }
     if (!nullToAbsent || amountUnit != null) {
       map['amount_unit'] = Variable<String>(amountUnit);
+    }
+    if (!nullToAbsent || fibreG != null) {
+      map['fibre_g'] = Variable<double>(fibreG);
+    }
+    if (!nullToAbsent || sodiumMg != null) {
+      map['sodium_mg'] = Variable<double>(sodiumMg);
+    }
+    if (!nullToAbsent || potassiumMg != null) {
+      map['potassium_mg'] = Variable<double>(potassiumMg);
+    }
+    if (!nullToAbsent || calciumMg != null) {
+      map['calcium_mg'] = Variable<double>(calciumMg);
+    }
+    if (!nullToAbsent || magnesiumMg != null) {
+      map['magnesium_mg'] = Variable<double>(magnesiumMg);
+    }
+    if (!nullToAbsent || ironMg != null) {
+      map['iron_mg'] = Variable<double>(ironMg);
+    }
+    if (!nullToAbsent || vitaminAUg != null) {
+      map['vitamin_a_ug'] = Variable<double>(vitaminAUg);
+    }
+    if (!nullToAbsent || vitaminCMg != null) {
+      map['vitamin_c_mg'] = Variable<double>(vitaminCMg);
+    }
+    if (!nullToAbsent || vitaminDUg != null) {
+      map['vitamin_d_ug'] = Variable<double>(vitaminDUg);
+    }
+    if (!nullToAbsent || vitaminEMg != null) {
+      map['vitamin_e_mg'] = Variable<double>(vitaminEMg);
+    }
+    if (!nullToAbsent || vitaminKUg != null) {
+      map['vitamin_k_ug'] = Variable<double>(vitaminKUg);
+    }
+    if (!nullToAbsent || vitaminB6Mg != null) {
+      map['vitamin_b6_mg'] = Variable<double>(vitaminB6Mg);
+    }
+    if (!nullToAbsent || vitaminB12Ug != null) {
+      map['vitamin_b12_ug'] = Variable<double>(vitaminB12Ug);
+    }
+    if (!nullToAbsent || folateUg != null) {
+      map['folate_ug'] = Variable<double>(folateUg);
     }
     return map;
   }
@@ -4377,6 +4792,48 @@ class SupplementIntake extends DataClass
       amountUnit: amountUnit == null && nullToAbsent
           ? const Value.absent()
           : Value(amountUnit),
+      fibreG: fibreG == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fibreG),
+      sodiumMg: sodiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sodiumMg),
+      potassiumMg: potassiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(potassiumMg),
+      calciumMg: calciumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(calciumMg),
+      magnesiumMg: magnesiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(magnesiumMg),
+      ironMg: ironMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ironMg),
+      vitaminAUg: vitaminAUg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminAUg),
+      vitaminCMg: vitaminCMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminCMg),
+      vitaminDUg: vitaminDUg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminDUg),
+      vitaminEMg: vitaminEMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminEMg),
+      vitaminKUg: vitaminKUg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminKUg),
+      vitaminB6Mg: vitaminB6Mg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminB6Mg),
+      vitaminB12Ug: vitaminB12Ug == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminB12Ug),
+      folateUg: folateUg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folateUg),
     );
   }
 
@@ -4398,6 +4855,20 @@ class SupplementIntake extends DataClass
       name: serializer.fromJson<String>(json['name']),
       amount: serializer.fromJson<double?>(json['amount']),
       amountUnit: serializer.fromJson<String?>(json['amountUnit']),
+      fibreG: serializer.fromJson<double?>(json['fibreG']),
+      sodiumMg: serializer.fromJson<double?>(json['sodiumMg']),
+      potassiumMg: serializer.fromJson<double?>(json['potassiumMg']),
+      calciumMg: serializer.fromJson<double?>(json['calciumMg']),
+      magnesiumMg: serializer.fromJson<double?>(json['magnesiumMg']),
+      ironMg: serializer.fromJson<double?>(json['ironMg']),
+      vitaminAUg: serializer.fromJson<double?>(json['vitaminAUg']),
+      vitaminCMg: serializer.fromJson<double?>(json['vitaminCMg']),
+      vitaminDUg: serializer.fromJson<double?>(json['vitaminDUg']),
+      vitaminEMg: serializer.fromJson<double?>(json['vitaminEMg']),
+      vitaminKUg: serializer.fromJson<double?>(json['vitaminKUg']),
+      vitaminB6Mg: serializer.fromJson<double?>(json['vitaminB6Mg']),
+      vitaminB12Ug: serializer.fromJson<double?>(json['vitaminB12Ug']),
+      folateUg: serializer.fromJson<double?>(json['folateUg']),
     );
   }
   @override
@@ -4416,6 +4887,20 @@ class SupplementIntake extends DataClass
       'name': serializer.toJson<String>(name),
       'amount': serializer.toJson<double?>(amount),
       'amountUnit': serializer.toJson<String?>(amountUnit),
+      'fibreG': serializer.toJson<double?>(fibreG),
+      'sodiumMg': serializer.toJson<double?>(sodiumMg),
+      'potassiumMg': serializer.toJson<double?>(potassiumMg),
+      'calciumMg': serializer.toJson<double?>(calciumMg),
+      'magnesiumMg': serializer.toJson<double?>(magnesiumMg),
+      'ironMg': serializer.toJson<double?>(ironMg),
+      'vitaminAUg': serializer.toJson<double?>(vitaminAUg),
+      'vitaminCMg': serializer.toJson<double?>(vitaminCMg),
+      'vitaminDUg': serializer.toJson<double?>(vitaminDUg),
+      'vitaminEMg': serializer.toJson<double?>(vitaminEMg),
+      'vitaminKUg': serializer.toJson<double?>(vitaminKUg),
+      'vitaminB6Mg': serializer.toJson<double?>(vitaminB6Mg),
+      'vitaminB12Ug': serializer.toJson<double?>(vitaminB12Ug),
+      'folateUg': serializer.toJson<double?>(folateUg),
     };
   }
 
@@ -4432,6 +4917,20 @@ class SupplementIntake extends DataClass
     String? name,
     Value<double?> amount = const Value.absent(),
     Value<String?> amountUnit = const Value.absent(),
+    Value<double?> fibreG = const Value.absent(),
+    Value<double?> sodiumMg = const Value.absent(),
+    Value<double?> potassiumMg = const Value.absent(),
+    Value<double?> calciumMg = const Value.absent(),
+    Value<double?> magnesiumMg = const Value.absent(),
+    Value<double?> ironMg = const Value.absent(),
+    Value<double?> vitaminAUg = const Value.absent(),
+    Value<double?> vitaminCMg = const Value.absent(),
+    Value<double?> vitaminDUg = const Value.absent(),
+    Value<double?> vitaminEMg = const Value.absent(),
+    Value<double?> vitaminKUg = const Value.absent(),
+    Value<double?> vitaminB6Mg = const Value.absent(),
+    Value<double?> vitaminB12Ug = const Value.absent(),
+    Value<double?> folateUg = const Value.absent(),
   }) => SupplementIntake(
     id: id ?? this.id,
     occurredAtUtc: occurredAtUtc ?? this.occurredAtUtc,
@@ -4445,6 +4944,20 @@ class SupplementIntake extends DataClass
     name: name ?? this.name,
     amount: amount.present ? amount.value : this.amount,
     amountUnit: amountUnit.present ? amountUnit.value : this.amountUnit,
+    fibreG: fibreG.present ? fibreG.value : this.fibreG,
+    sodiumMg: sodiumMg.present ? sodiumMg.value : this.sodiumMg,
+    potassiumMg: potassiumMg.present ? potassiumMg.value : this.potassiumMg,
+    calciumMg: calciumMg.present ? calciumMg.value : this.calciumMg,
+    magnesiumMg: magnesiumMg.present ? magnesiumMg.value : this.magnesiumMg,
+    ironMg: ironMg.present ? ironMg.value : this.ironMg,
+    vitaminAUg: vitaminAUg.present ? vitaminAUg.value : this.vitaminAUg,
+    vitaminCMg: vitaminCMg.present ? vitaminCMg.value : this.vitaminCMg,
+    vitaminDUg: vitaminDUg.present ? vitaminDUg.value : this.vitaminDUg,
+    vitaminEMg: vitaminEMg.present ? vitaminEMg.value : this.vitaminEMg,
+    vitaminKUg: vitaminKUg.present ? vitaminKUg.value : this.vitaminKUg,
+    vitaminB6Mg: vitaminB6Mg.present ? vitaminB6Mg.value : this.vitaminB6Mg,
+    vitaminB12Ug: vitaminB12Ug.present ? vitaminB12Ug.value : this.vitaminB12Ug,
+    folateUg: folateUg.present ? folateUg.value : this.folateUg,
   );
   SupplementIntake copyWithCompanion(SupplementIntakesCompanion data) {
     return SupplementIntake(
@@ -4470,6 +4983,38 @@ class SupplementIntake extends DataClass
       amountUnit: data.amountUnit.present
           ? data.amountUnit.value
           : this.amountUnit,
+      fibreG: data.fibreG.present ? data.fibreG.value : this.fibreG,
+      sodiumMg: data.sodiumMg.present ? data.sodiumMg.value : this.sodiumMg,
+      potassiumMg: data.potassiumMg.present
+          ? data.potassiumMg.value
+          : this.potassiumMg,
+      calciumMg: data.calciumMg.present ? data.calciumMg.value : this.calciumMg,
+      magnesiumMg: data.magnesiumMg.present
+          ? data.magnesiumMg.value
+          : this.magnesiumMg,
+      ironMg: data.ironMg.present ? data.ironMg.value : this.ironMg,
+      vitaminAUg: data.vitaminAUg.present
+          ? data.vitaminAUg.value
+          : this.vitaminAUg,
+      vitaminCMg: data.vitaminCMg.present
+          ? data.vitaminCMg.value
+          : this.vitaminCMg,
+      vitaminDUg: data.vitaminDUg.present
+          ? data.vitaminDUg.value
+          : this.vitaminDUg,
+      vitaminEMg: data.vitaminEMg.present
+          ? data.vitaminEMg.value
+          : this.vitaminEMg,
+      vitaminKUg: data.vitaminKUg.present
+          ? data.vitaminKUg.value
+          : this.vitaminKUg,
+      vitaminB6Mg: data.vitaminB6Mg.present
+          ? data.vitaminB6Mg.value
+          : this.vitaminB6Mg,
+      vitaminB12Ug: data.vitaminB12Ug.present
+          ? data.vitaminB12Ug.value
+          : this.vitaminB12Ug,
+      folateUg: data.folateUg.present ? data.folateUg.value : this.folateUg,
     );
   }
 
@@ -4487,13 +5032,27 @@ class SupplementIntake extends DataClass
           ..write('notes: $notes, ')
           ..write('name: $name, ')
           ..write('amount: $amount, ')
-          ..write('amountUnit: $amountUnit')
+          ..write('amountUnit: $amountUnit, ')
+          ..write('fibreG: $fibreG, ')
+          ..write('sodiumMg: $sodiumMg, ')
+          ..write('potassiumMg: $potassiumMg, ')
+          ..write('calciumMg: $calciumMg, ')
+          ..write('magnesiumMg: $magnesiumMg, ')
+          ..write('ironMg: $ironMg, ')
+          ..write('vitaminAUg: $vitaminAUg, ')
+          ..write('vitaminCMg: $vitaminCMg, ')
+          ..write('vitaminDUg: $vitaminDUg, ')
+          ..write('vitaminEMg: $vitaminEMg, ')
+          ..write('vitaminKUg: $vitaminKUg, ')
+          ..write('vitaminB6Mg: $vitaminB6Mg, ')
+          ..write('vitaminB12Ug: $vitaminB12Ug, ')
+          ..write('folateUg: $folateUg')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     occurredAtUtc,
     utcOffsetMin,
@@ -4506,7 +5065,21 @@ class SupplementIntake extends DataClass
     name,
     amount,
     amountUnit,
-  );
+    fibreG,
+    sodiumMg,
+    potassiumMg,
+    calciumMg,
+    magnesiumMg,
+    ironMg,
+    vitaminAUg,
+    vitaminCMg,
+    vitaminDUg,
+    vitaminEMg,
+    vitaminKUg,
+    vitaminB6Mg,
+    vitaminB12Ug,
+    folateUg,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4522,7 +5095,21 @@ class SupplementIntake extends DataClass
           other.notes == this.notes &&
           other.name == this.name &&
           other.amount == this.amount &&
-          other.amountUnit == this.amountUnit);
+          other.amountUnit == this.amountUnit &&
+          other.fibreG == this.fibreG &&
+          other.sodiumMg == this.sodiumMg &&
+          other.potassiumMg == this.potassiumMg &&
+          other.calciumMg == this.calciumMg &&
+          other.magnesiumMg == this.magnesiumMg &&
+          other.ironMg == this.ironMg &&
+          other.vitaminAUg == this.vitaminAUg &&
+          other.vitaminCMg == this.vitaminCMg &&
+          other.vitaminDUg == this.vitaminDUg &&
+          other.vitaminEMg == this.vitaminEMg &&
+          other.vitaminKUg == this.vitaminKUg &&
+          other.vitaminB6Mg == this.vitaminB6Mg &&
+          other.vitaminB12Ug == this.vitaminB12Ug &&
+          other.folateUg == this.folateUg);
 }
 
 class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
@@ -4538,6 +5125,20 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
   final Value<String> name;
   final Value<double?> amount;
   final Value<String?> amountUnit;
+  final Value<double?> fibreG;
+  final Value<double?> sodiumMg;
+  final Value<double?> potassiumMg;
+  final Value<double?> calciumMg;
+  final Value<double?> magnesiumMg;
+  final Value<double?> ironMg;
+  final Value<double?> vitaminAUg;
+  final Value<double?> vitaminCMg;
+  final Value<double?> vitaminDUg;
+  final Value<double?> vitaminEMg;
+  final Value<double?> vitaminKUg;
+  final Value<double?> vitaminB6Mg;
+  final Value<double?> vitaminB12Ug;
+  final Value<double?> folateUg;
   final Value<int> rowid;
   const SupplementIntakesCompanion({
     this.id = const Value.absent(),
@@ -4552,6 +5153,20 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
     this.name = const Value.absent(),
     this.amount = const Value.absent(),
     this.amountUnit = const Value.absent(),
+    this.fibreG = const Value.absent(),
+    this.sodiumMg = const Value.absent(),
+    this.potassiumMg = const Value.absent(),
+    this.calciumMg = const Value.absent(),
+    this.magnesiumMg = const Value.absent(),
+    this.ironMg = const Value.absent(),
+    this.vitaminAUg = const Value.absent(),
+    this.vitaminCMg = const Value.absent(),
+    this.vitaminDUg = const Value.absent(),
+    this.vitaminEMg = const Value.absent(),
+    this.vitaminKUg = const Value.absent(),
+    this.vitaminB6Mg = const Value.absent(),
+    this.vitaminB12Ug = const Value.absent(),
+    this.folateUg = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SupplementIntakesCompanion.insert({
@@ -4567,6 +5182,20 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
     required String name,
     this.amount = const Value.absent(),
     this.amountUnit = const Value.absent(),
+    this.fibreG = const Value.absent(),
+    this.sodiumMg = const Value.absent(),
+    this.potassiumMg = const Value.absent(),
+    this.calciumMg = const Value.absent(),
+    this.magnesiumMg = const Value.absent(),
+    this.ironMg = const Value.absent(),
+    this.vitaminAUg = const Value.absent(),
+    this.vitaminCMg = const Value.absent(),
+    this.vitaminDUg = const Value.absent(),
+    this.vitaminEMg = const Value.absent(),
+    this.vitaminKUg = const Value.absent(),
+    this.vitaminB6Mg = const Value.absent(),
+    this.vitaminB12Ug = const Value.absent(),
+    this.folateUg = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        occurredAtUtc = Value(occurredAtUtc),
@@ -4590,6 +5219,20 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
     Expression<String>? name,
     Expression<double>? amount,
     Expression<String>? amountUnit,
+    Expression<double>? fibreG,
+    Expression<double>? sodiumMg,
+    Expression<double>? potassiumMg,
+    Expression<double>? calciumMg,
+    Expression<double>? magnesiumMg,
+    Expression<double>? ironMg,
+    Expression<double>? vitaminAUg,
+    Expression<double>? vitaminCMg,
+    Expression<double>? vitaminDUg,
+    Expression<double>? vitaminEMg,
+    Expression<double>? vitaminKUg,
+    Expression<double>? vitaminB6Mg,
+    Expression<double>? vitaminB12Ug,
+    Expression<double>? folateUg,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4605,6 +5248,20 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
       if (name != null) 'name': name,
       if (amount != null) 'amount': amount,
       if (amountUnit != null) 'amount_unit': amountUnit,
+      if (fibreG != null) 'fibre_g': fibreG,
+      if (sodiumMg != null) 'sodium_mg': sodiumMg,
+      if (potassiumMg != null) 'potassium_mg': potassiumMg,
+      if (calciumMg != null) 'calcium_mg': calciumMg,
+      if (magnesiumMg != null) 'magnesium_mg': magnesiumMg,
+      if (ironMg != null) 'iron_mg': ironMg,
+      if (vitaminAUg != null) 'vitamin_a_ug': vitaminAUg,
+      if (vitaminCMg != null) 'vitamin_c_mg': vitaminCMg,
+      if (vitaminDUg != null) 'vitamin_d_ug': vitaminDUg,
+      if (vitaminEMg != null) 'vitamin_e_mg': vitaminEMg,
+      if (vitaminKUg != null) 'vitamin_k_ug': vitaminKUg,
+      if (vitaminB6Mg != null) 'vitamin_b6_mg': vitaminB6Mg,
+      if (vitaminB12Ug != null) 'vitamin_b12_ug': vitaminB12Ug,
+      if (folateUg != null) 'folate_ug': folateUg,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4622,6 +5279,20 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
     Value<String>? name,
     Value<double?>? amount,
     Value<String?>? amountUnit,
+    Value<double?>? fibreG,
+    Value<double?>? sodiumMg,
+    Value<double?>? potassiumMg,
+    Value<double?>? calciumMg,
+    Value<double?>? magnesiumMg,
+    Value<double?>? ironMg,
+    Value<double?>? vitaminAUg,
+    Value<double?>? vitaminCMg,
+    Value<double?>? vitaminDUg,
+    Value<double?>? vitaminEMg,
+    Value<double?>? vitaminKUg,
+    Value<double?>? vitaminB6Mg,
+    Value<double?>? vitaminB12Ug,
+    Value<double?>? folateUg,
     Value<int>? rowid,
   }) {
     return SupplementIntakesCompanion(
@@ -4637,6 +5308,20 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
       name: name ?? this.name,
       amount: amount ?? this.amount,
       amountUnit: amountUnit ?? this.amountUnit,
+      fibreG: fibreG ?? this.fibreG,
+      sodiumMg: sodiumMg ?? this.sodiumMg,
+      potassiumMg: potassiumMg ?? this.potassiumMg,
+      calciumMg: calciumMg ?? this.calciumMg,
+      magnesiumMg: magnesiumMg ?? this.magnesiumMg,
+      ironMg: ironMg ?? this.ironMg,
+      vitaminAUg: vitaminAUg ?? this.vitaminAUg,
+      vitaminCMg: vitaminCMg ?? this.vitaminCMg,
+      vitaminDUg: vitaminDUg ?? this.vitaminDUg,
+      vitaminEMg: vitaminEMg ?? this.vitaminEMg,
+      vitaminKUg: vitaminKUg ?? this.vitaminKUg,
+      vitaminB6Mg: vitaminB6Mg ?? this.vitaminB6Mg,
+      vitaminB12Ug: vitaminB12Ug ?? this.vitaminB12Ug,
+      folateUg: folateUg ?? this.folateUg,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4680,6 +5365,48 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
     if (amountUnit.present) {
       map['amount_unit'] = Variable<String>(amountUnit.value);
     }
+    if (fibreG.present) {
+      map['fibre_g'] = Variable<double>(fibreG.value);
+    }
+    if (sodiumMg.present) {
+      map['sodium_mg'] = Variable<double>(sodiumMg.value);
+    }
+    if (potassiumMg.present) {
+      map['potassium_mg'] = Variable<double>(potassiumMg.value);
+    }
+    if (calciumMg.present) {
+      map['calcium_mg'] = Variable<double>(calciumMg.value);
+    }
+    if (magnesiumMg.present) {
+      map['magnesium_mg'] = Variable<double>(magnesiumMg.value);
+    }
+    if (ironMg.present) {
+      map['iron_mg'] = Variable<double>(ironMg.value);
+    }
+    if (vitaminAUg.present) {
+      map['vitamin_a_ug'] = Variable<double>(vitaminAUg.value);
+    }
+    if (vitaminCMg.present) {
+      map['vitamin_c_mg'] = Variable<double>(vitaminCMg.value);
+    }
+    if (vitaminDUg.present) {
+      map['vitamin_d_ug'] = Variable<double>(vitaminDUg.value);
+    }
+    if (vitaminEMg.present) {
+      map['vitamin_e_mg'] = Variable<double>(vitaminEMg.value);
+    }
+    if (vitaminKUg.present) {
+      map['vitamin_k_ug'] = Variable<double>(vitaminKUg.value);
+    }
+    if (vitaminB6Mg.present) {
+      map['vitamin_b6_mg'] = Variable<double>(vitaminB6Mg.value);
+    }
+    if (vitaminB12Ug.present) {
+      map['vitamin_b12_ug'] = Variable<double>(vitaminB12Ug.value);
+    }
+    if (folateUg.present) {
+      map['folate_ug'] = Variable<double>(folateUg.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4701,6 +5428,20 @@ class SupplementIntakesCompanion extends UpdateCompanion<SupplementIntake> {
           ..write('name: $name, ')
           ..write('amount: $amount, ')
           ..write('amountUnit: $amountUnit, ')
+          ..write('fibreG: $fibreG, ')
+          ..write('sodiumMg: $sodiumMg, ')
+          ..write('potassiumMg: $potassiumMg, ')
+          ..write('calciumMg: $calciumMg, ')
+          ..write('magnesiumMg: $magnesiumMg, ')
+          ..write('ironMg: $ironMg, ')
+          ..write('vitaminAUg: $vitaminAUg, ')
+          ..write('vitaminCMg: $vitaminCMg, ')
+          ..write('vitaminDUg: $vitaminDUg, ')
+          ..write('vitaminEMg: $vitaminEMg, ')
+          ..write('vitaminKUg: $vitaminKUg, ')
+          ..write('vitaminB6Mg: $vitaminB6Mg, ')
+          ..write('vitaminB12Ug: $vitaminB12Ug, ')
+          ..write('folateUg: $folateUg, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -13947,6 +14688,20 @@ typedef $$SupplementIntakesTableCreateCompanionBuilder =
       required String name,
       Value<double?> amount,
       Value<String?> amountUnit,
+      Value<double?> fibreG,
+      Value<double?> sodiumMg,
+      Value<double?> potassiumMg,
+      Value<double?> calciumMg,
+      Value<double?> magnesiumMg,
+      Value<double?> ironMg,
+      Value<double?> vitaminAUg,
+      Value<double?> vitaminCMg,
+      Value<double?> vitaminDUg,
+      Value<double?> vitaminEMg,
+      Value<double?> vitaminKUg,
+      Value<double?> vitaminB6Mg,
+      Value<double?> vitaminB12Ug,
+      Value<double?> folateUg,
       Value<int> rowid,
     });
 typedef $$SupplementIntakesTableUpdateCompanionBuilder =
@@ -13963,6 +14718,20 @@ typedef $$SupplementIntakesTableUpdateCompanionBuilder =
       Value<String> name,
       Value<double?> amount,
       Value<String?> amountUnit,
+      Value<double?> fibreG,
+      Value<double?> sodiumMg,
+      Value<double?> potassiumMg,
+      Value<double?> calciumMg,
+      Value<double?> magnesiumMg,
+      Value<double?> ironMg,
+      Value<double?> vitaminAUg,
+      Value<double?> vitaminCMg,
+      Value<double?> vitaminDUg,
+      Value<double?> vitaminEMg,
+      Value<double?> vitaminKUg,
+      Value<double?> vitaminB6Mg,
+      Value<double?> vitaminB12Ug,
+      Value<double?> folateUg,
       Value<int> rowid,
     });
 
@@ -14032,6 +14801,76 @@ class $$SupplementIntakesTableFilterComposer
 
   ColumnFilters<String> get amountUnit => $composableBuilder(
     column: $table.amountUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fibreG => $composableBuilder(
+    column: $table.fibreG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sodiumMg => $composableBuilder(
+    column: $table.sodiumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get calciumMg => $composableBuilder(
+    column: $table.calciumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ironMg => $composableBuilder(
+    column: $table.ironMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminAUg => $composableBuilder(
+    column: $table.vitaminAUg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminCMg => $composableBuilder(
+    column: $table.vitaminCMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminDUg => $composableBuilder(
+    column: $table.vitaminDUg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminEMg => $composableBuilder(
+    column: $table.vitaminEMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminKUg => $composableBuilder(
+    column: $table.vitaminKUg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminB6Mg => $composableBuilder(
+    column: $table.vitaminB6Mg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminB12Ug => $composableBuilder(
+    column: $table.vitaminB12Ug,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get folateUg => $composableBuilder(
+    column: $table.folateUg,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -14104,6 +14943,76 @@ class $$SupplementIntakesTableOrderingComposer
     column: $table.amountUnit,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get fibreG => $composableBuilder(
+    column: $table.fibreG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sodiumMg => $composableBuilder(
+    column: $table.sodiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get calciumMg => $composableBuilder(
+    column: $table.calciumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ironMg => $composableBuilder(
+    column: $table.ironMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminAUg => $composableBuilder(
+    column: $table.vitaminAUg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminCMg => $composableBuilder(
+    column: $table.vitaminCMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminDUg => $composableBuilder(
+    column: $table.vitaminDUg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminEMg => $composableBuilder(
+    column: $table.vitaminEMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminKUg => $composableBuilder(
+    column: $table.vitaminKUg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminB6Mg => $composableBuilder(
+    column: $table.vitaminB6Mg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminB12Ug => $composableBuilder(
+    column: $table.vitaminB12Ug,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get folateUg => $composableBuilder(
+    column: $table.folateUg,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SupplementIntakesTableAnnotationComposer
@@ -14160,6 +15069,66 @@ class $$SupplementIntakesTableAnnotationComposer
     column: $table.amountUnit,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get fibreG =>
+      $composableBuilder(column: $table.fibreG, builder: (column) => column);
+
+  GeneratedColumn<double> get sodiumMg =>
+      $composableBuilder(column: $table.sodiumMg, builder: (column) => column);
+
+  GeneratedColumn<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get calciumMg =>
+      $composableBuilder(column: $table.calciumMg, builder: (column) => column);
+
+  GeneratedColumn<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get ironMg =>
+      $composableBuilder(column: $table.ironMg, builder: (column) => column);
+
+  GeneratedColumn<double> get vitaminAUg => $composableBuilder(
+    column: $table.vitaminAUg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminCMg => $composableBuilder(
+    column: $table.vitaminCMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminDUg => $composableBuilder(
+    column: $table.vitaminDUg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminEMg => $composableBuilder(
+    column: $table.vitaminEMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminKUg => $composableBuilder(
+    column: $table.vitaminKUg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminB6Mg => $composableBuilder(
+    column: $table.vitaminB6Mg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminB12Ug => $composableBuilder(
+    column: $table.vitaminB12Ug,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get folateUg =>
+      $composableBuilder(column: $table.folateUg, builder: (column) => column);
 }
 
 class $$SupplementIntakesTableTableManager
@@ -14214,6 +15183,20 @@ class $$SupplementIntakesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<double?> amount = const Value.absent(),
                 Value<String?> amountUnit = const Value.absent(),
+                Value<double?> fibreG = const Value.absent(),
+                Value<double?> sodiumMg = const Value.absent(),
+                Value<double?> potassiumMg = const Value.absent(),
+                Value<double?> calciumMg = const Value.absent(),
+                Value<double?> magnesiumMg = const Value.absent(),
+                Value<double?> ironMg = const Value.absent(),
+                Value<double?> vitaminAUg = const Value.absent(),
+                Value<double?> vitaminCMg = const Value.absent(),
+                Value<double?> vitaminDUg = const Value.absent(),
+                Value<double?> vitaminEMg = const Value.absent(),
+                Value<double?> vitaminKUg = const Value.absent(),
+                Value<double?> vitaminB6Mg = const Value.absent(),
+                Value<double?> vitaminB12Ug = const Value.absent(),
+                Value<double?> folateUg = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SupplementIntakesCompanion(
                 id: id,
@@ -14228,6 +15211,20 @@ class $$SupplementIntakesTableTableManager
                 name: name,
                 amount: amount,
                 amountUnit: amountUnit,
+                fibreG: fibreG,
+                sodiumMg: sodiumMg,
+                potassiumMg: potassiumMg,
+                calciumMg: calciumMg,
+                magnesiumMg: magnesiumMg,
+                ironMg: ironMg,
+                vitaminAUg: vitaminAUg,
+                vitaminCMg: vitaminCMg,
+                vitaminDUg: vitaminDUg,
+                vitaminEMg: vitaminEMg,
+                vitaminKUg: vitaminKUg,
+                vitaminB6Mg: vitaminB6Mg,
+                vitaminB12Ug: vitaminB12Ug,
+                folateUg: folateUg,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14244,6 +15241,20 @@ class $$SupplementIntakesTableTableManager
                 required String name,
                 Value<double?> amount = const Value.absent(),
                 Value<String?> amountUnit = const Value.absent(),
+                Value<double?> fibreG = const Value.absent(),
+                Value<double?> sodiumMg = const Value.absent(),
+                Value<double?> potassiumMg = const Value.absent(),
+                Value<double?> calciumMg = const Value.absent(),
+                Value<double?> magnesiumMg = const Value.absent(),
+                Value<double?> ironMg = const Value.absent(),
+                Value<double?> vitaminAUg = const Value.absent(),
+                Value<double?> vitaminCMg = const Value.absent(),
+                Value<double?> vitaminDUg = const Value.absent(),
+                Value<double?> vitaminEMg = const Value.absent(),
+                Value<double?> vitaminKUg = const Value.absent(),
+                Value<double?> vitaminB6Mg = const Value.absent(),
+                Value<double?> vitaminB12Ug = const Value.absent(),
+                Value<double?> folateUg = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SupplementIntakesCompanion.insert(
                 id: id,
@@ -14258,6 +15269,20 @@ class $$SupplementIntakesTableTableManager
                 name: name,
                 amount: amount,
                 amountUnit: amountUnit,
+                fibreG: fibreG,
+                sodiumMg: sodiumMg,
+                potassiumMg: potassiumMg,
+                calciumMg: calciumMg,
+                magnesiumMg: magnesiumMg,
+                ironMg: ironMg,
+                vitaminAUg: vitaminAUg,
+                vitaminCMg: vitaminCMg,
+                vitaminDUg: vitaminDUg,
+                vitaminEMg: vitaminEMg,
+                vitaminKUg: vitaminKUg,
+                vitaminB6Mg: vitaminB6Mg,
+                vitaminB12Ug: vitaminB12Ug,
+                folateUg: folateUg,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

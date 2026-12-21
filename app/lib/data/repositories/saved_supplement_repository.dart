@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../models/nutrient_totals.dart';
 import '../../services/clock.dart';
 import '../database.dart';
 import 'repository_support.dart';
@@ -10,7 +11,8 @@ import 'repository_support.dart';
 /// A saved supplement describes one piece (one tablet, one capsule). It only
 /// ever touches the saved supplements: supplements already logged are copies
 /// and stay as they are (AC-21.3). The repository never works out or fills in
-/// an amount; it stores what the user typed.
+/// an amount; it stores what the user typed. The micronutrients are those of
+/// one piece, as printed on the label (DESIGN §6.8).
 ///
 /// Every write runs in a transaction and fails with [SaveFailed].
 class SavedSupplementRepository {
@@ -24,6 +26,7 @@ class SavedSupplementRepository {
     required String name,
     double? amount,
     String? unit,
+    Map<Nutrient, double> nutrients = const {},
   }) => guardWrite(
     () => _db.transaction(() async {
       _check(name);
@@ -31,36 +34,42 @@ class SavedSupplementRepository {
       return _db
           .into(_db.savedSupplements)
           .insertReturning(
-            SavedSupplementsCompanion.insert(
-              id: const Uuid().v4(),
-              name: name.trim(),
-              defaultAmount: Value(amount),
-              defaultUnit: Value(trimmedOrNull(unit)),
-              createdAtUtc: now,
-              updatedAtUtc: now,
+            _withNutrients(
+              SavedSupplementsCompanion.insert(
+                id: const Uuid().v4(),
+                name: name.trim(),
+                defaultAmount: Value(amount),
+                defaultUnit: Value(trimmedOrNull(unit)),
+                createdAtUtc: now,
+                updatedAtUtc: now,
+              ),
+              nutrients,
             ),
           );
     }),
   );
 
   /// Replaces the name, amount and unit of the saved supplement [id] and
-  /// returns it as stored. The micronutrients it holds are kept.
+  /// returns it as stored. With [nutrients] the micronutrients are replaced
+  /// too; without it the ones it holds are kept.
   Future<SavedSupplement> update(
     String id, {
     required String name,
     double? amount,
     String? unit,
+    Map<Nutrient, double>? nutrients,
   }) => guardWrite(
     () => _db.transaction(() async {
       _check(name);
+      final values = SavedSupplementsCompanion(
+        name: Value(name.trim()),
+        defaultAmount: Value(amount),
+        defaultUnit: Value(trimmedOrNull(unit)),
+        updatedAtUtc: Value(_clock.now().millisecondsSinceEpoch),
+      );
       final rows = await (_db.update(_db.savedSupplements)..where(_hasId(id)))
           .writeReturning(
-            SavedSupplementsCompanion(
-              name: Value(name.trim()),
-              defaultAmount: Value(amount),
-              defaultUnit: Value(trimmedOrNull(unit)),
-              updatedAtUtc: Value(_clock.now().millisecondsSinceEpoch),
-            ),
+            nutrients == null ? values : _withNutrients(values, nutrients),
           );
       if (rows.isEmpty) throw StateError('No saved supplement to update.');
       return rows.single;
@@ -95,6 +104,28 @@ class SavedSupplementRepository {
       throw ArgumentError('A saved supplement needs a name.');
     }
   }
+
+  /// [row] with the 14 micronutrient columns set from [nutrients]: a nutrient
+  /// that is not in the map is stored as "not recorded".
+  SavedSupplementsCompanion _withNutrients(
+    SavedSupplementsCompanion row,
+    Map<Nutrient, double> nutrients,
+  ) => row.copyWith(
+    fibreG: Value(nutrients[Nutrient.fibre]),
+    sodiumMg: Value(nutrients[Nutrient.sodium]),
+    potassiumMg: Value(nutrients[Nutrient.potassium]),
+    calciumMg: Value(nutrients[Nutrient.calcium]),
+    magnesiumMg: Value(nutrients[Nutrient.magnesium]),
+    ironMg: Value(nutrients[Nutrient.iron]),
+    vitaminAUg: Value(nutrients[Nutrient.vitaminA]),
+    vitaminCMg: Value(nutrients[Nutrient.vitaminC]),
+    vitaminDUg: Value(nutrients[Nutrient.vitaminD]),
+    vitaminEMg: Value(nutrients[Nutrient.vitaminE]),
+    vitaminKUg: Value(nutrients[Nutrient.vitaminK]),
+    vitaminB6Mg: Value(nutrients[Nutrient.vitaminB6]),
+    vitaminB12Ug: Value(nutrients[Nutrient.vitaminB12]),
+    folateUg: Value(nutrients[Nutrient.folate]),
+  );
 
   Expression<bool> Function($SavedSupplementsTable) _hasId(String id) =>
       (row) => row.id.equals(id);

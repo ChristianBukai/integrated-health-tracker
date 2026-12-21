@@ -112,6 +112,58 @@ class FoodItem {
   final Map<Nutrient, double> nutrients;
 }
 
+/// The micronutrients of **one piece** (one tablet, one capsule) of a
+/// supplement, as stored on a saved supplement and copied onto a record
+/// (DESIGN §6.8). Only the nutrients that were recorded are in a map: a missing
+/// one means "not recorded", never zero (FR-25).
+abstract final class PieceNutrients {
+  /// The micronutrients stored on a logged supplement.
+  static Map<Nutrient, double> ofIntake(SupplementIntake row) => {
+    Nutrient.fibre: ?row.fibreG,
+    Nutrient.sodium: ?row.sodiumMg,
+    Nutrient.potassium: ?row.potassiumMg,
+    Nutrient.calcium: ?row.calciumMg,
+    Nutrient.magnesium: ?row.magnesiumMg,
+    Nutrient.iron: ?row.ironMg,
+    Nutrient.vitaminA: ?row.vitaminAUg,
+    Nutrient.vitaminC: ?row.vitaminCMg,
+    Nutrient.vitaminD: ?row.vitaminDUg,
+    Nutrient.vitaminE: ?row.vitaminEMg,
+    Nutrient.vitaminK: ?row.vitaminKUg,
+    Nutrient.vitaminB6: ?row.vitaminB6Mg,
+    Nutrient.vitaminB12: ?row.vitaminB12Ug,
+    Nutrient.folate: ?row.folateUg,
+  };
+
+  /// The micronutrients stored on a saved supplement.
+  static Map<Nutrient, double> ofSaved(SavedSupplement row) => {
+    Nutrient.fibre: ?row.fibreG,
+    Nutrient.sodium: ?row.sodiumMg,
+    Nutrient.potassium: ?row.potassiumMg,
+    Nutrient.calcium: ?row.calciumMg,
+    Nutrient.magnesium: ?row.magnesiumMg,
+    Nutrient.iron: ?row.ironMg,
+    Nutrient.vitaminA: ?row.vitaminAUg,
+    Nutrient.vitaminC: ?row.vitaminCMg,
+    Nutrient.vitaminD: ?row.vitaminDUg,
+    Nutrient.vitaminE: ?row.vitaminEMg,
+    Nutrient.vitaminK: ?row.vitaminKUg,
+    Nutrient.vitaminB6: ?row.vitaminB6Mg,
+    Nutrient.vitaminB12: ?row.vitaminB12Ug,
+    Nutrient.folate: ?row.folateUg,
+  };
+
+  /// What [amount] pieces hold: the value of one piece times [amount], for each
+  /// nutrient recorded. Nothing is rounded here.
+  static Map<Nutrient, double> times(
+    Map<Nutrient, double> perPiece,
+    double amount,
+  ) => {
+    for (final MapEntry(key: nutrient, value: value) in perPiece.entries)
+      nutrient: value * amount,
+  };
+}
+
 /// The total of one nutrient over some food items.
 class NutrientTotal {
   const NutrientTotal(this.amount, {required this.incomplete});

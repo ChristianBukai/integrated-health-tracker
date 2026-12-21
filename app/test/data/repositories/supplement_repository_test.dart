@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
+import 'package:integrated_health_tracker/data/repositories/saved_supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 
 import '../../test_support/fixed_clock.dart';
 import '../../test_support/test_database.dart';
@@ -65,6 +67,149 @@ void main() {
     expect(saved.amountUnit, isNull);
     expect(saved.notes, isNull);
   });
+
+  // The micronutrients of one piece, as test data.
+  const perPiece = {
+    Nutrient.magnesium: 42.0,
+    Nutrient.iron: 7.25,
+    Nutrient.vitaminC: 120.0,
+    Nutrient.fibre: 0.5,
+    Nutrient.folate: 200.0,
+  };
+
+  test('AC-21.8 a record stores the micronutrients of one piece, not '
+      'multiplied by the amount', () async {
+    final saved = await repository.save(
+      enteredTime: eight,
+      name: 'Test supplement',
+      amount: 2,
+      amountUnit: 'tablet',
+      nutrients: perPiece,
+    );
+
+    expect(saved.amount, 2);
+    expect(saved.magnesiumMg, 42);
+    expect(saved.ironMg, 7.25);
+    expect(saved.vitaminCMg, 120);
+    expect(saved.fibreG, 0.5);
+    expect(saved.folateUg, 200);
+    // What was not given is "not recorded", never 0.
+    expect(saved.sodiumMg, isNull);
+    expect(saved.vitaminDUg, isNull);
+    expect(PieceNutrients.ofIntake(saved), perPiece);
+    final reread = (await repository.getById(saved.id))!;
+    expect(PieceNutrients.ofIntake(reread), perPiece);
+  });
+
+  test('AC-21.8 a record without micronutrients has none', () async {
+    final saved = await save();
+
+    expect(PieceNutrients.ofIntake(saved), isEmpty);
+  });
+
+  test('AC-21.8 the amount times the value of one piece is what a record '
+      'counts', () async {
+    final saved = await repository.save(
+      enteredTime: eight,
+      name: 'Test supplement',
+      amount: 2.5,
+      nutrients: perPiece,
+    );
+
+    expect(
+      PieceNutrients.times(PieceNutrients.ofIntake(saved), saved.amount!),
+      {
+        Nutrient.magnesium: 105.0,
+        Nutrient.iron: 18.125,
+        Nutrient.vitaminC: 300.0,
+        Nutrient.fibre: 1.25,
+        Nutrient.folate: 500.0,
+      },
+    );
+  });
+
+  test('AC-21.8 changing or deleting the saved supplement a record was logged '
+      'from leaves its micronutrients as they were', () async {
+    final savedSupplements = SavedSupplementRepository(database, clock);
+    final entry = await savedSupplements.save(
+      name: 'Test supplement',
+      amount: 1,
+      unit: 'tablet',
+      nutrients: perPiece,
+    );
+    final logged = await repository.save(
+      enteredTime: eight,
+      name: entry.name,
+      amount: 2,
+      amountUnit: entry.defaultUnit,
+      nutrients: PieceNutrients.ofSaved(entry),
+    );
+
+    await savedSupplements.update(
+      entry.id,
+      name: 'Other supplement',
+      unit: 'capsule',
+      nutrients: {Nutrient.magnesium: 1},
+    );
+    expect(await repository.getById(logged.id), logged);
+
+    await savedSupplements.delete(entry.id);
+    expect(await repository.getById(logged.id), logged);
+    expect(PieceNutrients.ofIntake(logged), perPiece);
+  });
+
+  test('AC-21.9 update replaces the micronutrients, keeps them when none are '
+      'given, and removes them with an empty map', () async {
+    final saved = await repository.save(
+      enteredTime: eight,
+      name: 'Test supplement',
+      amount: 1,
+      nutrients: perPiece,
+    );
+
+    final kept = await repository.update(
+      saved.id,
+      enteredTime: eight,
+      name: 'Test supplement',
+      amount: 2,
+    );
+    expect(PieceNutrients.ofIntake(kept), perPiece);
+    expect(kept.amount, 2);
+
+    final replaced = await repository.update(
+      saved.id,
+      enteredTime: eight,
+      name: 'Test supplement',
+      amount: 2,
+      nutrients: {Nutrient.vitaminD: 140},
+    );
+    expect(PieceNutrients.ofIntake(replaced), {Nutrient.vitaminD: 140.0});
+
+    final removed = await repository.update(
+      saved.id,
+      enteredTime: eight,
+      name: 'Other supplement',
+      amount: 2,
+      nutrients: const {},
+    );
+    expect(PieceNutrients.ofIntake(removed), isEmpty);
+  });
+
+  test(
+    'AC-21.8 a negative micronutrient is refused and nothing is saved',
+    () async {
+      await expectLater(
+        repository.save(
+          enteredTime: eight,
+          name: 'Test supplement',
+          amount: 1,
+          nutrients: {Nutrient.magnesium: -1},
+        ),
+        throwsA(isA<SaveFailed>()),
+      );
+      expect(await allRows(), isEmpty);
+    },
+  );
 
   test(
     'AC-26.1 update replaces the values and keeps an unchanged time',

@@ -6,6 +6,7 @@ import 'package:integrated_health_tracker/data/repositories/insulin_repository.d
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/repository_support.dart';
 import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/saved_supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/target_repository.dart';
@@ -234,6 +235,7 @@ class FakeSupplementRepository extends SupplementRepository
     required String name,
     double? amount,
     String? amountUnit,
+    Map<Nutrient, double> nutrients = const {},
     String? notes,
   }) async {
     saveCalls++;
@@ -243,6 +245,7 @@ class FakeSupplementRepository extends SupplementRepository
       name: name,
       amount: amount,
       amountUnit: amountUnit,
+      nutrients: nutrients,
       notes: notes,
     );
   }
@@ -254,6 +257,7 @@ class FakeSupplementRepository extends SupplementRepository
     required String name,
     double? amount,
     String? amountUnit,
+    Map<Nutrient, double>? nutrients,
     String? notes,
   }) async {
     updateCalls++;
@@ -264,6 +268,7 @@ class FakeSupplementRepository extends SupplementRepository
       name: name,
       amount: amount,
       amountUnit: amountUnit,
+      nutrients: nutrients,
       notes: notes,
     );
   }
@@ -373,6 +378,55 @@ class FakeSavedMealRepository extends SavedMealRepository
     updateCalls++;
     await beforeWrite();
     return super.update(id, name: name, items: items);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    deleteCalls++;
+    await beforeWrite();
+    return super.delete(id);
+  }
+}
+
+/// The real saved supplement repository, with [ControlledWrites].
+class FakeSavedSupplementRepository extends SavedSupplementRepository
+    with ControlledWrites {
+  FakeSavedSupplementRepository(super.database, super.clock);
+
+  @override
+  Future<SavedSupplement> save({
+    required String name,
+    double? amount,
+    String? unit,
+    Map<Nutrient, double> nutrients = const {},
+  }) async {
+    saveCalls++;
+    await beforeWrite();
+    return super.save(
+      name: name,
+      amount: amount,
+      unit: unit,
+      nutrients: nutrients,
+    );
+  }
+
+  @override
+  Future<SavedSupplement> update(
+    String id, {
+    required String name,
+    double? amount,
+    String? unit,
+    Map<Nutrient, double>? nutrients,
+  }) async {
+    updateCalls++;
+    await beforeWrite();
+    return super.update(
+      id,
+      name: name,
+      amount: amount,
+      unit: unit,
+      nutrients: nutrients,
+    );
   }
 
   @override

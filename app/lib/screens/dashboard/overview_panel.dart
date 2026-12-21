@@ -19,7 +19,7 @@ typedef DayFigures = ({
 });
 
 /// Builds with one day's figures, and again after every change to its meals,
-/// its water or the targets (AC-02.5, AC-13.4).
+/// its supplements, its water or the targets (AC-02.5, AC-13.4, AC-13.6).
 class DayFiguresBuilder extends StatefulWidget {
   const DayFiguresBuilder({
     super.key,
@@ -59,11 +59,15 @@ class _DayFiguresBuilderState extends State<DayFiguresBuilder> {
       services.meal.watchByDate(date),
       services.water.watchByDate(date),
       services.targets.watchOn(date),
+      services.supplement.watchByDate(date),
     ]).map((latest) {
       final meals = latest[0] as List<MealWithItems>;
       final water = latest[1] as List<WaterIntake>;
       return (
-        totals: NutritionCalculator.dailyTotals(meals),
+        totals: NutritionCalculator.dailyTotals(
+          meals,
+          supplements: latest[3] as List<SupplementIntake>,
+        ),
         waterMl: water.fold(0, (sum, entry) => sum + entry.amountMl),
         targets: latest[2] as DailyTargets,
       );

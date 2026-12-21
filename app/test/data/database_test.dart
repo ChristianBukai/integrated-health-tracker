@@ -48,13 +48,13 @@ void main() {
     ];
   }
 
-  group('schema version 10', () {
+  group('schema version 11', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 10);
+        expect(database.schemaVersion, 11);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -149,7 +149,46 @@ void main() {
         'name TEXT',
         'amount REAL?',
         'amount_unit TEXT?',
+        for (final column in [
+          'fibre_g',
+          'sodium_mg',
+          'potassium_mg',
+          'calcium_mg',
+          'magnesium_mg',
+          'iron_mg',
+          'vitamin_a_ug',
+          'vitamin_c_mg',
+          'vitamin_d_ug',
+          'vitamin_e_mg',
+          'vitamin_k_ug',
+          'vitamin_b6_mg',
+          'vitamin_b12_ug',
+          'folate_ug',
+        ])
+          '$column REAL?',
       ]);
+    });
+
+    test('refuses a supplement record with a negative micronutrient', () async {
+      final database = inMemoryDatabase();
+      Future<void> insert(String id, double? magnesium) =>
+          database.customStatement(
+            'INSERT INTO supplement_intakes (id, occurred_at_utc, '
+            'utc_offset_min, time_zone, local_date, created_at_utc, '
+            'updated_at_utc, source, name, magnesium_mg) '
+            "VALUES (?, 0, 0, 'Europe/London', '2026-03-10', 0, 0, 'manual', "
+            "'n', ?)",
+            [id, magnesium],
+          );
+
+      await expectLater(insert('a', -0.5), throwsA(anything));
+      await insert('b', 0);
+      await insert('c', null);
+
+      expect(
+        await database.select(database.supplementIntakes).get(),
+        hasLength(2),
+      );
     });
 
     test('has the meal and food item tables with the designed '
@@ -655,13 +694,24 @@ void main() {
         notes: 'note',
       );
       await repository.save(enteredTime: eight, name: 'Other supplement');
+      await repository.save(
+        enteredTime: eight,
+        name: 'Third supplement',
+        amount: 2,
+        amountUnit: 'tablet',
+        nutrients: {Nutrient.magnesium: 42, Nutrient.vitaminC: 120},
+      );
       final before = await first.select(first.supplementIntakes).get();
       await first.close();
 
       final second = openDatabaseFile(file);
       addTearDown(second.close);
 
-      expect(before, hasLength(2));
+      expect(before, hasLength(3));
+      expect(
+        before.where((row) => row.magnesiumMg == 42 && row.vitaminCMg == 120),
+        hasLength(1),
+      );
       expect(await second.select(second.supplementIntakes).get(), before);
     });
 
@@ -733,7 +783,12 @@ void main() {
       final file = temporaryDatabaseFile();
       final first = openDatabaseFile(file);
       final repository = SavedSupplementRepository(first, FixedClock());
-      await repository.save(name: 'Test supplement', amount: 2, unit: 'tablet');
+      await repository.save(
+        name: 'Test supplement',
+        amount: 2,
+        unit: 'tablet',
+        nutrients: {Nutrient.magnesium: 42, Nutrient.folate: 200},
+      );
       await repository.save(name: 'Other supplement');
       final before = await first.select(first.savedSupplements).get();
       await first.close();

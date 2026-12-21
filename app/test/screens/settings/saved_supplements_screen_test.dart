@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/screens/settings/saved_supplements_screen.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
+import '../../test_support/fake_record_repositories.dart';
 import '../../test_support/test_app.dart';
 
 // All names, amounts and times are invented test values, except the starter
@@ -302,6 +306,248 @@ void main() {
     });
   });
 
+  final moreNutrients = find.text(Strings.moreNutrients);
+
+  /// The values of one piece of the stored entry [name], by nutrient.
+  Future<Map<Nutrient, double>> piece(
+    AppServices services,
+    String name,
+  ) async => PieceNutrients.ofSaved(
+    (await stored(services)).singleWhere((row) => row.name == name),
+  );
+
+  testWidgets('AC-21.7 the micronutrients of one piece are filled in under '
+      '"More nutrients", kept on Save and shown when the entry is opened '
+      'again', (tester) async {
+    useTallScreen(tester);
+    final services = testServices();
+    await openList(tester, services);
+
+    await press(tester, addButton);
+    // Closed at first, with no value in it.
+    expect(field('Magnesium (mg)'), findsNothing);
+    await tester.enterText(field('Name'), 'Test multivitamin');
+    await tester.enterText(field('Usual amount (optional)'), '1');
+    await tester.enterText(field('Unit (optional)'), 'tablet');
+    await press(tester, moreNutrients);
+    expect(
+      find.text(
+        'The values below are for one piece. They are multiplied by the '
+        'amount you log, and added to the nutrients of the day.',
+      ),
+      findsOneWidget,
+    );
+    // The 14 micronutrients, and nothing of energy and the macros.
+    expect(find.byType(TextField), findsNWidgets(3 + 14));
+    expect(field('Calories (kcal)'), findsNothing);
+    await tester.enterText(field('Magnesium (mg)'), '42,5');
+    await tester.enterText(field('Vitamin C (mg)'), '120');
+    await tester.enterText(field('Vitamin D (µg)'), '2.5');
+    await press(tester, saveButton);
+
+    expect(find.byType(SavedSupplementForm), findsNothing);
+    expect(await piece(services, 'Test multivitamin'), {
+      Nutrient.magnesium: 42.5,
+      Nutrient.vitaminC: 120.0,
+      Nutrient.vitaminD: 2.5,
+    });
+
+    await press(tester, find.text('Test multivitamin'));
+    // Open from the start, as the entry holds values.
+    expect(typedIn(tester, 'Magnesium (mg)'), '42.5');
+    expect(typedIn(tester, 'Vitamin C (mg)'), '120');
+    expect(typedIn(tester, 'Vitamin D (µg)'), '2.5');
+    expect(typedIn(tester, 'Iron (mg)'), '');
+  });
+
+  testWidgets('AC-21.7 a starter entry shows the values of its label, and a '
+      'value can be changed or emptied', (tester) async {
+    useTallScreen(tester);
+    final services = testServices();
+    await openList(tester, services);
+
+    await press(tester, find.text("Men's Essentials (GymBeam)"));
+    expect(typedIn(tester, 'Magnesium (mg)'), '42');
+    expect(typedIn(tester, 'Iron (mg)'), '7.25');
+    expect(typedIn(tester, 'Vitamin K (µg)'), '37.5');
+    expect(typedIn(tester, 'Calcium (mg)'), '');
+    await tester.enterText(field('Magnesium (mg)'), '40');
+    await tester.enterText(field('Iron (mg)'), '');
+    await tester.enterText(field('Calcium (mg)'), '0');
+    await press(tester, saveButton);
+
+    final values = await piece(services, "Men's Essentials (GymBeam)");
+    expect(values[Nutrient.magnesium], 40);
+    expect(values.containsKey(Nutrient.iron), isFalse);
+    // 0 is a value, and the rest is as it was.
+    expect(values[Nutrient.calcium], 0);
+    expect(values[Nutrient.vitaminC], 120);
+    expect(values, hasLength(10));
+  });
+
+  testWidgets('AC-21.7 a starter entry that is saved without a change keeps '
+      'its values to the last digit', (tester) async {
+    useTallScreen(tester);
+    final services = testServices();
+    final before = await piece(services, "Men's Essentials (GymBeam)");
+    await openList(tester, services);
+
+    await press(tester, find.text("Men's Essentials (GymBeam)"));
+    await press(tester, saveButton);
+
+    expect(await piece(services, "Men's Essentials (GymBeam)"), before);
+    expect(before[Nutrient.vitaminK], 37.5);
+  });
+
+  testWidgets('AC-21.7 a micronutrient value with the unit empty shows "This '
+      'field is required." and saves nothing', (tester) async {
+    useTallScreen(tester);
+    final services = testServices();
+    await openList(tester, services);
+    await press(tester, addButton);
+
+    await tester.enterText(field('Name'), 'Test powder');
+    await press(tester, moreNutrients);
+    await tester.enterText(field('Calcium (mg)'), '30');
+    await press(tester, saveButton);
+
+    expect(
+      find.descendant(
+        of: find.byType(SavedSupplementForm),
+        matching: find.text('This field is required.'),
+      ),
+      findsOneWidget,
+    );
+    expect(await stored(services), hasLength(7));
+
+    // A unit is enough to save it.
+    await tester.enterText(field('Unit (optional)'), 'scoop');
+    await press(tester, saveButton);
+
+    expect(find.byType(SavedSupplementForm), findsNothing);
+    expect(await piece(services, 'Test powder'), {Nutrient.calcium: 30.0});
+  });
+
+  testWidgets('AC-21.7 without any micronutrient value the unit stays '
+      'optional', (tester) async {
+    useTallScreen(tester);
+    final services = testServices();
+    await openList(tester, services);
+    await press(tester, addButton);
+
+    await tester.enterText(field('Name'), 'Test powder');
+    await press(tester, saveButton);
+
+    expect(find.byType(SavedSupplementForm), findsNothing);
+    expect(await piece(services, 'Test powder'), isEmpty);
+  });
+
+  testWidgets('AC-21.7 a micronutrient that is not a number shows a message, '
+      'opens the section, and saves nothing', (tester) async {
+    useTallScreen(tester);
+    final services = testServices();
+    await openList(tester, services);
+    await press(tester, addButton);
+    await tester.enterText(field('Name'), 'Test powder');
+    await tester.enterText(field('Unit (optional)'), 'scoop');
+    await press(tester, moreNutrients);
+    await tester.enterText(field('Iron (mg)'), 'lots');
+    await tester.enterText(field('Sodium (mg)'), '-1');
+    // Closed again, so that the message has to open it.
+    await press(tester, moreNutrients);
+    expect(field('Iron (mg)'), findsNothing);
+    await press(tester, saveButton);
+
+    expect(
+      find.descendant(
+        of: find.byType(SavedSupplementForm),
+        matching: find.text('Enter a number of 0 or more.'),
+      ),
+      findsNWidgets(2),
+    );
+    expect(await stored(services), hasLength(7));
+  });
+
+  testWidgets('AC-25.5 a failed delete keeps the saved supplement and says '
+      'so', (tester) async {
+    useTallScreen(tester);
+    late FakeSavedSupplementRepository savedSupplement;
+    final services = testServices(
+      savedSupplement: (database, clock) =>
+          savedSupplement = FakeSavedSupplementRepository(database, clock),
+    );
+    await openList(tester, services);
+    savedSupplement.failing = true;
+
+    await press(tester, find.byTooltip('Delete saved supplement').at(1));
+    await press(tester, dialogButton('Delete'));
+
+    expect(find.text("Couldn't delete. Please try again."), findsOneWidget);
+    expect(find.text('Creatine'), findsOneWidget);
+    expect(await stored(services), hasLength(7));
+
+    // The message goes away with the next try, which now works.
+    savedSupplement.failing = false;
+    await press(tester, find.byTooltip('Delete saved supplement').at(1));
+    await press(tester, dialogButton('Delete'));
+
+    expect(find.text("Couldn't delete. Please try again."), findsNothing);
+    expect(find.text('Creatine'), findsNothing);
+    expect(await stored(services), hasLength(6));
+  });
+
+  testWidgets('AC-25.4 AC-25.5 a failed save keeps the form open with what was '
+      'typed, and it closes only after the database reports success', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    late FakeSavedSupplementRepository savedSupplement;
+    final services = testServices(
+      savedSupplement: (database, clock) =>
+          savedSupplement = FakeSavedSupplementRepository(database, clock),
+    );
+    await openList(tester, services);
+    await press(tester, find.text('Omega 3 (GymBeam)'));
+    await tester.enterText(field('Name'), 'Test fish oil');
+    await tester.enterText(field('Usual amount (optional)'), '2');
+    await tester.enterText(field('Vitamin E (mg)'), '3');
+    savedSupplement.failing = true;
+
+    await press(tester, saveButton);
+
+    expect(find.text("Couldn't save. Please try again."), findsOneWidget);
+    expect(find.byType(SavedSupplementForm), findsOneWidget);
+    expect(typedIn(tester, 'Name'), 'Test fish oil');
+    expect(typedIn(tester, 'Usual amount (optional)'), '2');
+    expect(typedIn(tester, 'Vitamin E (mg)'), '3');
+    expect(find.text(Strings.saved), findsNothing);
+    final unchanged = (await stored(services))
+        .singleWhere((row) => row.name == 'Omega 3 (GymBeam)');
+    expect(PieceNutrients.ofSaved(unchanged), {Nutrient.vitaminE: 1.0});
+
+    savedSupplement
+      ..failing = false
+      ..hold = Completer<void>();
+    await press(tester, saveButton);
+    // While the database has not answered, the form stays and a second tap or
+    // going back changes nothing.
+    await press(tester, saveButton);
+    await press(tester, find.byType(BackButton));
+    expect(find.byType(SavedSupplementForm), findsOneWidget);
+    expect(find.text(Strings.saved), findsNothing);
+    expect(savedSupplement.updateCalls, 2);
+
+    savedSupplement.hold!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SavedSupplementForm), findsNothing);
+    expect(find.text(Strings.saved), findsOneWidget);
+    final changed = (await stored(services))
+        .singleWhere((row) => row.name == 'Test fish oil');
+    expect(changed.defaultAmount, 2);
+    expect(PieceNutrients.ofSaved(changed), {Nutrient.vitaminE: 3.0});
+  });
+
   testWidgets('the saved supplements fit an iPhone 16 Pro with large text', (
     tester,
   ) async {
@@ -315,8 +561,10 @@ void main() {
     // Anything that does not fit fails the test by itself.
     await openList(tester, testServices());
     await press(tester, addButton);
+    await press(tester, moreNutrients);
     await press(tester, saveButton);
 
     expect(find.text('Please enter a name.'), findsOneWidget);
+    expect(field('Folate (µg)'), findsOneWidget);
   });
 }

@@ -78,9 +78,10 @@ const starterSupplements = [
 
 /// Adds the starter list to an empty `saved_supplements` table (DESIGN §6.8).
 ///
-/// It runs exactly twice in a database's life: when the database is created
-/// and when it is upgraded to version 10. Nothing checks for the entries
-/// later, so one that was edited or deleted stays that way (AC-21.5).
+/// It runs once in a database's life: when the database is created, or, for a
+/// database made before step 22, when it is upgraded to version 10. Nothing
+/// checks for the entries later, so one that was edited or deleted stays that
+/// way (AC-21.5).
 ///
 /// It is plain SQL on the version-10 columns, so that it keeps working in the
 /// upgrade after later versions add columns to the table.

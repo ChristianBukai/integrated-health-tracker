@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/data/database.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/screens/dashboard/nutrition_review_screen.dart';
@@ -215,6 +216,118 @@ void main() {
       'consumed — (not recorded)',
       'target 2,000 kcal',
     ]);
+  });
+
+  /// Logs [pieces] pieces of a supplement that holds [perPiece] on 10 March.
+  Future<SupplementIntake> take(
+    AppServices services,
+    double pieces,
+    Map<Nutrient, double> perPiece,
+  ) => services.supplement.save(
+    enteredTime: DateTime.utc(2026, 3, 10, 8),
+    name: 'Test supplement',
+    amount: pieces,
+    amountUnit: 'tablet',
+    nutrients: perPiece,
+  );
+
+  // The example of DESIGN §6.8 (one piece each, as test data).
+  const mensEssentials = {
+    Nutrient.magnesium: 42.0,
+    Nutrient.iron: 7.25,
+    Nutrient.vitaminC: 120.0,
+  };
+
+  testWidgets('AC-13.5 the hand-calculated example of DESIGN §6.8: each '
+      'micronutrient total includes amount × value of every supplement', (
+    tester,
+  ) async {
+    final services = testServices();
+    await eat(services, {Nutrient.magnesium: 30, Nutrient.kcal: 100});
+    await take(services, 2, mensEssentials);
+    await take(services, 2, {Nutrient.magnesium: 75});
+
+    await openReview(tester, services);
+
+    expect(listed(tester), [
+      'Calories',
+      'Protein',
+      'Carbohydrates',
+      'Fat',
+      'Magnesium',
+      'Iron',
+      'Vitamin C',
+    ]);
+    expect(lines(tester, Nutrient.magnesium), ['consumed 264.0 mg']);
+    expect(lines(tester, Nutrient.vitaminC), [
+      'consumed 240.0 mg (incomplete)',
+    ]);
+    expect(lines(tester, Nutrient.iron), ['consumed 14.5 mg (incomplete)']);
+    // Energy and the macros are meals only.
+    expect(lines(tester, Nutrient.kcal), ['consumed 100 kcal']);
+    expect(lines(tester, Nutrient.protein), ['consumed — (not recorded)']);
+  });
+
+  testWidgets('AC-13.5 a micronutrient only a supplement holds is listed, and '
+      'is not incomplete, with its target', (tester) async {
+    final services = testServices();
+    await services.targets.setNutritionTarget(
+      Nutrient.magnesium,
+      400,
+      effectiveFrom: '2026-03-01',
+    );
+    await take(services, 2, {Nutrient.magnesium: 75});
+
+    await openReview(tester, services);
+
+    expect(listed(tester).last, 'Magnesium');
+    expect(lines(tester, Nutrient.magnesium), [
+      'consumed 150.0 mg',
+      'target 400.0 mg',
+      'remaining 250.0 mg',
+    ]);
+  });
+
+  testWidgets('AC-13.6 the totals follow a supplement that is added, changed '
+      'and deleted', (tester) async {
+    final services = testServices();
+    await openReview(tester, services);
+    expect(listed(tester), ['Calories', 'Protein', 'Carbohydrates', 'Fat']);
+
+    final supplement = await take(services, 2, {Nutrient.magnesium: 75});
+    await tester.pumpAndSettle();
+    expect(lines(tester, Nutrient.magnesium), ['consumed 150.0 mg']);
+
+    await services.supplement.update(
+      supplement.id,
+      enteredTime: DateTime.utc(2026, 3, 10, 8),
+      name: 'Test supplement',
+      amount: 3,
+      amountUnit: 'tablet',
+      nutrients: {Nutrient.magnesium: 75},
+    );
+    await tester.pumpAndSettle();
+    expect(lines(tester, Nutrient.magnesium), ['consumed 225.0 mg']);
+
+    await services.supplement.delete(supplement.id);
+    await tester.pumpAndSettle();
+    expect(listed(tester), ['Calories', 'Protein', 'Carbohydrates', 'Fat']);
+  });
+
+  testWidgets('AC-13.6 a supplement of another day is not counted', (
+    tester,
+  ) async {
+    final services = testServices();
+    await services.supplement.save(
+      enteredTime: DateTime.utc(2026, 3, 9, 8),
+      name: 'Test supplement',
+      amount: 2,
+      nutrients: {Nutrient.magnesium: 75},
+    );
+
+    await openReview(tester, services);
+
+    expect(listed(tester), ['Calories', 'Protein', 'Carbohydrates', 'Fat']);
   });
 
   testWidgets('the review fits an iPhone 16 Pro with large text', (

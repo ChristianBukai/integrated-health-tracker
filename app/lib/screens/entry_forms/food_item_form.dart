@@ -115,14 +115,26 @@ class NutrientInputs {
 
 /// The nutrient fields: energy and the macronutrients, and the 14
 /// micronutrients under "More nutrients".
+///
+/// With [micronutrientsOnly] there are only the 14 micronutrients, under "More
+/// nutrients", and [note] is shown above them when they are open (the form of a
+/// saved supplement, DESIGN §6.8).
 class NutrientFields extends StatelessWidget {
   const NutrientFields({
     super.key,
     required this.inputs,
     required this.onChanged,
+    this.micronutrientsOnly = false,
+    this.note,
   });
 
   final NutrientInputs inputs;
+
+  /// Leaves out energy, the macronutrients and the heading.
+  final bool micronutrientsOnly;
+
+  /// A line shown above the micronutrients when they are open.
+  final String? note;
 
   /// The form redraws itself: something was typed, or the micronutrients were
   /// opened or closed.
@@ -148,12 +160,14 @@ class NutrientFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          Strings.nutrientsHeading,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        for (final nutrient in Nutrient.energyAndMacros) _field(nutrient),
-        const SizedBox(height: 8),
+        if (!micronutrientsOnly) ...[
+          Text(
+            Strings.nutrientsHeading,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          for (final nutrient in Nutrient.energyAndMacros) _field(nutrient),
+          const SizedBox(height: 8),
+        ],
         // Read by VoiceOver as one button that is open or closed.
         MergeSemantics(
           child: Semantics(
@@ -170,8 +184,10 @@ class NutrientFields extends StatelessWidget {
             ),
           ),
         ),
-        if (showMore)
+        if (showMore) ...[
+          if (note case final note?) Text(note),
           for (final nutrient in Nutrient.micronutrients) _field(nutrient),
+        ],
       ],
     );
   }

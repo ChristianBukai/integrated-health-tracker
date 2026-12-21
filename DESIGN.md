@@ -1467,7 +1467,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
-**Progress (2026-12-21):** steps 0 – 22, including 14a and 21a, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) is still open, and the owner has not yet seen the new icon (21a) on the home screen. Steps 22a, 22b and 23 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
+**Progress (2026-12-21):** steps 0 – 22a, including 14a and 21a, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) is still open, and the owner has not yet seen the new icon (21a) on the home screen. Steps 22b and 23 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
 
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).
@@ -1505,7 +1505,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 21a | Agent → Owner | *Owner change:* the app icon (§4.1, SPEC §6.8): `app_colors.dart` (and `app.dart` using it), `tool/make_app_icon_test.dart`, the redrawn icon PNGs, `app_icon_test.dart`. No database change. **Then the owner** sees the new icon on the home screen at the next install. | NFR-14 |
 | 22 | Agent | *Should:* saved supplements (v10) with the starter list (§6.8), list screen (add, edit, delete) and picker in the supplement form, plural of "tablet" and "capsule". | AC-21.1 – 21.6 · MC-14 |
 | 22a | Agent | *Owner change:* supplement micronutrients (v11, §6.8): values per piece in the saved-supplement form, copied into the record, shown in its detail view and added to the daily totals (§6.7). Also two small leftovers of step 22: tests for a failed save and a failed delete on the saved-supplements screen, and the comment in `starter_supplements.dart` that says the insert runs twice (it runs once per database). | AC-13.5, 13.6, 21.7 – 21.9, plus 25.4 / 25.5 for the saved-supplements screen |
-| 22b | Agent → Owner | *Owner change:* daily check (v12, §8.5): the switch in the saved-supplement form (on for creatine), tick boxes on today's dashboard, and the daily-check reminder in Settings → Reminders. **Then the owner** repeats MC-11 for this reminder. | AC-21.10 – 21.13, 27.9 – 27.11 · MC-11 (again) |
+| 22b | Agent → Owner | *Owner change:* daily check (v12, §8.5): the switch in the saved-supplement form (on for creatine), tick boxes on today's dashboard, and the daily-check reminder in Settings → Reminders. Also two small leftovers of step 22a: a test in `supplement_repository_test.dart` that all 14 micronutrients of a logged supplement are stored and read back in their own columns; and "This field is required." on the amount (supplement form) or unit (saved-supplement form) disappears as soon as the micronutrients that made it required are gone. **Then the owner** repeats MC-11 for this reminder. | AC-21.10 – 21.13, 27.9 – 27.11, plus 21.8 and 21.9 for the leftovers · MC-11 (again) |
 | 23 | Agent ⚠ | *Should:* week/month glucose graphs (hourly points for drawing), open a day. | AC-09.1 – 09.3 |
 | 24 | Agent | *Could:* timeline type filter with the "Filter on" indicator. | AC-04.1 – 04.3 |
 | 25 | Agent | *Could:* weight chart (30 days / 90 days / 1 year / all). | AC-19.1 – 19.2 |

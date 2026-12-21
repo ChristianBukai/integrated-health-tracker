@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/services/nutrition_calculator.dart';
+import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
 import '../test_support/fixtures.dart';
@@ -225,6 +226,156 @@ void main() {
     expect(NutritionCalculator.dailyTotals(const []).values.toSet(), {
       const NutrientTotal.notRecorded(),
     });
+  });
+
+  // The supplements of DESIGN §6.8, one piece each, as test data (typed in
+  // again here, so that a mistake in the app's list cannot also be in the test).
+  const mensEssentials = {
+    Nutrient.magnesium: 42.0,
+    Nutrient.iron: 7.25,
+    Nutrient.vitaminC: 120.0,
+  };
+  const magnesiumCapsule = {Nutrient.magnesium: 75.0};
+
+  /// The day totals of 10 March 2026 from the records stored in [services].
+  Future<Map<Nutrient, NutrientTotal>> dayTotals(AppServices services) async =>
+      NutritionCalculator.dailyTotals(
+        await services.meal.watchByDate('2026-03-10').first,
+        supplements: await services.supplement.watchByDate('2026-03-10').first,
+      );
+
+  Future<void> take(
+    AppServices services,
+    double? amount,
+    Map<Nutrient, double> perPiece,
+  ) => services.supplement.save(
+    enteredTime: DateTime.utc(2026, 3, 10, 8),
+    name: 'Test supplement',
+    amount: amount,
+    amountUnit: 'piece',
+    nutrients: perPiece,
+  );
+
+  Future<void> eat(AppServices services, Map<Nutrient, double> nutrients) =>
+      services.meal.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 12),
+        items: [food(nutrients)],
+      );
+
+  test('AC-13.5 the hand-calculated example of DESIGN §6.8: 30 mg magnesium '
+      'in food, 2 tablets and 2 capsules', () async {
+    final services = testServices();
+    await eat(services, {Nutrient.magnesium: 30, Nutrient.kcal: 100});
+    await take(services, 2, mensEssentials);
+    await take(services, 2, magnesiumCapsule);
+
+    final totals = await dayTotals(services);
+
+    // 30 + 2 × 42 + 2 × 75, and the one food has a value, so it is complete.
+    expect(
+      totals[Nutrient.magnesium],
+      const NutrientTotal(264, incomplete: false),
+    );
+    // 2 × 120, incomplete because the food has no vitamin C.
+    expect(
+      totals[Nutrient.vitaminC],
+      const NutrientTotal(240, incomplete: true),
+    );
+    expect(totals[Nutrient.iron], const NutrientTotal(14.5, incomplete: true));
+    // What no food and no supplement holds stays "not recorded".
+    expect(totals[Nutrient.calcium], const NutrientTotal.notRecorded());
+  });
+
+  test('AC-13.5 kcal and the macros are meals only', () async {
+    final services = testServices();
+    await eat(services, {
+      Nutrient.kcal: 100,
+      Nutrient.protein: 5,
+      Nutrient.carbs: 10,
+      Nutrient.fat: 2,
+    });
+    final withoutSupplements = await dayTotals(services);
+
+    await take(services, 2, mensEssentials);
+    await take(services, 2, magnesiumCapsule);
+    final withSupplements = await dayTotals(services);
+
+    for (final nutrient in Nutrient.energyAndMacros) {
+      expect(withSupplements[nutrient], withoutSupplements[nutrient]);
+    }
+    expect(
+      withSupplements[Nutrient.kcal],
+      const NutrientTotal(100, incomplete: false),
+    );
+  });
+
+  test('AC-13.5 a supplement without a value for a nutrient does not make its '
+      'total incomplete', () async {
+    final services = testServices();
+    await eat(services, {Nutrient.magnesium: 30});
+    // Holds vitamin E only, and a supplement with nothing at all.
+    await take(services, 1, {Nutrient.vitaminE: 1});
+    await take(services, 3, const {});
+
+    final totals = await dayTotals(services);
+
+    expect(
+      totals[Nutrient.magnesium],
+      const NutrientTotal(30, incomplete: false),
+    );
+    // Incomplete, but because of the food that has no vitamin E, not because
+    // of the supplement without magnesium.
+    expect(totals[Nutrient.vitaminE], const NutrientTotal(1, incomplete: true));
+  });
+
+  test(
+    'AC-13.5 a day with supplements only has their totals, complete',
+    () async {
+      final services = testServices();
+      await take(services, 2.5, magnesiumCapsule);
+
+      final totals = await dayTotals(services);
+
+      expect(
+        totals[Nutrient.magnesium],
+        const NutrientTotal(187.5, incomplete: false),
+      );
+      expect(totals[Nutrient.kcal], const NutrientTotal.notRecorded());
+    },
+  );
+
+  test('AC-13.5 a food item that has no value makes the total incomplete, '
+      'however many supplements there are', () async {
+    final services = testServices();
+    await eat(services, {Nutrient.magnesium: 30});
+    await eat(services, const {});
+    await take(services, 1, magnesiumCapsule);
+
+    expect(
+      (await dayTotals(services))[Nutrient.magnesium],
+      const NutrientTotal(105, incomplete: true),
+    );
+  });
+
+  test('AC-13.5 a supplement without an amount adds nothing', () async {
+    final services = testServices();
+    await take(services, null, magnesiumCapsule);
+
+    expect(
+      (await dayTotals(services))[Nutrient.magnesium],
+      const NutrientTotal.notRecorded(),
+    );
+  });
+
+  test('AC-13.5 fibre, a micronutrient, is counted too', () async {
+    final services = testServices();
+    await eat(services, {Nutrient.fibre: 2});
+    await take(services, 2, {Nutrient.fibre: 1.5});
+
+    expect(
+      (await dayTotals(services))[Nutrient.fibre],
+      const NutrientTotal(5, incomplete: false),
+    );
   });
 
   /// The line shown for a nutrient with this much consumed of this target.

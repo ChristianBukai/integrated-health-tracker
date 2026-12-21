@@ -54,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -143,6 +143,29 @@ class AppDatabase extends _$AppDatabase {
     from9To10: (migrator, schema) async {
       await migrator.createTable(schema.savedSupplements);
       await insertStarterSupplements(migrator.database);
+    },
+    // Step 22a: the micronutrients of one piece, on logged supplements. Records
+    // logged before have none and stay without them.
+    from10To11: (migrator, schema) async {
+      final table = schema.supplementIntakes;
+      for (final column in [
+        table.fibreG,
+        table.sodiumMg,
+        table.potassiumMg,
+        table.calciumMg,
+        table.magnesiumMg,
+        table.ironMg,
+        table.vitaminAUg,
+        table.vitaminCMg,
+        table.vitaminDUg,
+        table.vitaminEMg,
+        table.vitaminKUg,
+        table.vitaminB6Mg,
+        table.vitaminB12Ug,
+        table.folateUg,
+      ]) {
+        await migrator.addColumn(table, column);
+      }
     },
   );
 }

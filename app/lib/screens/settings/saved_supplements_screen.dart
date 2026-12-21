@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../data/database.dart';
 import '../../data/repositories/repository_support.dart';
+import '../../models/nutrient_totals.dart';
 import '../../services/validation.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 import '../entry_forms/entry_form_fields.dart';
+import '../entry_forms/food_item_form.dart';
 import '../entry_forms/form_save.dart';
 
 /// Settings → Saved supplements: every saved supplement, to add, edit or delete
@@ -202,6 +204,9 @@ class _SavedSupplementListState extends State<SavedSupplementList> {
 
 /// Adds a saved supplement, or changes [savedSupplement] (FR-43). Nothing is
 /// stored until Save.
+///
+/// The 14 micronutrients are the content of one piece, as printed on the label
+/// (AC-21.7).
 class SavedSupplementForm extends StatefulWidget {
   const SavedSupplementForm({super.key, this.savedSupplement});
 
@@ -226,6 +231,10 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
   late final _unit = TextEditingController(
     text: widget.savedSupplement?.defaultUnit ?? '',
   );
+  late final _nutrients = NutrientInputs(switch (widget.savedSupplement) {
+    final saved? => PieceNutrients.ofSaved(saved),
+    null => const {},
+  });
 
   String? _nameError;
   String? _amountError;
@@ -236,29 +245,52 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
     _name.dispose();
     _amount.dispose();
     _unit.dispose();
+    _nutrients.dispose();
     super.dispose();
   }
 
   void _save() {
     final nameError = Validation.requiredName(_name.text);
     final amountError = Validation.optionalAmount(_amount.text);
-    final unitError = Validation.optionalUnit(_unit.text);
+    final unitError = Validation.savedSupplementUnit(
+      _unit.text,
+      hasNutrients: !_nutrients.isEmpty,
+    );
+    var valuesOk = false;
     setState(() {
       _nameError = nameError;
       _amountError = amountError;
       _unitError = unitError;
+      valuesOk = _nutrients.check();
     });
-    if (nameError != null || amountError != null || unitError != null) return;
+    if (nameError != null ||
+        amountError != null ||
+        unitError != null ||
+        !valuesOk) {
+      return;
+    }
     final repository = ServicesScope.of(context).savedSupplement;
     final id = widget.savedSupplement?.id;
     final name = _name.text;
     // Null if the field is empty.
     final amount = Validation.parseNumber(_amount.text);
     final unit = _unit.text;
+    final nutrients = _nutrients.values;
     saveAndClose(() async {
       final saved = id == null
-          ? await repository.save(name: name, amount: amount, unit: unit)
-          : await repository.update(id, name: name, amount: amount, unit: unit);
+          ? await repository.save(
+              name: name,
+              amount: amount,
+              unit: unit,
+              nutrients: nutrients,
+            )
+          : await repository.update(
+              id,
+              name: name,
+              amount: amount,
+              unit: unit,
+              nutrients: nutrients,
+            );
       return saved.id;
     });
   }
@@ -314,6 +346,13 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
                   onChanged: () {
                     if (_unitError != null) setState(() => _unitError = null);
                   },
+                ),
+                const SizedBox(height: 16),
+                NutrientFields(
+                  inputs: _nutrients,
+                  micronutrientsOnly: true,
+                  note: Strings.savedSupplementNutrientsNote,
+                  onChanged: () => setState(() {}),
                 ),
                 const SizedBox(height: 16),
                 saveFailedMessage(context),

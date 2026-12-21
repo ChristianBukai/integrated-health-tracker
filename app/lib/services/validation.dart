@@ -166,6 +166,24 @@ abstract final class Validation {
   /// Any other optional number: fibre, the micronutrients, supplement amounts.
   static String? optionalAmount(String? text) => _optionalNumber(text);
 
+  /// The amount of a supplement record. It may be left empty, unless the record
+  /// holds micronutrient values ([hasNutrients]): without an amount there is
+  /// nothing to multiply them by (SPEC §10.1).
+  static String? supplementAmount(String? text, {required bool hasNutrients}) =>
+      hasNutrients && _isBlank(text)
+      ? Strings.fieldRequired
+      : optionalAmount(text);
+
+  /// The unit of a saved supplement. It may be left empty, unless micronutrient
+  /// values are filled in ([hasNutrients]): they are the content of one piece
+  /// of that unit (SPEC §10.1).
+  static String? savedSupplementUnit(
+    String? text, {
+    required bool hasNutrients,
+  }) => hasNutrients && _isBlank(text)
+      ? Strings.fieldRequired
+      : optionalUnit(text);
+
   /// The field of one nutrient of a food item. Every one may be left empty.
   static String? nutrient(Nutrient nutrient, String? text) =>
       switch (nutrient) {

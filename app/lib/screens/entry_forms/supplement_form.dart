@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/database.dart';
+import '../../models/nutrient_totals.dart';
 import '../../services/validation.dart';
 import '../../strings.dart';
 import '../settings/saved_supplements_screen.dart';
@@ -12,7 +13,10 @@ import 'form_save.dart';
 ///
 /// A new record's fields start empty. The app never suggests or fills in a
 /// supplement, an amount or a unit (AC-20.3). Only the user's own choice of a
-/// saved supplement ("Use saved supplement", FR-43) fills them in.
+/// saved supplement ("Use saved supplement", FR-43) fills them in, together with
+/// the micronutrients of one piece that the saved supplement holds (DESIGN
+/// §6.8). Those belong to that product: changing the name or the unit removes
+/// them (AC-21.9), and the form lists the ones that will be counted.
 ///
 /// Closes with the `local_date` of the saved record, or with nothing if the
 /// user leaves without saving.
@@ -44,6 +48,12 @@ class _SupplementFormState extends State<SupplementForm>
   String? _amountError;
   String? _unitError;
 
+  /// The micronutrients of one piece that will be saved with the record, and
+  /// the name and unit (trimmed) of the product they belong to.
+  var _nutrients = const <Nutrient, double>{};
+  var _nutrientsName = '';
+  var _nutrientsUnit = '';
+
   @override
   void fillFields() {
     final intake = widget.intake;
@@ -60,6 +70,29 @@ class _SupplementFormState extends State<SupplementForm>
     final amount = intake.amount;
     _amount.text = amount == null ? '' : Strings.plainNumber(amount);
     _unit.text = intake.amountUnit ?? '';
+    _keepNutrients(PieceNutrients.ofIntake(intake), intake.name, _unit.text);
+  }
+
+  /// Holds [nutrients] for the product with this name and unit.
+  void _keepNutrients(
+    Map<Nutrient, double> nutrients,
+    String name,
+    String? unit,
+  ) {
+    _nutrients = nutrients;
+    _nutrientsName = name.trim();
+    _nutrientsUnit = (unit ?? '').trim();
+  }
+
+  /// Removes the micronutrients once the name or the unit is not that of the
+  /// product they came from. Changing the amount keeps them (AC-21.9).
+  void _dropForeignNutrients() {
+    if (_nutrients.isEmpty) return;
+    if (_name.text.trim() == _nutrientsName &&
+        _unit.text.trim() == _nutrientsUnit) {
+      return;
+    }
+    _nutrients = const {};
   }
 
   @override
@@ -85,6 +118,11 @@ class _SupplementFormState extends State<SupplementForm>
       final amount = picked.defaultAmount;
       _amount.text = amount == null ? '' : Strings.plainNumber(amount);
       _unit.text = picked.defaultUnit ?? '';
+      _keepNutrients(
+        PieceNutrients.ofSaved(picked),
+        picked.name,
+        picked.defaultUnit,
+      );
       _nameError = null;
       _amountError = null;
       _unitError = null;
@@ -93,7 +131,11 @@ class _SupplementFormState extends State<SupplementForm>
 
   void _save() {
     final nameError = Validation.requiredName(_name.text);
-    final amountError = Validation.optionalAmount(_amount.text);
+    // The amount is what the micronutrients are multiplied by.
+    final amountError = Validation.supplementAmount(
+      _amount.text,
+      hasNutrients: _nutrients.isNotEmpty,
+    );
     final unitError = Validation.optionalUnit(_unit.text);
     setState(() {
       _nameError = nameError;
@@ -114,6 +156,7 @@ class _SupplementFormState extends State<SupplementForm>
     // Null if the field is empty.
     final amount = Validation.parseNumber(_amount.text);
     final unit = _unit.text;
+    final nutrients = _nutrients;
     final notes = notesController.text;
     saveAndClose(() async {
       final supplement = services.supplement;
@@ -123,6 +166,7 @@ class _SupplementFormState extends State<SupplementForm>
               name: name,
               amount: amount,
               amountUnit: unit,
+              nutrients: nutrients,
               notes: notes,
             )
           : await supplement.update(
@@ -131,6 +175,7 @@ class _SupplementFormState extends State<SupplementForm>
               name: name,
               amount: amount,
               amountUnit: unit,
+              nutrients: nutrients,
               notes: notes,
             );
       return saved.localDate;
@@ -157,9 +202,10 @@ class _SupplementFormState extends State<SupplementForm>
           label: Strings.supplementNameLabel,
           textCapitalization: TextCapitalization.sentences,
           errorText: _nameError,
-          onChanged: () {
-            if (_nameError != null) setState(() => _nameError = null);
-          },
+          onChanged: () => setState(() {
+            _nameError = null;
+            _dropForeignNutrients();
+          }),
         ),
         const SizedBox(height: 16),
         EntryTextField(
@@ -176,10 +222,27 @@ class _SupplementFormState extends State<SupplementForm>
           controller: _unit,
           label: Strings.supplementUnitLabel,
           errorText: _unitError,
-          onChanged: () {
-            if (_unitError != null) setState(() => _unitError = null);
-          },
+          onChanged: () => setState(() {
+            _unitError = null;
+            _dropForeignNutrients();
+          }),
         ),
+        if (_nutrients.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(
+              Strings.supplementCountedTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(Strings.supplementCountedNote),
+          const SizedBox(height: 8),
+          for (final MapEntry(key: nutrient, value: perPiece)
+              in _nutrients.entries)
+            Text(Strings.supplementPieceLine(nutrient, perPiece)),
+        ],
       ],
     );
   }

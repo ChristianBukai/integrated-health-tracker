@@ -1,3 +1,4 @@
+import '../data/database.dart';
 import '../data/repositories/meal_repository.dart';
 import '../models/nutrient_totals.dart';
 
@@ -14,13 +15,51 @@ abstract final class NutritionCalculator {
   }
 
   /// The total of every nutrient over all food items of all [meals], for
-  /// example the meals of one `local_date`.
+  /// example the meals of one `local_date`, plus the micronutrients of the
+  /// [supplements] of that day (DESIGN §6.7).
+  ///
+  /// A supplement adds its amount times the value of one piece, to the 14
+  /// micronutrients only: energy and the macronutrients are meals only. A
+  /// supplement without a value for a nutrient (or without an amount) adds
+  /// nothing, and does not make the total incomplete; only a food item without
+  /// a value does (AC-13.5).
   static Map<Nutrient, NutrientTotal> dailyTotals(
-    Iterable<MealWithItems> meals,
-  ) => totals([
-    for (final meal in meals)
-      for (final item in meal.items) FoodItem.fromRow(item),
-  ]);
+    Iterable<MealWithItems> meals, {
+    Iterable<SupplementIntake> supplements = const [],
+  }) {
+    final foods = [
+      for (final meal in meals)
+        for (final item in meal.items) FoodItem.fromRow(item),
+    ];
+    final fromFood = totals(foods);
+    final pieces = [
+      for (final supplement in supplements)
+        if (supplement.amount case final amount?)
+          PieceNutrients.times(PieceNutrients.ofIntake(supplement), amount),
+    ];
+    return {
+      for (final nutrient in Nutrient.values)
+        nutrient: Nutrient.energyAndMacros.contains(nutrient)
+            ? fromFood[nutrient]!
+            : _withSupplements(
+                fromFood[nutrient]!,
+                foods.any((food) => !food.nutrients.containsKey(nutrient)),
+                [for (final piece in pieces) ?piece[nutrient]],
+              ),
+    };
+  }
+
+  /// A micronutrient's total over the food items, with the [supplementValues]
+  /// added. It is incomplete if a food item has no value ([foodMissing]).
+  static NutrientTotal _withSupplements(
+    NutrientTotal fromFood,
+    bool foodMissing,
+    List<double> supplementValues,
+  ) {
+    if (supplementValues.isEmpty) return fromFood;
+    final sum = supplementValues.fold(fromFood.amount ?? 0.0, (a, b) => a + b);
+    return NutrientTotal(sum, incomplete: foodMissing);
+  }
 
   /// What is left of [target] after [consumed], or by how much it is exceeded
   /// (AC-13.2). Nothing is rounded here.

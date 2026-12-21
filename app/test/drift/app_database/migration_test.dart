@@ -18,6 +18,7 @@ import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v10.dart' as v10;
+import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v9.dart' as v9;
 
 void main() {
@@ -1973,6 +1974,243 @@ void main() {
       final raw = schema.rawDatabase;
       expect(raw.select('SELECT id FROM saved_supplements'), isEmpty);
       expect(raw.select('PRAGMA user_version').single['user_version'], 9);
+      expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
+    });
+  });
+  group('the upgrade to version 11 (supplement micronutrients)', () {
+    // 10 March 2026, 07:00 UTC.
+    const eight = 1773126000000;
+
+    /// The micronutrient columns of `supplement_intakes`, by column name.
+    const columns = [
+      'fibre_g',
+      'sodium_mg',
+      'potassium_mg',
+      'calcium_mg',
+      'magnesium_mg',
+      'iron_mg',
+      'vitamin_a_ug',
+      'vitamin_c_mg',
+      'vitamin_d_ug',
+      'vitamin_e_mg',
+      'vitamin_k_ug',
+      'vitamin_b6_mg',
+      'vitamin_b12_ug',
+      'folate_ug',
+    ];
+
+    Future<List<String>> intakeColumns(AppDatabase database) async => [
+      for (final row
+          in await database
+              .customSelect('PRAGMA table_info(supplement_intakes)')
+              .get())
+        row.read<String>('name'),
+    ];
+
+    test('AC-25.7 AC-21.8 from version 10 keeps every record and the saved '
+        'supplements, and the records have no micronutrients', () async {
+      const oldWater = [
+        v10.WaterIntakesData(
+          id: 'synthetic-water',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Glass',
+          amountMl: 250,
+        ),
+      ];
+      // Not the default values, so that adding the defaults again would show.
+      const oldSettings = [
+        v10.AppSettingsData(
+          id: 1,
+          glucoseUnit: 'mmol_l',
+          weightUnit: 'lb',
+          waterUnit: 'fl_oz',
+          disclaimerAccepted: 1,
+          healthConnectAttempted: 1,
+          notificationsRequested: 1,
+        ),
+      ];
+      const oldSupplements = [
+        v10.SupplementIntakesData(
+          id: 'synthetic-supplement',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Note',
+          name: 'Test supplement',
+          amount: 2,
+          amountUnit: 'tablet',
+        ),
+      ];
+      const oldSaved = [
+        v10.SavedSupplementsData(
+          id: 'synthetic-saved',
+          name: 'Test multivitamin',
+          defaultAmount: 1,
+          defaultUnit: 'tablet',
+          magnesiumMg: 42,
+          vitaminCMg: 120,
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+        ),
+        v10.SavedSupplementsData(
+          id: 'synthetic-saved-plain',
+          name: 'Test powder',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+        ),
+      ];
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 10,
+        newVersion: 11,
+        createOld: v10.DatabaseAtV10.new,
+        createNew: v11.DatabaseAtV11.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.waterIntakes, oldWater);
+          batch.insertAll(oldDb.appSettings, oldSettings);
+          batch.insertAll(oldDb.supplementIntakes, oldSupplements);
+          batch.insertAll(oldDb.savedSupplements, oldSaved);
+        },
+        validateItems: (newDb) async {
+          Future<List<Map<String, dynamic>>> rows(
+            TableInfo<Table, DataClass> table,
+          ) async => [
+            for (final row in await newDb.select(table).get()) row.toJson(),
+          ];
+
+          expect(await rows(newDb.waterIntakes), [
+            for (final row in oldWater) row.toJson(),
+          ]);
+          expect(await rows(newDb.appSettings), [
+            for (final row in oldSettings) row.toJson(),
+          ]);
+          // Every old value is as it was; the new columns are empty ("not
+          // recorded", not 0).
+          final supplements = await rows(newDb.supplementIntakes);
+          expect(supplements, hasLength(1));
+          for (final MapEntry(:key, :value)
+              in oldSupplements.single.toJson().entries) {
+            expect(supplements.single[key], value, reason: key);
+          }
+          expect(supplements.single, hasLength(12 + 14));
+          expect([
+            for (final MapEntry(:key, :value) in supplements.single.entries)
+              if (value == null) key,
+          ], containsAll(['fibreG', 'magnesiumMg', 'vitaminCMg', 'folateUg']));
+          expect(
+            await newDb
+                .customSelect(
+                  'SELECT COUNT(*) AS n FROM supplement_intakes WHERE '
+                  '${columns.map((column) => '$column IS NOT NULL').join(' OR ')}',
+                )
+                .getSingle()
+                .then((row) => row.read<int>('n')),
+            0,
+          );
+          expect(await rows(newDb.savedSupplements), [
+            for (final row in oldSaved) row.toJson(),
+          ]);
+        },
+      );
+    });
+
+    test('AC-25.7 AC-21.4 from version 1 keeps every water entry and the '
+        'settings, and a record can then hold micronutrients', () async {
+      final schema = await verifier.schemaAt(1);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO water_intakes (id, occurred_at_utc, utc_offset_min, '
+          'time_zone, local_date, created_at_utc, updated_at_utc, source, '
+          "amount_ml) VALUES ('kept', 0, 0, 'Europe/London', '2026-03-10', 0, "
+          "0, 'manual', 250)",
+        )
+        ..execute(
+          "INSERT INTO app_settings (id, water_unit) VALUES (1, 'fl_oz')",
+        );
+      final db = AppDatabase(schema.newConnection());
+
+      await verifier.migrateAndValidate(db, 11);
+
+      final water = await db.select(db.waterIntakes).getSingle();
+      expect((water.id, water.amountMl), ('kept', 250));
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.waterUnit, 'fl_oz');
+      expect(await db.select(db.savedSupplements).get(), hasLength(7));
+      expect(await intakeColumns(db), containsAll(columns));
+      await db.customStatement(
+        'INSERT INTO supplement_intakes (id, occurred_at_utc, utc_offset_min, '
+        'time_zone, local_date, created_at_utc, updated_at_utc, source, name, '
+        'amount, amount_unit, magnesium_mg) '
+        "VALUES ('x', 0, 0, 'Europe/London', '2026-03-10', 0, 0, 'manual', "
+        "'n', 2, 'tablet', 42)",
+      );
+      expect(
+        (await db.select(db.supplementIntakes).getSingle()).magnesiumMg,
+        42,
+      );
+      await db.close();
+    });
+
+    test('AC-25.7 an upgraded database refuses the same micronutrient values '
+        'as a new one, and is marked as version 11', () async {
+      final schema = await verifier.schemaAt(10);
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 11);
+      const insert =
+          'INSERT INTO supplement_intakes (id, occurred_at_utc, '
+          'utc_offset_min, time_zone, local_date, created_at_utc, '
+          'updated_at_utc, source, name, folate_ug) VALUES';
+      const rest = "0, 0, 'Europe/London', '2026-03-10', 0, 0, 'manual', 'n'";
+
+      await expectLater(
+        db.customStatement("$insert ('a', $rest, -0.5)"),
+        throwsA(anything),
+      );
+      await db.customStatement("$insert ('b', $rest, 0)");
+      await db.customStatement("$insert ('c', $rest, NULL)");
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+
+      expect(version.read<int>('user_version'), 11);
+      expect(await db.select(db.supplementIntakes).get(), hasLength(2));
+      await db.close();
+    });
+
+    test('AC-25.7 an upgrade from version 10 that fails part of the way '
+        'changes nothing', () async {
+      final schema = await verifier.schemaAt(10);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO water_intakes (id, occurred_at_utc, utc_offset_min, '
+          'time_zone, local_date, created_at_utc, updated_at_utc, source, '
+          "amount_ml) VALUES ('kept', 0, 0, 'Europe/London', '2026-03-10', 0, "
+          "0, 'manual', 250)",
+        )
+        // In the way of the upgrade's last column, after 13 were added.
+        ..execute('ALTER TABLE supplement_intakes ADD COLUMN folate_ug REAL');
+      final db = AppDatabase(schema.newConnection());
+
+      await expectLater(db.select(db.waterIntakes).get(), throwsA(anything));
+      await db.close();
+
+      final raw = schema.rawDatabase;
+      final names = [
+        for (final row in raw.select('PRAGMA table_info(supplement_intakes)'))
+          row['name'],
+      ];
+      expect(names, isNot(contains('fibre_g')));
+      expect(names, isNot(contains('vitamin_b12_ug')));
+      expect(raw.select('PRAGMA user_version').single['user_version'], 10);
       expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
     });
   });

@@ -385,6 +385,51 @@ void main() {
     expect(Validation.mealReminderTimes([480, 720, 1140]), isNull);
   });
 
+  group('supplements with micronutrients', () {
+    test('AC-21.9 the amount of a record with micronutrient values must not be '
+        'empty', () {
+      for (final empty in ['', '   ']) {
+        expect(
+          Validation.supplementAmount(empty, hasNutrients: true),
+          'This field is required.',
+        );
+        expect(Validation.supplementAmount(empty, hasNutrients: false), isNull);
+      }
+      expect(Validation.supplementAmount('2', hasNutrients: true), isNull);
+      expect(Validation.supplementAmount('0', hasNutrients: true), isNull);
+      expect(
+        Validation.supplementAmount('-1', hasNutrients: true),
+        'Enter a number of 0 or more.',
+      );
+      expect(
+        Validation.supplementAmount('x', hasNutrients: false),
+        'Enter a number of 0 or more.',
+      );
+    });
+
+    test('AC-21.7 the unit of a saved supplement must not be empty once a '
+        'micronutrient value is filled in', () {
+      for (final empty in ['', '   ']) {
+        expect(
+          Validation.savedSupplementUnit(empty, hasNutrients: true),
+          'This field is required.',
+        );
+        expect(
+          Validation.savedSupplementUnit(empty, hasNutrients: false),
+          isNull,
+        );
+      }
+      expect(
+        Validation.savedSupplementUnit('tablet', hasNutrients: true),
+        isNull,
+      );
+      expect(
+        Validation.savedSupplementUnit('u' * 21, hasNutrients: true),
+        'Keep it under 20 characters.',
+      );
+    });
+  });
+
   group('calorie check', () {
     const rule1 = 'Protein, carbs and fat add up to about';
     const rule2 =

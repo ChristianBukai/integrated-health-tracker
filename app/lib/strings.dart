@@ -311,6 +311,29 @@ abstract final class Strings {
   static const supplementUnitLabel = 'Unit (optional)';
   static const useSavedSupplement = 'Use saved supplement';
 
+  // The micronutrients of a supplement: listed on its form, and on its detail
+  // view. They are those of one piece, multiplied by the amount (DESIGN §6.8).
+  static const supplementCountedTitle = 'Nutrients counted, per piece';
+  static const supplementCountedNote =
+      'The totals multiply these by the amount. Changing the name or the unit '
+      'removes them.';
+  static const supplementNutrientsTitle = 'Nutrients counted';
+
+  /// One nutrient of a supplement record: the amount of pieces times the value
+  /// of one piece, for example "84.0 mg (2 × 42.0 mg)".
+  static String supplementNutrientLine(
+    Nutrient nutrient,
+    double pieces,
+    double perPiece,
+  ) =>
+      '${nutrientAmount(nutrient, pieces * perPiece)} '
+      '(${plainNumber(pieces)} × ${nutrientAmount(nutrient, perPiece)})';
+
+  /// One nutrient of one piece on the supplement form, for example
+  /// "Magnesium 42.0 mg".
+  static String supplementPieceLine(Nutrient nutrient, double perPiece) =>
+      namedNutrient(nutrient, perPiece);
+
   // Saved supplements: Settings → Saved supplements and the picker. One entry
   // is one piece (SPEC §6.9); the list never says how many to take.
   static const savedSupplementsTitle = 'Saved supplements';
@@ -324,6 +347,9 @@ abstract final class Strings {
   static const savedSupplementNameLabel = 'Name';
   static const savedSupplementAmountLabel = 'Usual amount (optional)';
   static const savedSupplementUnitLabel = 'Unit (optional)';
+  static const savedSupplementNutrientsNote =
+      'The values below are for one piece. They are multiplied by the amount '
+      'you log, and added to the nutrients of the day.';
   static const noSavedSupplements =
       'No saved supplements yet. "$addSavedSupplement" adds one.';
   static const deleteSavedSupplement = 'Delete saved supplement';

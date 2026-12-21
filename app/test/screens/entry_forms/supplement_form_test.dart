@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/models/nutrient_totals.dart';
 import 'package:integrated_health_tracker/screens/dashboard/timeline_list.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/add_entry_chooser.dart';
 import 'package:integrated_health_tracker/screens/entry_forms/supplement_form.dart';
@@ -20,6 +21,9 @@ void main() {
   const yesterday = 'Mon, 9 Mar 2026';
 
   Future<void> press(WidgetTester tester, Finder finder) async {
+    // A field that was just typed in scrolls itself into view first; let it
+    // finish. The form is taller once it lists micronutrients.
+    await tester.pumpAndSettle();
     // The bottom of the form is below the edge of the test screen.
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
@@ -502,6 +506,254 @@ void main() {
     expect(useSaved, findsNothing);
   });
 
+  // What Men's Essentials holds in one piece (DESIGN §6.8).
+  const mensEssentials = {
+    Nutrient.magnesium: 42.0,
+    Nutrient.iron: 7.25,
+    Nutrient.vitaminA: 250.0,
+    Nutrient.vitaminC: 120.0,
+    Nutrient.vitaminD: 2.5,
+    Nutrient.vitaminE: 10.0,
+    Nutrient.vitaminK: 37.5,
+    Nutrient.vitaminB6: 2.8,
+    Nutrient.vitaminB12: 5.0,
+    Nutrient.folate: 200.0,
+  };
+  const essentials = "Men's Essentials (GymBeam)";
+
+  Future<Map<Nutrient, double>> savedNutrients(AppServices services) async =>
+      PieceNutrients.ofIntake((await stored(services)).single);
+
+  testWidgets('AC-21.9 picking a saved supplement lists the micronutrients '
+      'that will be counted, and the record is saved with them', (
+    tester,
+  ) async {
+    final services = testServices();
+    await startForm(tester, services);
+
+    await pick(tester, essentials);
+
+    expect(inForm('Nutrients counted, per piece'), findsOneWidget);
+    expect(
+      inForm(
+        'The totals multiply these by the amount. Changing the name or the '
+        'unit removes them.',
+      ),
+      findsOneWidget,
+    );
+    for (final line in [
+      'Magnesium 42.0 mg',
+      'Iron 7.3 mg',
+      'Vitamin A 250.0 µg',
+      'Vitamin C 120.0 mg',
+      'Vitamin D 2.5 µg',
+      'Vitamin E 10.0 mg',
+      'Vitamin K 37.5 µg',
+      'Vitamin B6 2.8 mg',
+      'Vitamin B12 5.0 µg',
+      'Folate 200.0 µg',
+    ]) {
+      expect(inForm(line), findsOneWidget, reason: line);
+    }
+    await tester.enterText(amountField, '2');
+    await press(tester, saveButton);
+
+    final intake = (await stored(services)).single;
+    expect((intake.amount, intake.amountUnit), (2, 'tablet'));
+    expect(await savedNutrients(services), mensEssentials);
+  });
+
+  testWidgets('AC-21.9 a supplement of the list without micronutrient values '
+      'lists none, and needs no amount', (tester) async {
+    final services = testServices();
+    await startForm(tester, services);
+
+    await pick(tester, 'Creatine');
+
+    expect(inForm('Nutrients counted, per piece'), findsNothing);
+    await press(tester, saveButton);
+
+    final intake = (await stored(services)).single;
+    expect(intake.amount, isNull);
+    expect(await savedNutrients(services), isEmpty);
+  });
+
+  testWidgets('AC-21.9 changing the name removes the micronutrients, and none '
+      'is saved', (tester) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+
+    await tester.enterText(nameField, 'Test multivitamin');
+    await tester.pumpAndSettle();
+
+    expect(inForm('Nutrients counted, per piece'), findsNothing);
+    expect(inForm('Magnesium 42.0 mg'), findsNothing);
+    await tester.enterText(amountField, '2');
+    await press(tester, saveButton);
+    expect(await savedNutrients(services), isEmpty);
+    expect((await stored(services)).single.name, 'Test multivitamin');
+  });
+
+  testWidgets('AC-21.9 changing the unit removes the micronutrients, and none '
+      'is saved', (tester) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+
+    await tester.enterText(unitField, 'capsule');
+    await tester.pumpAndSettle();
+
+    expect(inForm('Nutrients counted, per piece'), findsNothing);
+    await press(tester, saveButton);
+    expect(await savedNutrients(services), isEmpty);
+    expect((await stored(services)).single.amountUnit, 'capsule');
+  });
+
+  testWidgets('AC-21.9 changing the amount keeps the micronutrients, and '
+      'writing the name or unit as it was keeps them too', (tester) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+
+    await tester.enterText(amountField, '3');
+    // Spaces around the name and the unit do not make another product.
+    await tester.enterText(nameField, '  $essentials ');
+    await tester.enterText(unitField, ' tablet');
+    await tester.pumpAndSettle();
+
+    expect(inForm('Magnesium 42.0 mg'), findsOneWidget);
+    await press(tester, saveButton);
+    expect(await savedNutrients(services), mensEssentials);
+    expect((await stored(services)).single.amount, 3);
+  });
+
+  testWidgets('AC-21.9 with the amount emptied, "This field is required." is '
+      'shown and nothing is saved', (tester) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+
+    await tester.enterText(amountField, '');
+    await press(tester, saveButton);
+
+    expect(inForm('This field is required.'), findsOneWidget);
+    expect(await stored(services), isEmpty);
+    expect(find.byType(SupplementForm), findsOneWidget);
+
+    await tester.enterText(amountField, '1');
+    await press(tester, saveButton);
+    expect(find.byType(SupplementForm), findsNothing);
+    expect(await savedNutrients(services), mensEssentials);
+  });
+
+  testWidgets('AC-21.9 the amount stays optional once the micronutrients are '
+      'gone', (tester) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+
+    await tester.enterText(amountField, '');
+    await tester.enterText(nameField, 'Test multivitamin');
+    await press(tester, saveButton);
+
+    expect(find.byType(SupplementForm), findsNothing);
+    expect((await stored(services)).single.amount, isNull);
+  });
+
+  testWidgets('AC-21.9 picking another saved supplement replaces the '
+      'micronutrients', (tester) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+
+    await pick(tester, 'Omega 3 (GymBeam)');
+
+    expect(inForm('Magnesium 42.0 mg'), findsNothing);
+    expect(inForm('Vitamin E 1.0 mg'), findsOneWidget);
+    await press(tester, saveButton);
+    expect(await savedNutrients(services), {Nutrient.vitaminE: 1.0});
+  });
+
+  /// Opens the saved record [intake] in its form.
+  Future<void> openEdit(
+    WidgetTester tester,
+    AppServices services,
+    SupplementIntake intake,
+  ) async {
+    await pumpApp(tester, services);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ServicesScope(
+          services: services,
+          child: SupplementForm.edit(intake: intake),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<SupplementIntake> logEssentials(AppServices services) =>
+      services.supplement.save(
+        enteredTime: DateTime.utc(2026, 3, 10, 8),
+        name: essentials,
+        amount: 2,
+        amountUnit: 'tablet',
+        nutrients: mensEssentials,
+      );
+
+  testWidgets('AC-21.9 a saved record lists its micronutrients, keeps them '
+      'when the amount is changed, and loses them with the name', (
+    tester,
+  ) async {
+    final services = testServices();
+    final logged = await logEssentials(services);
+    await openEdit(tester, services, logged);
+
+    expect(inForm('Magnesium 42.0 mg'), findsOneWidget);
+    await tester.enterText(amountField, '1');
+    await press(tester, saveButton);
+    final changed = (await stored(services)).single;
+    expect(changed.amount, 1);
+    expect(PieceNutrients.ofIntake(changed), mensEssentials);
+
+    await openEdit(tester, services, changed);
+    await tester.enterText(nameField, 'Test multivitamin');
+    await tester.pumpAndSettle();
+    expect(inForm('Magnesium 42.0 mg'), findsNothing);
+    await press(tester, saveButton);
+    expect(await savedNutrients(services), isEmpty);
+  });
+
+  testWidgets('AC-21.9 emptying the amount of a saved record with '
+      'micronutrients shows "This field is required."', (tester) async {
+    final services = testServices();
+    final logged = await logEssentials(services);
+    await openEdit(tester, services, logged);
+
+    await tester.enterText(amountField, '');
+    await press(tester, saveButton);
+
+    expect(inForm('This field is required.'), findsOneWidget);
+    expect((await stored(services)).single.amount, 2);
+  });
+
+  testWidgets('AC-21.9 a saved record that was logged before micronutrients '
+      'existed has none to list, and keeps an empty amount', (tester) async {
+    final services = testServices();
+    final logged = await services.supplement.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 8),
+      name: 'Test supplement',
+    );
+    await openEdit(tester, services, logged);
+
+    expect(inForm('Nutrients counted, per piece'), findsNothing);
+    await press(tester, saveButton);
+
+    expect(find.byType(SupplementForm), findsNothing);
+    expect((await stored(services)).single.amount, isNull);
+  });
+
   testWidgets('the form fits an iPhone 16 Pro with large text', (tester) async {
     // 393 x 852 points at 3 pixels per point, text twice the normal size.
     tester.view.physicalSize = const Size(1179, 2556);
@@ -515,5 +767,22 @@ void main() {
     await press(tester, saveButton);
 
     expect(find.text('Please enter a name.'), findsOneWidget);
+  });
+
+  testWidgets('the form with a list of micronutrients fits an iPhone 16 Pro '
+      'with large text', (tester) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await startForm(tester, testServices());
+    await pick(tester, essentials);
+    await tester.enterText(amountField, '');
+    await press(tester, saveButton);
+
+    expect(inForm('Magnesium 42.0 mg'), findsOneWidget);
+    expect(inForm('This field is required.'), findsOneWidget);
   });
 }
