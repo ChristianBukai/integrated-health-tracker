@@ -27,10 +27,11 @@ The planning documents are long (about 43,000 words together). An agent working 
 | Totals, targets, summaries, units | §6.5, §6.7, and §17.4 for the test data |
 | Screens and navigation | §2.1, §3, §3.1, §4, §5, §16 |
 | Apple Health ⚠ | §10, §13 |
-| Reminders | §8.4 |
+| Reminders | §8.4 (daily check: also §8.5) |
 | Validation messages | `SPEC.md` §10.1 |
 | Build workflows | §11.1 |
 | App icon | §4.1 |
+| Saved supplements | §6.8, and `SPEC.md` §6.9 |
 
 Open any other section when the step refers to it. If two documents disagree, `SPEC.md` wins over `DESIGN.md`, and both win over the code; stop and ask the owner (`CLAUDE.md`).
 
@@ -146,14 +147,14 @@ Rules:
 | **Targets service** | `services/targets_service.dart` | Stores dated targets and returns the target in effect on any date (§6.7). | FR-31, FR-33, FR-38 |
 | **Summary service** | `services/summary_service.dart` | Weekly and monthly averages, counts and "n of N days" coverage (§6.7). | FR-44 – FR-46 |
 | **Glucose sync service** ⚠ | `services/glucose_sync_service.dart` | Asks the HealthKit adapter for readings, saves them without duplicates and records the sync status (§10). | FR-13 – FR-18 |
-| **Reminder service** | `services/reminder_service.dart` | Turns reminder settings into daily repeating local notifications. It cancels and rebuilds them on every settings change and at app launch (§8.4). | FR-48 – FR-50 |
+| **Reminder service** | `services/reminder_service.dart` | Turns reminder settings into daily repeating local notifications. It cancels and rebuilds them on every settings change and at app launch (§8.4). From step 22b also the daily-check reminder, as single notifications for the next 7 days (§8.5). | FR-48 – FR-50 |
 | **Units formatter** | `services/units_formatter.dart` | Converts stored canonical values to display units and user input back to canonical units, with fixed rounding (§6.5). | FR-55 |
 | **Validation** | `services/validation.dart` | All input rules of SPEC §10.1 with their exact messages, as pure functions. | SPEC §10 |
 | **Record time** | `services/record_time.dart` | Calculates `occurred_at_utc`, `utc_offset_min`, `time_zone` and `local_date` from what the user entered (§6.6). | NFR-06 |
 | **Clock** | `services/clock.dart` | Supplies "now" and the device time zone, so tests can fix both. | NFR-06 |
 | **Repositories** | `data/repositories/*.dart` | The only code that reads and writes the database. There is one per record group. Every write runs in a transaction. | FR-51, FR-52 |
 | **HealthKit adapter** ⚠ | `platform/healthkit_adapter.dart` | A thin wrapper around the `health` package: availability, read-permission request, query by date range, result mapping. | FR-11, FR-12 |
-| **Notifications adapter** | `platform/notifications_adapter.dart` | A thin wrapper around `flutter_local_notifications`: permission, schedule a daily repeating notification, cancel by ID range. | FR-49 |
+| **Notifications adapter** | `platform/notifications_adapter.dart` | A thin wrapper around `flutter_local_notifications`: permission, schedule a daily repeating notification, schedule a single one (step 22b), cancel by ID range. | FR-49 |
 
 ### 3.1 Internal API (service operations)
 
@@ -166,7 +167,7 @@ Rules:
 | Component | Operation | Input | Output | Used by |
 |---|---|---|---|---|
 | Timeline service | Watch day | local date, optional set of visible types | stream of the day's `TimelineItem`s, sorted (§6.6) | Dashboard (FR-01 – FR-06, FR-10) |
-| Nutrition calculator | Meal totals / Daily totals | the items of one meal / one local date | for each nutrient: total or "not recorded", plus an incomplete flag | Meal form, overview, nutrition review (FR-27, FR-32) |
+| Nutrition calculator | Meal totals / Daily totals | the items of one meal / the meals and supplements of one local date | for each nutrient: total or "not recorded", plus an incomplete flag | Meal form, overview, nutrition review (FR-27, FR-32) |
 | Nutrition calculator | Scale | meal items, servings (0 < s ≤ 10) | copied items with quantities and nutrients × s | "Use saved meal" (FR-29) |
 | Nutrition calculator | Progress | consumed, target | remaining amount, or exceeded amount, or "no target" | Overview, nutrition review (FR-32) |
 | Targets service | Watch targets on date | local date | stream of the nutrition and water targets in effect that day | Overview, nutrition review (FR-33) |
@@ -182,7 +183,7 @@ Rules:
 | Settings repository | Watch settings / Update | unit choices and flags (§6.4 `app_settings`) | current settings | Units, welcome, connect screens |
 | Units formatter | Format / Parse | value, measure, chosen unit | display string with unit label / canonical value | Every screen showing glucose, weight or water (FR-55) |
 | HealthKit adapter ⚠ | Is available / Request read access / Read glucose | date range | samples (uuid, value in mg/dL, time, source name) | Glucose sync service only |
-| Notifications adapter | Request permission / Schedule daily / Cancel range | ID, time of day, title, body | permission state | Reminder service only |
+| Notifications adapter | Request permission / Schedule daily / Schedule once (22b) / Cancel range | ID, time of day (and date), title, body | permission state | Reminder service only |
 
 **Rules:**
 - Screens never touch the database or HealthKit directly. They go through repositories and services.
@@ -196,11 +197,11 @@ Rules:
 | Screen | File folder (§16) | Responsibility | Stories |
 |---|---|---|---|
 | **Welcome** (first launch) | `screens/onboarding/` | Shows the disclaimer (FR-56) with an "I understand" button. Shown until it is acknowledged. It then offers to connect Apple Health ⚠, which can be skipped. | US-29, US-05 |
-| **Dashboard (Today tab)** | `screens/dashboard/` | Date header with previous/next, date picker and Today; daily overview; glucose day graph ⚠; chronological timeline; "Add" button; type filter (Could). | US-01 – US-04, US-08 |
+| **Dashboard (Today tab)** | `screens/dashboard/` | Date header with previous/next, date picker and Today; daily overview; glucose day graph ⚠; chronological timeline; "Add" button; the daily checks, today only (Should, §8.5); type filter (Could). | US-01 – US-04, US-08, US-21 |
 | **Add-entry chooser** | `screens/entry_forms/` | Pick a record type: meal, insulin, exercise, water, sleep, weight, supplement. | US-03 |
 | **Meal form** | `screens/entry_forms/` | Time, meal type, name and, for a new or one-item meal, the nutrition values directly ("simple meal", SPEC §6.3, stored as one item); for a meal with two or more items, the food items list and live totals. "Use saved meal", "Save as saved meal", servings. | US-10, US-11 |
 | **Food item form** | `screens/entry_forms/` | Name, quantity + unit, kcal, macros, and a collapsible "More nutrients" section with the 14 micronutrients. | US-10 |
-| **Insulin / Exercise / Water / Sleep / Weight / Supplement forms** | `screens/entry_forms/` | One simple form per type, using `validation.dart`. Water has quick-add buttons; supplement has a saved-supplement picker (Should). | US-14 – US-18, US-20, US-21 |
+| **Insulin / Exercise / Water / Sleep / Weight / Supplement forms** | `screens/entry_forms/` | One simple form per type, using `validation.dart`. Water has quick-add buttons; supplement has a saved-supplement picker, "Use saved supplement" (Should, §6.8). | US-14 – US-18, US-20, US-21 |
 | **Entry detail** | `screens/entry_detail/` | Read-only view of any record. Manual records offer Edit and Delete (with confirmation); imported glucose offers neither. | US-26 |
 | **Nutrition review** | `screens/dashboard/` | Opened by tapping the overview: per nutrient consumed / target / remaining or exceeded. | US-13 |
 | **Glucose tab** ⚠ | `screens/glucose/` | Day graph (and week/month, Should), sync status, delay note, Refresh. Added in step 17. | US-07 – US-09 |
@@ -310,7 +311,9 @@ flowchart LR
 | `nutrition_targets`, `water_targets` | measure, amount, `effective_from` | 7 (step 12) |
 | `glucose_readings` ⚠, `glucose_sync_state` ⚠ | `value_mg_dl`, `healthkit_uuid`, `source_name`; sync status | 8 (step 15) |
 | `reminder_settings` | kind, enabled, times | 9 (step 20) |
-| `saved_supplements` | `name`, `default_amount?`, `default_unit?` | 10 (step 22) |
+| `saved_supplements` | `name`, `default_amount?`, `default_unit?`, micronutrients of one piece | 10 (step 22) |
+| `supplement_intakes`, added columns | micronutrients of one piece | 11 (step 22a) |
+| `saved_supplements` and `app_settings`, added columns | `daily_check`; `daily_check_time?` | 12 (step 22b) |
 
 The rule is "each step that changes tables raises the version by one". The current version is `schemaVersion` in `lib/data/app_database.dart`.
 
@@ -340,7 +343,8 @@ The rule is "each step that changes tables raises the version by one". The curre
 **`supplement_intakes`:** common +
 - `name` TEXT not null ≤ 100;
 - `amount?` REAL ≥ 0;
-- `amount_unit?` TEXT ≤ 20.
+- `amount_unit?` TEXT ≤ 20;
+- the 14 micronutrient columns of `meal_items` (`fibre_g` … `folate_ug`), nullable, ≥ 0: the content of **one** `amount_unit`, not of the whole amount (added in version 11, §6.8).
 
 **`meals`:** common +
 - `meal_type?` TEXT, CHECK in (`breakfast`, `lunch`, `dinner`, `snack`);
@@ -387,6 +391,8 @@ The rule is "each step that changes tables raises the version by one". The curre
 - `name` TEXT not null ≤ 100;
 - `default_amount?` REAL ≥ 0;
 - `default_unit?` TEXT ≤ 20;
+- the 14 micronutrient columns of `meal_items` (`fibre_g` … `folate_ug`), nullable, ≥ 0: the content of **one** `default_unit` (§6.8);
+- `daily_check` INTEGER (0/1) not null, default 0 (added in version 12, §8.5);
 - `created_at_utc`, `updated_at_utc` INTEGER.
 
 **`reminder_settings`:**
@@ -408,6 +414,7 @@ The rule is "each step that changes tables raises the version by one". The curre
 | `disclaimer_accepted` | INTEGER, 0/1 | 0 |
 | `health_connect_attempted` | INTEGER, 0/1 | 0 |
 | `notifications_requested` | INTEGER, 0/1 | 0 |
+| `daily_check_time` | TEXT `HH:MM`, nullable; null means the daily-check reminder is off (added in version 12, §8.5) | null |
 
 **`glucose_readings` ⚠:**
 - `id` TEXT primary key;
@@ -473,6 +480,7 @@ Values are **stored** in one canonical unit and converted only for display and i
 - If **no** item has a value: the result is "not recorded". It is shown as "—", never as 0.
 - Otherwise the total is the sum of the values present, and it is marked **incomplete** if at least one item has no value (AC-10.6).
 - Meal total = its items. Daily total = all items of all meals with that `local_date`.
+- **Supplements** (from step 22a) are added to the **daily** total of the 14 micronutrients: amount × value of one piece, for each supplement record of that `local_date`. They never change kcal, macros or meal totals. A supplement without a value adds nothing and does not make a total incomplete; only food items do.
 
 **Calorie check** (validation, SPEC §6.3; owner decision). Input only: no table or database constraint changes.
 - macro kcal = 4 × protein + 4 × carbs + 9 × fat, over the values filled in; margin = the larger of 20 and 10 % of kcal.
@@ -504,6 +512,33 @@ Values are **stored** in one canonical unit and converted only for display and i
 | Empty period | If no figure has data: "No records in this period." |
 
 **Graph gaps** ⚠: consecutive readings more than **15 minutes** apart are drawn as separate line segments (AC-08.3). Dexcom records about every 5 minutes.
+
+### 6.8 Saved supplements and the starter list (SPEC §6.9)
+
+**Plain-language explanation:** one line of the list describes one tablet or capsule. You log how many you took, and the app multiplies.
+
+**Starter list.** Values are for **one piece**, worked out from the product labels as read on 2026-12-21 (label serving ÷ number of pieces in it). They are product facts, not records of anyone's intake. Agents use this table as it is and do not look the products up again.
+
+| Name | Amount and unit | Micronutrients of one piece |
+|---|---|---|
+| Ashwagandha 500 mg (GymBeam) | 1 capsule | — |
+| Creatine | no amount, unit g | — |
+| Magnesium bisglycinate (GymBeam) | 1 capsule | magnesium 75 mg |
+| Men's Essentials (GymBeam) | 1 tablet | magnesium 42 mg, iron 7.25 mg, A 250 µg, C 120 mg, D 2.5 µg, E 10 mg, K 37.5 µg, B6 2.8 mg, B12 5 µg, folate 200 µg |
+| Omega 3 (GymBeam) | 1 capsule | E 1 mg |
+| Vitality Complex (GymBeam) | 1 tablet | magnesium 60 mg, iron 3.5 mg, A 200 µg, C 250 mg, E 12 mg, B6 1.4 mg, B12 2.5 µg, folate 200 µg |
+| Vitamin D3 Plus 5600 IU (My Power Way) | 1 capsule | D 140 µg |
+
+**Rules:**
+- The entries are inserted **once**: in `onCreate` for a new database, and in the 9 → 10 upgrade for an existing one. Nothing checks for them later, so an edited or deleted entry stays that way (AC-21.5). The names are in `strings.dart` (R-07).
+- The list and the picker are sorted by name, ignoring case.
+- **Step 22** stores the micronutrients of the starter entries but does not show or count them. Editing an entry keeps them. Step 22a uses them. Supplements logged before 22a have no values and are not counted afterwards.
+- **Picking** copies name, amount, unit and (from 22a) micronutrients into the form; there is no link to the list. All fields can be changed before saving.
+- **Changing the name or unit** in the form removes the copied micronutrients, because they belong to another product (AC-21.9). Changing the amount keeps them. The same applies when a saved record is edited. The form lists the values that will be counted.
+- **Display:** the units "tablet" and "capsule" are shown in the plural unless the amount is 1 ("1 tablet", "2 tablets"). Other units are shown as typed.
+- In the form of a saved supplement (from 22a), the 14 micronutrients are in a collapsible "More nutrients" section, as in the food item form, with the note that the values are for one piece.
+
+**Hand-calculated example** (test data for AC-13.5): one food item with magnesium 30 mg and no vitamin C, plus 2 tablets of Men's Essentials and 2 capsules of Magnesium bisglycinate. Magnesium = 30 + 2 × 42 + 2 × 75 = **264 mg**, complete. Vitamin C = 2 × 120 = **240 mg**, incomplete because of the food item. Iron = 2 × 7.25 = **14.5 mg**, incomplete.
 
 ---
 
@@ -552,11 +587,13 @@ erDiagram
         text local_date
         text name
         real amount
+        real magnesium_mg
     }
     SAVED_SUPPLEMENTS {
         text id PK
         text name
         real default_amount
+        real magnesium_mg
     }
     GLUCOSE_READINGS {
         text id PK
@@ -652,6 +689,27 @@ See §10.3.
    - **Meal:** one slot per fixed time (≤ 6).
    - **IDs:** water uses notification IDs 1000 – 1099, meal uses 2000 – 2099. The total always stays below iOS's limit of 64 scheduled notifications.
    - **Texts:** "Time to drink some water" and "Time to log your meal", from `strings.dart` (AC-27.6).
+
+### 8.5 Daily check and its reminder (step 22b, SPEC §6.9)
+
+**Plain-language explanation:** a daily check is a shortcut for something taken once a day. Ticking the box writes an ordinary supplement record, so the timeline, summaries and editing need nothing new.
+
+**The check:**
+- A saved supplement with `daily_check` = 1 is shown on the dashboard directly below the daily overview, with its name and a tick box and no amount. Only when the selected day is today. With no such entry, nothing is shown.
+- **Ticked** means: `supplement_intakes` has a record with today's `local_date` and the same name, ignoring case. This is worked out each time; no tick is stored and there is still no link between the list and the records.
+- **Ticking** saves a supplement record with the time now, copied from the entry as picking does (§6.8): name, usual amount, unit and micronutrients. A failed save shows the usual message and leaves the box empty.
+- **Unticking** shows the usual delete confirmation and deletes the latest matching record of today. If another matching record is left, the box stays ticked.
+- The switch "Daily check" is in the saved-supplement form. If it is on and the entry has micronutrient values, the usual amount is required (SPEC §10.1), because a tick has no form to ask for it.
+- **Starter list:** creatine has `daily_check` = 1, the others 0. A new database inserts it like that. The 11 → 12 upgrade adds the column and sets it to 1 for an entry whose name is still exactly the starter name of creatine; it adds no entry.
+
+**The reminder:**
+- It is a third section in Settings → Reminders: a switch and one time. Turning the switch on opens the time picker; cancelling it leaves the reminder off. The time is stored in `app_settings.daily_check_time`, because the `reminder_settings` table only accepts the kinds `water` and `meal`, and migrations only add.
+- Permission is asked as in §8.4 step 2.
+- A repeating iOS notification can't skip one day. So the reminder service schedules **single** notifications for today and the next 6 days, with IDs 3000 – 3006. Together with water (≤ 48) and meals (≤ 6) that is at most 61, below iOS's limit of 64.
+- Today's is scheduled only if its time is still ahead and at least one daily check is open. For the other days all daily checks count as open. With no daily checks, nothing is scheduled.
+- **Texts** (`strings.dart`): one open check: "Did you take your {name} today?" with the name as it is in the list; several: "Did you take your supplements today?".
+- The service cancels IDs 3000 – 3006 and schedules them again at app launch, when the app comes back to the foreground, and after every change of the time, the list or today's supplement records.
+- Tapping the notification only opens the app. There are no buttons on the notification.
 
 ---
 
@@ -908,7 +966,7 @@ No other packages may be added without changing this table.
 | Health data leaving the phone | No network calls carry health data. Local storage only. No analytics, crash-reporting or ad packages (§11.2 is the complete list). |
 | Excess permissions | HealthKit: read blood glucose only. Notifications: requested only when the first reminder is enabled. |
 | Data at rest | Rely on iOS Data Protection: files are encrypted while the device is locked. The database lives in the app's documents folder. |
-| Lock-screen exposure | Generic reminder text only (FR-50, AC-27.6). |
+| Lock-screen exposure | Generic reminder text only; the daily-check reminder may name the supplement (owner decision, FR-50, AC-27.6, AC-27.10). |
 | Imported vs manual confusion | A `source` column on every record; a distinct label and style; imported readings are read-only. |
 | Medical-safety boundary | No dose fields are pre-filled or calculated. No predictive or interpretive logic exists anywhere. A disclaimer is shown (FR-56). An automated forbidden-terms test (§17.5) and the verifier's review checks (§17.6) enforce it. |
 | Development leaks | Synthetic data only, in tests and fixtures. `.gitignore` excludes `*.p12`, `*.cer`, `*.mobileprovision`, `*.ipa`, `.env*`. Spike write-ups contain no glucose values. |
@@ -1021,7 +1079,8 @@ app/                                   Flutter project [1]
       app_shell.dart [1]  database_gate.dart [4]
       dashboard/        dashboard_screen.dart, date_header.dart, timeline_list.dart,
                         timeline_item_tile.dart [4]; overview_panel.dart,
-                        nutrition_review_screen.dart [13]; timeline_filter.dart [24]
+                        nutrition_review_screen.dart [13]; daily_checks.dart [22b];
+                        timeline_filter.dart [24]
       entry_forms/      add_entry_chooser.dart, water_form.dart, form_save.dart [5];
                         insulin_form.dart, exercise_form.dart, entry_form_fields.dart
                         (shared form fields) [7]; sleep_form.dart,
@@ -1177,6 +1236,8 @@ The snapshot command works as written; the snapshots are in `drift_schemas/app_d
 | AC-13.2 | U + W | `services/nutrition_calculator_test.dart`, `screens/dashboard/nutrition_review_screen_test.dart` | 13 |
 | AC-13.3 | U | `services/nutrition_calculator_test.dart` with the §17.4 test day | 13 |
 | AC-13.4 | W | `screens/dashboard/nutrition_review_screen_test.dart` | 13 |
+| AC-13.5 | U + W | `services/nutrition_calculator_test.dart` with the §6.8 example, `screens/dashboard/nutrition_review_screen_test.dart` | 22a |
+| AC-13.6 | W | `screens/dashboard/nutrition_review_screen_test.dart` | 22a |
 | AC-14.1 | R + W | `data/repositories/insulin_repository_test.dart`, `screens/entry_forms/insulin_form_test.dart` | 7 |
 | AC-14.2 | U + W | `services/validation_test.dart`, `screens/entry_forms/insulin_form_test.dart` | 7 |
 | AC-14.3 | W | `screens/dashboard/timeline_item_tile_test.dart` | 7 |
@@ -1203,6 +1264,13 @@ The snapshot command works as written; the snapshots are in `drift_schemas/app_d
 | AC-20.2 | W | `screens/dashboard/timeline_item_tile_test.dart` | 9 |
 | AC-20.3 | S + V | `safety/forbidden_terms_test.dart`; R-01 | 9 |
 | AC-21.1 – 21.3 | R + W | `data/repositories/saved_supplement_repository_test.dart`, `screens/settings/saved_supplements_screen_test.dart`, `screens/entry_forms/supplement_form_test.dart` | 22 |
+| AC-21.4 – 21.5 | R + W | `data/repositories/saved_supplement_repository_test.dart` (new database, and a file database reopened), `drift/app_database/migration_test.dart` (upgrade 9 → 10), `screens/settings/saved_supplements_screen_test.dart` | 22 |
+| AC-21.6 | W | `screens/entry_forms/supplement_form_test.dart`, `screens/dashboard/timeline_item_tile_test.dart` | 22 |
+| AC-21.7 | R + W | `data/repositories/saved_supplement_repository_test.dart`, `screens/settings/saved_supplements_screen_test.dart` | 22a |
+| AC-21.8 | R + W | `data/repositories/supplement_repository_test.dart`, `screens/entry_detail/entry_detail_screen_test.dart` | 22a |
+| AC-21.9 | W | `screens/entry_forms/supplement_form_test.dart` | 22a |
+| AC-21.10 | R + W | `data/repositories/saved_supplement_repository_test.dart`, `drift/app_database/migration_test.dart` (upgrade 11 → 12), `screens/settings/saved_supplements_screen_test.dart` | 22b |
+| AC-21.11 – 21.13 | W | `screens/dashboard/daily_checks_test.dart` | 22b |
 | AC-22.1 | U + W | `services/summary_service_test.dart` (period boundaries), `screens/summaries/summaries_screen_test.dart` | 18 |
 | AC-22.2 | W | `screens/summaries/summaries_screen_test.dart` | 18 |
 | AC-22.3 | U | `services/summary_service_test.dart` | 18 |
@@ -1231,6 +1299,8 @@ The snapshot command works as written; the snapshots are in `drift_schemas/app_d
 | AC-27.6 | U + S | `services/reminder_service_test.dart`; `safety/forbidden_terms_test.dart` | 20 |
 | AC-27.7 | U | `services/reminder_service_test.dart` | 20 |
 | AC-27.8 | V | R-08 | 20 and all later |
+| AC-27.9 | U + W | `services/reminder_service_test.dart`, `screens/settings/reminders_screen_test.dart` | 22b |
+| AC-27.10 – 27.11 | U + M | `services/reminder_service_test.dart`; MC-11, repeated for the daily check | 22b |
 | AC-28.1 | R + W | `data/repositories/settings_repository_test.dart`, `screens/settings/units_screen_test.dart` | 14 |
 | AC-28.2 | U | `services/units_formatter_test.dart` | 14 |
 | AC-28.3 | U + W | `services/units_formatter_test.dart`, `screens/entry_forms/weight_form_test.dart` | 14 |
@@ -1353,7 +1423,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 
 | ID | Check |
 |---|---|
-| R-01 | No code suggests, calculates, pre-fills or comments on insulin amounts, nutrition targets or supplement amounts. |
+| R-01 | No code suggests, calculates, pre-fills or comments on insulin amounts, nutrition targets or supplement amounts. Allowed: copying a saved supplement the user picks into the form, where the starter list's amount of 1 means one piece (§6.8), and logging it by a tick of the daily check (§8.5). |
 | R-02 | No predictive, interpretive, classifying or scoring logic about glucose or any health value. |
 | R-03 | HealthKit: only the blood-glucose **read** type is requested, and there is no write call anywhere. |
 | R-04 | No network calls carry health data; no analytics, ads or crash-reporting packages. |
@@ -1396,7 +1466,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
-**Progress (2026-12-21):** steps 0 – 21, including 14a and 21a, are done and committed. Their manual checks passed except MC-06's weekly re-sign, and the owner has not yet seen the new icon (21a) on the home screen. Steps 22 – 27 are not started. There are 30 steps: 0 – 27 plus 14a and 21a.
+**Progress (2026-12-21):** steps 0 – 21, including 14a and 21a, are done and committed. Their manual checks passed except MC-06's weekly re-sign, and the owner has not yet seen the new icon (21a) on the home screen. Steps 22 – 27, including 22a and 22b, are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
 
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).
@@ -1432,7 +1502,9 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 20 | Agent → Owner | Reminders (v9): notifications adapter, reminder service (§8.4), Settings → Reminders, rescheduling at launch. **Then the owner** does MC-11, MC-12. | AC-27.1 – 27.8 · MC-11, MC-12 |
 | 21 | Agent | Welcome screen (disclaimer until "I understand", then the optional Apple Health offer ⚠), Settings → About. | AC-29.1 – 29.3 |
 | 21a | Agent → Owner | *Owner change:* the app icon (§4.1, SPEC §6.8): `app_colors.dart` (and `app.dart` using it), `tool/make_app_icon_test.dart`, the redrawn icon PNGs, `app_icon_test.dart`. No database change. **Then the owner** sees the new icon on the home screen at the next install. | NFR-14 |
-| 22 | Agent | *Should:* saved supplements (v10), list screen and picker in the supplement form. | AC-21.1 – 21.3 · MC-14 |
+| 22 | Agent | *Should:* saved supplements (v10) with the starter list (§6.8), list screen (add, edit, delete) and picker in the supplement form, plural of "tablet" and "capsule". | AC-21.1 – 21.6 · MC-14 |
+| 22a | Agent | *Owner change:* supplement micronutrients (v11, §6.8): values per piece in the saved-supplement form, copied into the record, shown in its detail view and added to the daily totals (§6.7). | AC-13.5, 13.6, 21.7 – 21.9 |
+| 22b | Agent → Owner | *Owner change:* daily check (v12, §8.5): the switch in the saved-supplement form (on for creatine), tick boxes on today's dashboard, and the daily-check reminder in Settings → Reminders. **Then the owner** repeats MC-11 for this reminder. | AC-21.10 – 21.13, 27.9 – 27.11 · MC-11 (again) |
 | 23 | Agent ⚠ | *Should:* week/month glucose graphs (hourly points for drawing), open a day. | AC-09.1 – 09.3 |
 | 24 | Agent | *Could:* timeline type filter with the "Filter on" indicator. | AC-04.1 – 04.3 |
 | 25 | Agent | *Could:* weight chart (30 days / 90 days / 1 year / all). | AC-19.1 – 19.2 |
@@ -1450,9 +1522,9 @@ After each step, the owner checks the result against the step's criteria and man
 | FR-01 – FR-10 Timeline and dashboard | §3 Timeline service, §4 Dashboard, §6.6 time rules, §8.1 |
 | FR-11 – FR-23 Glucose ⚠ | §10, §6.4 `glucose_readings`, `glucose_sync_state`, §6.7 graph gaps |
 | FR-24 – FR-33 Nutrition | §3 Nutrition calculator, Targets service; §6.4 meal tables; §6.7; §8.2 |
-| FR-34 – FR-43 Lifestyle logging | §4 forms; §6.4 tables |
+| FR-34 – FR-43 Lifestyle logging | §4 forms; §6.4 tables; §6.8, §8.5 |
 | FR-44 – FR-47 Summaries | §3 Summary service; §6.7; §4 Summaries tab |
-| FR-48 – FR-50 Reminders | §3 Reminder service; §8.4 |
+| FR-48 – FR-50 Reminders | §3 Reminder service; §8.4, §8.5 |
 | FR-51 – FR-54 Persistence, edit, delete | §9, §13, §2.1 |
 | FR-55 Units | §6.5 |
 | FR-56 Disclaimer | §4 Welcome and About; §17.5 |

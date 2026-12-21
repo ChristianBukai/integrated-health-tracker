@@ -512,7 +512,15 @@ Each spike's full result is written up in `docs/spikes/`.
     - *Given* the review is showing a day,
     - *when* a meal of that day is added, edited or deleted,
     - *then* the totals reflect the change on returning to the review.
-- **Dependencies:** US-10, US-12.
+  - **AC-13.5:**
+    - *Given* a day with meals and supplement records that hold micronutrient values,
+    - *when* the review is shown,
+    - *then* each micronutrient total includes amount × value of every supplement, and kcal and macros include meals only. A supplement without a value for a nutrient does not make that total "incomplete".
+  - **AC-13.6:**
+    - *Given* the review is showing a day,
+    - *when* a supplement of that day is added, edited or deleted,
+    - *then* the totals reflect the change on returning to the review.
+- **Dependencies:** US-10, US-12; US-21 for AC-13.5 and 13.6.
 
 ---
 
@@ -683,7 +691,7 @@ Each spike's full result is written up in `docs/spikes/`.
 #### US-21 — Reuse saved supplements
 
 - **Epic:** EPIC-04 · **Priority:** Should have · **Spec:** FR-43
-- **Story:** As a user, I want a list of the supplements I take regularly, so that I can log them with one or two taps.
+- **Story:** As a user, I want a list of the supplements I take regularly, so that I can log how many I took with a few taps instead of typing everything.
 - **Acceptance criteria:**
   - **AC-21.1:**
     - *Given* Settings → Saved supplements,
@@ -697,6 +705,47 @@ Each spike's full result is written up in `docs/spikes/`.
     - *Given* a supplement record logged from a saved supplement,
     - *when* the saved supplement is edited or deleted,
     - *then* the past record is unchanged.
+  - **AC-21.4:**
+    - *Given* a new install, or the first start after the update that adds the list,
+    - *when* the user opens Settings → Saved supplements,
+    - *then* the starter list of DESIGN §6.8 is there, with the amounts and units shown in it.
+  - **AC-21.5:**
+    - *Given* a starter entry that the user edited or deleted,
+    - *when* the app is closed and opened again,
+    - *then* the change is kept and the entry does not come back.
+  - **AC-21.6:**
+    - *Given* a saved supplement of 1 tablet picked in the supplement form,
+    - *when* the user changes the amount to 2 and saves,
+    - *then* the timeline shows its name and "2 tablets".
+  - **AC-21.7:**
+    - *Given* the form of a saved supplement,
+    - *when* the user fills in any of the 14 micronutrients of SPEC FR-26 for one piece and saves,
+    - *then* the values are kept and shown when the entry is opened again. If any value is filled in and the unit is empty, "This field is required." is shown.
+  - **AC-21.8:**
+    - *Given* a supplement logged from an entry with micronutrient values,
+    - *when* its detail view is opened,
+    - *then* it shows amount × value for each of them, and later changing or deleting the entry in the list does not change them.
+  - **AC-21.9:**
+    - *Given* the supplement form with micronutrient values from the list,
+    - *when* the user changes the name or the unit, *then* the values are removed, because they belong to another product;
+    - *when* the user empties the amount and saves, *then* "This field is required." is shown.
+  - **AC-21.10:**
+    - *Given* the form of a saved supplement,
+    - *when* the user turns "Daily check" on or off and saves,
+    - *then* today's dashboard shows or hides it with a tick box. For the starter entry Creatine it is on at first.
+  - **AC-21.11:**
+    - *Given* today's dashboard with an unticked daily check,
+    - *when* the user ticks it,
+    - *then* a supplement record is saved with the time now and the entry's usual amount, if it has one; it is on the timeline and the box is ticked.
+  - **AC-21.12:**
+    - *Given* a ticked daily check,
+    - *when* the user unticks it and confirms the deletion, *then* the record is gone and the box is empty;
+    - *when* they cancel, *then* nothing changes.
+  - **AC-21.13:**
+    - *Given* a daily check,
+    - *when* a supplement with the same name is logged today with the supplement form, *then* the box is ticked;
+    - *when* another day is selected, *then* no daily checks are shown;
+    - *when* a new day starts, *then* the box is empty again.
 - **Dependencies:** US-20.
 
 ---
@@ -779,7 +828,7 @@ Each spike's full result is written up in `docs/spikes/`.
 
 | Field | Content |
 |---|---|
-| **Description** | Saving data reliably across app restarts, correcting mistakes (edit/delete), simple water and meal reminders, basic settings such as units, and a clear statement that the app is not a medical tool. |
+| **Description** | Saving data reliably across app restarts, correcting mistakes (edit/delete), simple water, meal and daily-check reminders, basic settings such as units, and a clear statement that the app is not a medical tool. |
 | **Objective** | Make the app trustworthy and easy to use every day. |
 | **User value** | The user's records are safe and correctable, and gentle reminders help them keep logging. |
 | **Related stories** | US-25, US-26, US-27, US-28, US-29 |
@@ -845,10 +894,10 @@ Each spike's full result is written up in `docs/spikes/`.
     - *then* no Edit or Delete action is offered.
 - **Dependencies:** logging stories (US-10, US-14 – US-20).
 
-#### US-27 — Configure water and meal reminders
+#### US-27 — Configure water, meal and daily-check reminders
 
 - **Epic:** EPIC-06 · **Priority:** Must have · **Spec:** FR-48 – FR-50, SPEC §12
-- **Story:** As a user, I want simple reminders to drink water and to log my meals, so that I keep my records complete.
+- **Story:** As a user, I want simple reminders to drink water, to log my meals and to tick off my daily supplements, so that I keep my records complete.
 - **Acceptance criteria:**
   - **AC-27.1:**
     - *Given* Settings → Reminders,
@@ -873,7 +922,7 @@ Each spike's full result is written up in `docs/spikes/`.
   - **AC-27.6:**
     - *Given* any reminder,
     - *when* it is shown,
-    - *then* its text is generic ("Time to drink some water", "Time to log your meal") and contains no health data.
+    - *then* its text is generic ("Time to drink some water", "Time to log your meal") and contains no health data. The only exception is the daily-check reminder, which may name the supplement (AC-27.10).
   - **AC-27.7:**
     - *Given* the reminder settings change, or the app is launched,
     - *when* the reminder service runs,
@@ -882,6 +931,18 @@ Each spike's full result is written up in `docs/spikes/`.
     - *Given* the whole app,
     - *when* it is reviewed,
     - *then* there are no glucose-related reminders, alerts or notifications.
+  - **AC-27.9:**
+    - *Given* Settings → Reminders,
+    - *when* the user turns the daily-check reminder on and picks a time,
+    - *then* one reminder is scheduled for that time on each of the next 7 days. It is off until the user does this, and the screen says that it is renewed whenever the app is opened.
+  - **AC-27.10:**
+    - *Given* the daily-check reminder is on,
+    - *when* exactly one daily check is open for a day, *then* the text is "Did you take your {name} today?";
+    - *when* several are open, *then* it is "Did you take your supplements today?", without names.
+  - **AC-27.11:**
+    - *Given* the daily-check reminder is on,
+    - *when* the last open daily check of today is ticked before the reminder time, *then* no reminder comes today, and the following days stay scheduled;
+    - *when* it is unticked again before that time, *then* today's reminder is back.
 - **Dependencies:** none.
 
 #### US-28 — Choose measurement units
@@ -968,7 +1029,7 @@ Excluded on purpose, based on the non-goals in `project.md` and `project_context
 | US-10 | EPIC-03 | Must | No | FR-24 – FR-27 | AC-10.1 – 10.12 | 10, 14a |
 | US-11 | EPIC-03 | Must | No | FR-28 – FR-30 | AC-11.1 – 11.5 | 11 |
 | US-12 | EPIC-03 | Must | No | FR-31, FR-33 | AC-12.1 – 12.7 | 12, 14a |
-| US-13 | EPIC-03 | Must | No | FR-32 | AC-13.1 – 13.4 | 13 |
+| US-13 | EPIC-03 | Must | No | FR-32 | AC-13.1 – 13.6 | 13 (AC-13.5, 13.6: 22a) |
 | US-14 | EPIC-04 | Must | No | FR-34, FR-35 | AC-14.1 – 14.4 | 7 |
 | US-15 | EPIC-04 | Must | No | FR-36 | AC-15.1 – 15.3 | 7 |
 | US-16 | EPIC-04 | Must | No | FR-37, FR-38 | AC-16.1 – 16.5 | 4–5 (logging), 12 (target), 13 (progress) |
@@ -976,13 +1037,13 @@ Excluded on purpose, based on the non-goals in `project.md` and `project_context
 | US-18 | EPIC-04 | Must | No | FR-40 | AC-18.1 – 18.4 | 8 (lb input: 14) |
 | US-19 | EPIC-04 | Could | No | FR-41 | AC-19.1 – 19.2 | 25 |
 | US-20 | EPIC-04 | Must | No | FR-42 | AC-20.1 – 20.3 | 9 |
-| US-21 | EPIC-04 | Should | No | FR-43 | AC-21.1 – 21.3 | 22 |
+| US-21 | EPIC-04 | Should | No | FR-43 | AC-21.1 – 21.13 | 22 (AC-21.7 – 21.9: 22a; AC-21.10 – 21.13: 22b) |
 | US-22 | EPIC-05 | Must | No | FR-44, FR-46 | AC-22.1 – 22.6 | 18 |
 | US-23 | EPIC-05 | Should | **Yes** | FR-45 | AC-23.1 – 23.3 | 19 |
 | US-24 | EPIC-05 | Could | No | FR-47 | AC-24.1 | 26 |
 | US-25 | EPIC-06 | Must | No | FR-51, FR-52, NFR-04 | AC-25.1 – 25.7 | 3 (database), 4 (open error), 5 (forms, iPhone check), 7+ (migrations) |
 | US-26 | EPIC-06 | Must | AC-26.4 only | FR-53, FR-54 | AC-26.1 – 26.4 | 6 (AC-26.3: 13, 18; AC-26.4: 17) |
-| US-27 | EPIC-06 | Must | No | FR-48 – FR-50 | AC-27.1 – 27.8 | 20 |
+| US-27 | EPIC-06 | Must | No | FR-48 – FR-50 | AC-27.1 – 27.11 | 20 (AC-27.9 – 27.11: 22b) |
 | US-28 | EPIC-06 | Should | No | FR-55 | AC-28.1 – 28.4 | 14 |
 | US-29 | EPIC-06 | Should | No | FR-56 | AC-29.1 – 29.4 | 21 (AC-29.4 from step 1) |
 
@@ -1055,7 +1116,7 @@ Component names (Timeline service, repositories, etc.) refer to [`DESIGN.md`](DE
 | US-18 Weight | T-18.1 Weight table and repository · T-18.2 Weight form · T-18.3 Weight history list | 8 |
 | US-19 Weight chart | T-19.1 Weight chart for a chosen period | 25 |
 | US-20 Supplements | T-20.1 Supplement intake table and repository · T-20.2 Supplement form · T-20.3 Timeline item | 9 |
-| US-21 Saved supplements | T-21.1 Saved supplements table, list screen and quick-log picker | 22 |
+| US-21 Saved supplements | T-21.1 Saved supplements table with the starter list, list screen and quick-log picker · T-21.2 Micronutrients per piece, counted in the daily totals · T-21.3 Daily check on today's dashboard | 22, 22a, 22b |
 
 ### EPIC-05 — Progress Summaries and Reports
 
@@ -1071,6 +1132,6 @@ Component names (Timeline service, repositories, etc.) refer to [`DESIGN.md`](DE
 |---|---|---|
 | US-25 Records persist | T-25.1 Database with versioned migrations and the "never reset" rule · T-25.2 Forms close only after a successful save; show an error otherwise · T-25.3 iPhone persistence check (force-quit, restart, reinstall) | 3 (T-25.2: 5; T-25.3: 5 owner) |
 | US-26 Edit/delete | T-26.1 Entry detail view with Edit and Delete · T-26.2 Delete confirmation dialog · T-26.3 Imported glucose shown without Edit/Delete ⚠ | 6 (T-26.3: 17) |
-| US-27 Reminders | T-27.1 Reminder settings table and screen · T-27.2 Ask for notification permission when a reminder is first enabled · T-27.3 Reminder service: cancel and reschedule local notifications | 20 |
+| US-27 Reminders | T-27.1 Reminder settings table and screen · T-27.2 Ask for notification permission when a reminder is first enabled · T-27.3 Reminder service: cancel and reschedule local notifications · T-27.4 Daily-check reminder | 20 (T-27.4: 22b) |
 | US-28 Units | T-28.1 Units setting screen · T-28.2 Units formatter for display and input conversion | 14 |
 | US-29 Disclaimer | T-29.1 Welcome screen shown until acknowledged · T-29.2 About screen in Settings · T-29.3 Forbidden-terms test over `strings.dart` | 21 (T-29.3: 1) |

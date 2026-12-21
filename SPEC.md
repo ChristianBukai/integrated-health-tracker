@@ -62,7 +62,7 @@ The labels in brackets link each function to its user story in [`EPICS_AND_USER_
 - 4.5 I can log my body weight and see past weights. (US-18)
 - 4.6 I can see my weight on a chart. (US-19, Could)
 - 4.7 I can log the supplements and vitamins I take. (US-20)
-- 4.8 I can keep a list of my regular supplements to log them quickly. (US-21, Should)
+- 4.8 I can keep a list of my regular supplements, which starts with a few products already filled in, and log how many tablets or capsules I took. I can tick off the ones I take every day, such as creatine. (US-21, Should)
 
 **5. Summaries**
 - 5.1 I can see weekly and monthly summaries of my records. (US-22)
@@ -72,7 +72,7 @@ The labels in brackets link each function to its user story in [`EPICS_AND_USER_
 **6. Reminders, settings and data**
 - 6.1 Everything I record is still there after I close the app or restart the phone. (US-25)
 - 6.2 I can edit or delete records I entered by mistake. (US-26)
-- 6.3 I can set simple reminders to drink water and to log meals. (US-27)
+- 6.3 I can set simple reminders to drink water, to log meals and to tick off my daily supplements. (US-27)
 - 6.4 I can choose the units for glucose, weight and water. (US-28, Should)
 - 6.5 I am told clearly that the app is a personal tracking tool, not medical advice. (US-29, Should)
 
@@ -124,7 +124,7 @@ There is one user per installation, with no login, accounts or sharing.
 4. Saved meals and personal nutrition targets.
 5. Manual logging of insulin events, exercise, water, sleep, body weight and supplements.
 6. Daily, weekly and monthly summaries.
-7. Basic water and meal-logging reminders.
+7. Basic water, meal-logging and daily-check reminders.
 8. Persistent storage.
 9. Its own app icon (§6.8).
 
@@ -143,9 +143,9 @@ There is one user per installation, with no login, accounts or sharing.
 
 These come from `project.md`: food database integration, automatic activity and sleep import, data export and more advanced historical analysis.
 
-**Common-foods list** *(requested by the owner; not designed or approved for building yet)*: a short list built into the app (for example a banana, an apple, an orange, 5 % fat ground beef, 100 g potatoes, 100 g rice) with their nutrition filled in, plus foods the user adds themselves. A meal could then hold several of them. The built-in values must come from a published source that is free to use, never guessed.
+**Common-foods list** *(requested by the owner; not designed or approved for building yet)*: a short list built into the app (for example a banana, an apple, an orange, 5 % fat ground beef, 100 g potatoes, 100 g rice) with their nutrition filled in, plus foods the user adds themselves. A meal could then hold several of them. The built-in values must come from a published source that is free to use, never guessed. Amounts are entered **in grams**, not in servings *(owner, 2026-12-21)*: the list holds the values per 100 g, and the app multiplies.
 
-**The "no medical features" rule may be revisited** *(noted by the owner on 2026-12-15; not decided)*: in the future the owner may reconsider some of the excluded features (dose suggestions, predictions, alerts, diagnoses or interpretations, §4.2). **Until the owner changes this spec, the rule stays in force in full**, and agents keep following it (`CLAUDE.md`, R-01, R-02, the forbidden-terms test). Changing it would be a spec change touching §4.2, FR-23, FR-35, FR-46, NFR-10, INITIATIVE success criterion 10, DESIGN §17.5 – §17.6 and `CLAUDE.md`, and it would need its own safety review first.
+**The "no medical features" rule may be revisited** *(noted by the owner on 2026-12-15; not decided)*: in the future the owner may reconsider some of the excluded features (dose suggestions, predictions, alerts, diagnoses or interpretations, §4.2). **Until the owner changes this spec, the rule stays in force in full**, and agents keep following it (`CLAUDE.md`, R-01, R-02, the forbidden-terms test). Changing it would be a spec change touching §4.2, FR-23, FR-35, FR-46, NFR-10, INITIATIVE success criterion 10, DESIGN §17.5 – §17.6 and `CLAUDE.md`, and it would need its own safety review first. *(Owner, 2026-12-21)*: the app is made for one person, who decides what they take. If the app ever shows data to help with lifestyle decisions, it is only a suggestion, never medical advice.
 
 ---
 
@@ -200,7 +200,7 @@ All requirements in this section use Apple Health (see §13.1).
 | FR-29 | Logging from a saved meal shall copy its items and values into a new meal. The user may adjust quantities or servings before saving. Later edits to the saved meal shall not change meals already logged. | M | US-11 |
 | FR-30 | The user shall be able to rename, edit and delete saved meals. Deleting one does not affect logged meals. | M | US-11 |
 | FR-31 | The user shall be able to set, change or clear optional daily targets for calories, protein, carbohydrates, fat and each selected micronutrient. The app shall not suggest target values. | M | US-12 |
-| FR-32 | For the selected day, the app shall show nutrition totals and, where a target exists, the target, the amount consumed and the amount remaining or exceeded. | M | US-13 |
+| FR-32 | For the selected day, the app shall show nutrition totals (from meals and, for micronutrients, logged supplements, §6.9) and, where a target exists, the target, the amount consumed and the amount remaining or exceeded. | M | US-13 |
 | FR-33 | A target change shall apply from the day it is made. Past days shall keep the target in effect on that day *(decided, OQ-18)*. | M | US-12 |
 
 ### 5.4 Lifestyle and health logging (EPIC-04)
@@ -216,7 +216,7 @@ All requirements in this section use Apple Health (see §13.1).
 | FR-40 | The user shall be able to log body weight: a value in the chosen unit, date/time and optional notes. The user can view a list of past weights, newest first. | M | US-18 |
 | FR-41 | The app could show a chart of weight records over a selectable period, showing recorded values only. | C | US-19 |
 | FR-42 | The user shall be able to log a supplement: name (required), optional amount with unit, date/time and optional notes. The app shall not recommend supplements or amounts. | M | US-20 |
-| FR-43 | The user should be able to keep a list of saved supplements and log one quickly. Edits to the list do not change past records. | S | US-21 |
+| FR-43 | The user should be able to keep a list of saved supplements and log one quickly by the number of pieces taken. The list starts with the starter list of §6.9 and may hold the selected micronutrients (FR-26) of one piece. Edits to the list do not change past records. An entry may have a **daily check**: today's dashboard shows it with a tick box, and ticking it logs it (§6.9). | S | US-21 |
 
 ### 5.5 Summaries and reports (EPIC-05)
 
@@ -231,9 +231,9 @@ All requirements in this section use Apple Health (see §13.1).
 
 | ID | Requirement | Pri. | Story |
 |---|---|---|---|
-| FR-48 | The user shall be able to configure (a) water reminders: on/off, repeat interval and active hours; and (b) meal-logging reminders: on/off and one or more fixed daily times. | M | US-27 |
+| FR-48 | The user shall be able to configure (a) water reminders: on/off, repeat interval and active hours; (b) meal-logging reminders: on/off and one or more fixed daily times; and (c) a daily-check reminder: on/off and one time, sent only on days when a daily check is not ticked yet (Should). | M | US-27 |
 | FR-49 | Notification permission shall be requested only when the user first enables a reminder. If permission is denied, the app shall explain how to enable it in iOS Settings. | M | US-27 |
-| FR-50 | Reminder text shall be generic and contain no health data. There shall be no glucose-related notifications. | M | US-27 |
+| FR-50 | Reminder text shall be generic and contain no health data. One exception, decided by the owner: the daily-check reminder may name the supplement. There shall be no glucose-related notifications. | M | US-27 |
 | FR-51 | All manual records, saved meals, saved supplements, targets, reminder settings, other settings and imported glucose readings shall persist across app close, force-quit and phone restart. | M | US-25 |
 | FR-52 | The app shall confirm a save only after successful storage. On failure, it shall show an error and keep the entered data in the form. | M | US-25 |
 | FR-53 | The user shall be able to edit any manual record. All totals, overviews and summaries shall reflect the change immediately. | M | US-26 |
@@ -280,7 +280,7 @@ It also serves as the **daily summary** required by the source documents.
   1. The protein, carbs and fat that are filled in may not add up to more than the calories plus the margin.
   2. When all three are filled in, the calories may not be more than what they add up to (plus 2 kcal per gram of fibre, if entered) plus the margin.
   - It applies to every food item, simple meal and saved meal, and to the daily targets. With a saved meal, the values of one serving are checked, before servings are applied. Records saved before this rule are not changed; they are checked when next saved.
-- **Totals:** meal total = sum of its items; daily total = sum of all meals that day.
+- **Totals:** meal total = sum of its items; daily total = sum of all meals that day, plus the micronutrients of that day's supplements (§6.9).
 - **No food database.** Values are typed in or copied from a saved meal.
 - **Saved meals** are templates. Logging one creates an independent copy (a "snapshot"). This keeps history accurate when a saved meal is later edited.
 - **Servings:** when logging from a saved meal, the user may enter a multiplier (e.g., 1.5 servings), which scales all quantities and nutrient values *(proposed)*. On the simple form, the fields show one serving, and what is saved is the fields × servings.
@@ -304,7 +304,7 @@ These are weekly and monthly descriptive statistics only (see FR-44, FR-45). Day
 
 ### 6.7 Reminders
 
-These are local notifications scheduled on the phone. No server is involved, and they work with the app closed. Only two kinds exist: water and meal logging.
+These are local notifications scheduled on the phone. No server is involved, and they work with the app closed. Only three kinds exist: water, meal logging and the daily check (§6.9).
 
 ### 6.8 App icon *(owner decision, 2026-12-20)*
 
@@ -313,6 +313,18 @@ The app has its own icon instead of Flutter's placeholder logo. The design is th
 - **Colours come from the app's own colour scheme** (the main colour as the background, the glucose graph's colour for the hills, lighter tints for the sky and the ring), so a change of the app's colours changes the icon too.
 - It is readable at home-screen size, has no text, and has no medical symbols: no hearts, crosses, warning signs or red.
 - The exact drawing is in DESIGN §4.1.
+
+### 6.9 Saved supplements *(owner decision, 2026-12-21)*
+
+- **Counted by the piece.** One entry of the list describes **one** tablet or capsule. When logging, the user enters how many were taken, for example 2 tablets of a multivitamin. The manufacturer's suggested serving is not used and not shown.
+- **Starter list.** The list is not empty at first: it holds seven products chosen by the owner, one piece each (creatine without an amount). The exact list, with label values, is in DESIGN §6.8. The entries behave like any other: the user can edit and delete them, and add new ones (for example after changing brand). A deleted entry never comes back by itself.
+- **Micronutrients.** An entry may hold the amounts of the selected micronutrients (FR-26) in one piece, as printed on the label. A supplement logged from it adds amount × value to the day's micronutrient totals. Calories and macronutrients are not affected. Ingredients that are not among the selected micronutrients (for example zinc or omega-3) are not counted.
+- **Daily check** *(for something taken once a day, such as creatine)*. Each entry has a switch "Daily check". It is on for creatine at first and off for the others.
+  - Today's dashboard shows every entry with the switch on, with a tick box and no amount. Ticking it logs the supplement now, with its usual amount if it has one. Unticking deletes that record, after the usual confirmation.
+  - The box is ticked when today has a supplement record with that name, however it was logged.
+  - One optional reminder a day, at a time the user picks, asks "Did you take your Creatine today?". With several entries still open it asks "Did you take your supplements today?". Nothing comes once everything is ticked.
+  - The reminder is planned 7 days ahead and renewed whenever the app is opened. If the app stays closed for longer, it stops until the next opening. The Reminders screen says so.
+- **Not a recommendation.** The list says what a piece contains, never how many to take or when.
 
 ---
 
@@ -342,13 +354,13 @@ The authoritative, complete list of user stories with full acceptance criteria a
 | US-18 | Log weight | EPIC-04 | Must | Value + unit; history list |
 | US-19 | Weight trend chart | EPIC-04 | Could | Recorded values only |
 | US-20 | Log supplements | EPIC-04 | Must | Name, optional amount; no recommendations |
-| US-21 | Saved supplements | EPIC-04 | Should | Quick log; edits don't affect history |
+| US-21 | Saved supplements | EPIC-04 | Should | Starter list; log by the piece; daily check; nutrients count toward the day; edits don't affect history |
 | US-22 | Weekly/monthly summaries | EPIC-05 | Must | Defined metrics; coverage shown; descriptive |
 | US-23 | Glucose in summaries ⚠ | EPIC-05 | Should | Count/avg/min/max; no interpretation |
 | US-24 | Open day from summary | EPIC-05 | Could | Navigates to timeline |
 | US-25 | Records persist | EPIC-06 | Must | Survive restart; confirmed saves; no silent loss |
 | US-26 | Edit/delete records | EPIC-06 | Must | Edit; delete with confirmation; totals update |
-| US-27 | Water and meal reminders | EPIC-06 | Must | Configurable; permission on demand; generic text |
+| US-27 | Water, meal and daily-check reminders | EPIC-06 | Must | Configurable; permission on demand; generic text (the daily check may name the supplement) |
 | US-28 | Measurement units | EPIC-06 | Should | Glucose, weight, water units; display-only conversion |
 | US-29 | Not-medical-advice statement | EPIC-06 | Should | Welcome screen until acknowledged; About; no medical terms |
 
@@ -429,8 +441,8 @@ The authoritative, complete list of user stories with full acceptance criteria a
 | Water | amount |
 | Sleep | start, end (duration derived) |
 | Weight | value |
-| Supplement | name, amount (optional), amount unit (optional) |
-| Saved supplement | name, usual amount and unit |
+| Supplement | name, amount (optional), amount unit (optional), micronutrients per piece (optional, from the saved supplement) |
+| Saved supplement | name, usual amount and unit, micronutrients per piece (optional), daily check on/off |
 | Nutrition targets | per nutrient (optional), effective-from date |
 | Water target | amount, effective-from date |
 | Reminder settings | type, enabled, times/interval, active hours |
@@ -480,6 +492,9 @@ These messages are exact. They live in `lib/strings.dart`, and widget tests chec
 | Calorie check, rule 1 (§6.3), shown next to the calories | Protein, carbs and fat not above calories + margin | "Protein, carbs and fat add up to about {sum} kcal, which is more than the calories." |
 | Calorie check, rule 2 (§6.3), shown next to the calories | With all three filled in, calories not above their sum + margin | "The calories are much higher than the other values add up to (about {sum} kcal)." |
 | Meal | At least one food item | "Add at least one food item." |
+| Supplement amount, when the record has micronutrient values (§6.9) | Must not be empty | "This field is required." |
+| Saved supplement unit, when micronutrient values are filled in (§6.9) | Must not be empty | "This field is required." |
+| Saved supplement usual amount, when the daily check is on and micronutrient values are filled in (§6.9) | Must not be empty | "This field is required." |
 | Servings (saved meal) | > 0 and ≤ 10 | "Enter servings between 0 and 10." |
 | Water per entry | > 0 and ≤ 5,000 ml (converted from fl oz if needed) | "Enter an amount between 0 and 5,000 ml." |
 | Exercise duration | 1 – 600 min | "Enter a duration between 1 and 600 minutes." |
@@ -525,10 +540,10 @@ Validation messages shall appear next to the field. The Save button shall not su
 
 ## 12. Notification and reminder requirements
 
-- Only **water** and **meal-logging** reminders (FR-48).
+- Only **water**, **meal-logging** and **daily-check** reminders (FR-48).
 - Local, on-device notifications. No server and no internet needed.
 - Permission is requested on first use (FR-49).
-- Generic text, with no health data on the lock screen (FR-50).
+- Generic text, with no health data on the lock screen, except the supplement's name in the daily-check reminder (FR-50).
 - Reminders shall be rescheduled correctly after settings change, after the phone restarts and after time-zone changes *(inferred)*.
 - No glucose alerts of any kind.
 - **Platform constraint:** iOS limits how many local notifications one app can have scheduled at the same time (commonly cited as 64). Simple repeating reminders fit well within this. The design should use repeating schedules rather than pre-scheduling many individual notifications.
@@ -580,7 +595,7 @@ Validation messages shall appear next to the field. The Save button shall not su
 - **Minimum permissions:** HealthKit read-only for blood glucose only. Notification permission only when reminders are enabled.
 - **Data stays on the device** in the MVP *(proposed)*. No analytics, advertising or third-party tracking SDKs.
 - **Device protection:** rely on iOS data protection (data encrypted when the phone is locked). An in-app passcode/Face ID lock is **not** in the MVP (OQ-15).
-- **Lock screen:** notifications contain no health data (FR-50).
+- **Lock screen:** notifications contain no health data, except the supplement's name in the daily-check reminder (owner decision, FR-50).
 - **Apple rules:** Apple's HealthKit and App Store guidelines restrict how health data may be used and stored. For example, it may not be used for advertising, and there are rules on storing health data in iCloud. The current wording must be checked before choosing any cloud storage or distribution route.
 - **Repository hygiene:** no real health data, Apple certificates, signing keys or API keys may be committed to GitHub. Test data shall be synthetic.
 - **Medical safety:** the app is a record-keeping tool (FR-35, FR-46, FR-56, NFR-10).

@@ -89,6 +89,14 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 - [ ] **MC-14:** Time yourself. Each of these takes under 30 seconds from the dashboard: water quick-add, a saved meal, a saved supplement.
   - Date / note:
 
+## After step 22b: daily check reminder
+
+- [ ] **MC-11, again for the daily check:**
+  1. In Settings → Reminders, turn on the daily-check reminder, a few minutes from now. Leave Creatine unticked and close the app.
+  2. On another day, tick Creatine before the reminder time.
+  - **Pass:** the first time, "Did you take your Creatine today?" arrives. On the day you ticked it, nothing arrives.
+  - Date / note:
+
 ## Step 27: final acceptance
 
 - [ ] **MC-15:** Turn on airplane mode. Logging, viewing, editing and summaries all work; only the glucose refresh can't get new data.
