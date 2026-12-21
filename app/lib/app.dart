@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
 import 'screens/app_shell.dart';
 import 'screens/database_gate.dart';
 import 'screens/onboarding/welcome_screen.dart';
@@ -18,7 +19,7 @@ class HealthTrackerApp extends StatelessWidget {
     return MaterialApp(
       title: Strings.appTitle,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        colorScheme: ColorScheme.fromSeed(seedColor: appSeedColor),
       ),
       // The gate sits above the navigator, so that every screen, including
       // those opened later, can reach the services.

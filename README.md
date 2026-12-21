@@ -4,12 +4,12 @@ A personal iPhone app that puts a whole day on **one timeline**: Dexcom G6 gluco
 
 It is a record-keeping tool for one person, not a medical device. It never suggests insulin doses, predicts glucose or interprets health values.
 
-## Status (2026-12-15)
+## Status (2026-12-21)
 
 | | |
 |---|---|
-| **Built** | Build steps 0 – 21 of 30 ([`DESIGN.md`](DESIGN.md) §18), including step 14a. Every Must-have feature is in the app and runs on the owner's iPhone 16 Pro. |
-| **Next** | Step 21a (the app's own icon), steps 22 – 26 (Should and Could features), then step 27, the final check on the iPhone. |
+| **Built** | Build steps 0 – 21 of 30 ([`DESIGN.md`](DESIGN.md) §18), including steps 14a and 21a. Every Must-have feature is in the app and runs on the owner's iPhone 16 Pro. The new app icon (21a) has not been installed on the phone yet. |
+| **Next** | Steps 22 – 26 (Should and Could features), then step 27, the final check on the iPhone. |
 | **Technical tests** | All three passed, with limitations: [Apple Health](docs/spikes/SPIKE-01.md), [build and install](docs/spikes/SPIKE-02.md), [storage](docs/spikes/SPIKE-03.md). Still open: whether data survives the weekly re-sign (MC-06). |
 | **Phone checks** | [`docs/MANUAL_CHECKS.md`](docs/MANUAL_CHECKS.md): MC-01 – MC-13 passed except the last part of MC-06; MC-14 – MC-18 come with steps 22 and 27. |
 | **Goal** | Review a day in 1 app instead of 4, with 14 consecutive days of real use, by 31 March 2027 ([`INITIATIVE.md`](INITIATIVE.md)). |

@@ -1396,7 +1396,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
-**Progress (2026-12-15):** steps 0 – 21, including 14a, are done and committed, and their manual checks passed except MC-06's weekly re-sign. Steps 21a and 22 – 27 are not started. There are 30 steps: 0 – 27 plus 14a and 21a.
+**Progress (2026-12-21):** steps 0 – 21, including 14a and 21a, are done and committed. Their manual checks passed except MC-06's weekly re-sign, and the owner has not yet seen the new icon (21a) on the home screen. Steps 22 – 27 are not started. There are 30 steps: 0 – 27 plus 14a and 21a.
 
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).
