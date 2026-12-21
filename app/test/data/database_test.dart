@@ -1,12 +1,14 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
+import 'package:integrated_health_tracker/data/starter_supplements.dart';
 import 'package:integrated_health_tracker/data/repositories/exercise_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/glucose_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/reminder_settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/saved_supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
@@ -46,13 +48,13 @@ void main() {
     ];
   }
 
-  group('schema version 9', () {
+  group('schema version 10', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 9);
+        expect(database.schemaVersion, 10);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -233,6 +235,72 @@ void main() {
         ['saved_meals', 'saved_meal_id', 'id', 'CASCADE'],
       );
     });
+
+    test('has the saved supplement table with the designed columns', () async {
+      final database = inMemoryDatabase();
+
+      expect(await columnsOf(database, 'saved_supplements'), [
+        'id TEXT',
+        'name TEXT',
+        'default_amount REAL?',
+        'default_unit TEXT?',
+        for (final column in [
+          'fibre_g',
+          'sodium_mg',
+          'potassium_mg',
+          'calcium_mg',
+          'magnesium_mg',
+          'iron_mg',
+          'vitamin_a_ug',
+          'vitamin_c_mg',
+          'vitamin_d_ug',
+          'vitamin_e_mg',
+          'vitamin_k_ug',
+          'vitamin_b6_mg',
+          'vitamin_b12_ug',
+          'folate_ug',
+        ])
+          '$column REAL?',
+        'created_at_utc INTEGER',
+        'updated_at_utc INTEGER',
+      ]);
+    });
+
+    test(
+      'refuses saved supplement values that break the designed rules',
+      () async {
+        final database = inMemoryDatabase();
+        Future<void> insert(
+          String id, {
+          String name = 'n',
+          double? amount,
+          String? unit,
+          double? magnesium,
+        }) => database.customStatement(
+          'INSERT INTO saved_supplements (id, name, default_amount, '
+          'default_unit, magnesium_mg, created_at_utc, updated_at_utc) '
+          'VALUES (?, ?, ?, ?, ?, 0, 0)',
+          [id, name, amount, unit, magnesium],
+        );
+
+        for (final refused in [
+          () => insert('a', name: 'n' * 101),
+          () => insert('b', amount: -1),
+          () => insert('c', unit: 'u' * 21),
+          () => insert('d', magnesium: -0.5),
+        ]) {
+          await expectLater(refused(), throwsA(anything));
+        }
+        await insert('e', amount: 0, unit: 'u' * 20, magnesium: 0);
+        await expectLater(insert('e'), throwsA(anything));
+
+        // The starter list is there as well.
+        expect(
+          await database.select(database.savedSupplements).get(),
+          hasLength(starterSupplements.length + 1),
+        );
+      },
+    );
 
     test('has the target tables with the designed columns', () async {
       final database = inMemoryDatabase();
@@ -658,6 +726,23 @@ void main() {
       expect(items, hasLength(2));
       expect(await second.select(second.savedMeals).get(), meals);
       expect(await second.select(second.savedMealItems).get(), items);
+    });
+
+    test('AC-25.1 saved supplements, with the starter list, are all present '
+        'and unchanged', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final repository = SavedSupplementRepository(first, FixedClock());
+      await repository.save(name: 'Test supplement', amount: 2, unit: 'tablet');
+      await repository.save(name: 'Other supplement');
+      final before = await first.select(first.savedSupplements).get();
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(before, hasLength(starterSupplements.length + 2));
+      expect(await second.select(second.savedSupplements).get(), before);
     });
 
     test('AC-25.1 targets are all present and unchanged', () async {

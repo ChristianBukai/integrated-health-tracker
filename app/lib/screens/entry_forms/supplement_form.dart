@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/database.dart';
 import '../../services/validation.dart';
 import '../../strings.dart';
+import '../settings/saved_supplements_screen.dart';
 import 'entry_form_fields.dart';
 import 'form_save.dart';
 
@@ -10,7 +11,8 @@ import 'form_save.dart';
 /// changes a saved one instead (FR-53).
 ///
 /// A new record's fields start empty. The app never suggests or fills in a
-/// supplement, an amount or a unit (AC-20.3).
+/// supplement, an amount or a unit (AC-20.3). Only the user's own choice of a
+/// saved supplement ("Use saved supplement", FR-43) fills them in.
 ///
 /// Closes with the `local_date` of the saved record, or with nothing if the
 /// user leaves without saving.
@@ -68,6 +70,27 @@ class _SupplementFormState extends State<SupplementForm>
     super.dispose();
   }
 
+  /// Copies the name, amount and unit of a saved supplement into the form
+  /// (AC-21.2). Nothing links the record to the saved supplement afterwards,
+  /// and every field can still be changed.
+  Future<void> _useSavedSupplement() async {
+    final picked = await Navigator.of(context).push(
+      MaterialPageRoute<SavedSupplement>(
+        builder: (context) => const SavedSupplementPicker(),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _name.text = picked.name;
+      final amount = picked.defaultAmount;
+      _amount.text = amount == null ? '' : Strings.plainNumber(amount);
+      _unit.text = picked.defaultUnit ?? '';
+      _nameError = null;
+      _amountError = null;
+      _unitError = null;
+    });
+  }
+
   void _save() {
     final nameError = Validation.requiredName(_name.text);
     final amountError = Validation.optionalAmount(_amount.text);
@@ -120,6 +143,15 @@ class _SupplementFormState extends State<SupplementForm>
       title: Strings.typeSupplement,
       onSave: _save,
       fields: [
+        // Only for a new record: a saved one is changed field by field.
+        if (widget.intake == null) ...[
+          OutlinedButton.icon(
+            onPressed: saving ? null : _useSavedSupplement,
+            icon: const Icon(Icons.bookmark_outline),
+            label: const Text(Strings.useSavedSupplement),
+          ),
+          const SizedBox(height: 16),
+        ],
         EntryTextField(
           controller: _name,
           label: Strings.supplementNameLabel,

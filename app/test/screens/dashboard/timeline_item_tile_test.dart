@@ -225,6 +225,24 @@ void main() {
     }
   });
 
+  testWidgets('AC-21.6 "tablet" and "capsule" are shown in the plural unless '
+      'the amount is 1, and other units as typed', (tester) async {
+    for (final (amount, unit, shown) in [
+      (1.0, 'tablet', 'Test supplement · 1 tablet'),
+      (2.0, 'tablet', 'Test supplement · 2 tablets'),
+      (2.0, 'capsule', 'Test supplement · 2 capsules'),
+      (0.5, 'capsule', 'Test supplement · 0.5 capsules'),
+      (0.0, 'tablet', 'Test supplement · 0 tablets'),
+      (2.0, 'Tablet', 'Test supplement · 2 Tablets'),
+      (2.0, 'ml', 'Test supplement · 2 ml'),
+      (2.0, 'softgel', 'Test supplement · 2 softgel'),
+      (null, 'tablet', 'Test supplement · tablet'),
+    ]) {
+      await showTile(tester, await supplement(amount: amount, unit: unit));
+      expect(find.text(shown), findsOneWidget, reason: '$amount $unit');
+    }
+  });
+
   FoodItem food([Map<Nutrient, double> nutrients = const {}]) => FoodItem(
     name: 'Test food',
     quantity: 1,

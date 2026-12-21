@@ -79,9 +79,20 @@ abstract final class Strings {
 
   /// The amount of a supplement with its unit, as recorded, for example
   /// "1000 IU". Either may be missing; null if both are.
+  ///
+  /// "tablet" and "capsule" are shown in the plural unless the amount is 1:
+  /// "1 tablet", "2 tablets" (DESIGN §6.8). Any other unit is shown as typed.
   static String? supplementAmount(double? amount, String? unit) {
-    final parts = [if (amount != null) plainNumber(amount), ?unit];
+    final shownUnit = unit == null || amount == null || amount == 1
+        ? unit
+        : _pluralUnit(unit);
+    final parts = [if (amount != null) plainNumber(amount), ?shownUnit];
     return parts.isEmpty ? null : parts.join(' ');
+  }
+
+  static String _pluralUnit(String unit) {
+    final lower = unit.trim().toLowerCase();
+    return lower == unitTablet || lower == unitCapsule ? '${unit}s' : unit;
   }
 
   /// A typed number again: no thousands separator and no needless zeros.
@@ -298,6 +309,40 @@ abstract final class Strings {
   static const supplementNameLabel = 'Name';
   static const supplementAmountLabel = 'Amount (optional)';
   static const supplementUnitLabel = 'Unit (optional)';
+  static const useSavedSupplement = 'Use saved supplement';
+
+  // Saved supplements: Settings → Saved supplements and the picker. One entry
+  // is one piece (SPEC §6.9); the list never says how many to take.
+  static const savedSupplementsTitle = 'Saved supplements';
+  static const savedSupplementTitle = 'Saved supplement';
+  static const newSavedSupplementTitle = 'New saved supplement';
+  static const chooseSavedSupplementTitle = 'Choose a saved supplement';
+  static const addSavedSupplement = 'Add saved supplement';
+  static const savedSupplementsHelp =
+      'Each entry is one piece, for example one tablet or one capsule. When '
+      'you log one, you only say how many pieces you took.';
+  static const savedSupplementNameLabel = 'Name';
+  static const savedSupplementAmountLabel = 'Usual amount (optional)';
+  static const savedSupplementUnitLabel = 'Unit (optional)';
+  static const noSavedSupplements =
+      'No saved supplements yet. "$addSavedSupplement" adds one.';
+  static const deleteSavedSupplement = 'Delete saved supplement';
+  static const deleteSavedSupplementTitle = 'Delete this saved supplement?';
+  static const deleteSavedSupplementMessage =
+      'Supplements already logged from it are kept.';
+
+  // The starter list of saved supplements (DESIGN §6.8). The units are stored
+  // as written here.
+  static const unitTablet = 'tablet';
+  static const unitCapsule = 'capsule';
+  static const unitGram = 'g';
+  static const starterAshwagandha = 'Ashwagandha 500 mg (GymBeam)';
+  static const starterCreatine = 'Creatine';
+  static const starterMagnesium = 'Magnesium bisglycinate (GymBeam)';
+  static const starterMensEssentials = "Men's Essentials (GymBeam)";
+  static const starterOmega3 = 'Omega 3 (GymBeam)';
+  static const starterVitalityComplex = 'Vitality Complex (GymBeam)';
+  static const starterVitaminD3 = 'Vitamin D3 Plus 5600 IU (My Power Way)';
 
   // The sleep form, and the names of its fields in the detail view. The wake
   // date and time are the record's own date and time.

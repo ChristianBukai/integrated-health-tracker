@@ -8,6 +8,7 @@ import 'package:integrated_health_tracker/data/repositories/exercise_repository.
 import 'package:integrated_health_tracker/data/repositories/insulin_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/meal_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/saved_meal_repository.dart';
+import 'package:integrated_health_tracker/data/repositories/saved_supplement_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/settings_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/sleep_repository.dart';
 import 'package:integrated_health_tracker/data/repositories/supplement_repository.dart';
@@ -23,9 +24,10 @@ import 'fixed_clock.dart';
 /// Services for widget tests: a fresh in-memory database and a fixed clock.
 ///
 /// [settings], [water], [insulin], [exercise], [sleep], [weight],
-/// [supplement], [meal], [savedMeal] and [target] replace a repository with a
-/// fake one. [healthKit] stands in for Apple Health and [notifications] for the
-/// iOS notification system; without them there are none, as on the PC.
+/// [supplement], [meal], [savedMeal], [savedSupplement] and [target] replace a
+/// repository with a fake one. [healthKit] stands in for Apple Health and
+/// [notifications] for the iOS notification system; without them there are
+/// none, as on the PC.
 AppServices testServices({
   FixedClock? clock,
   HealthKitAdapter? healthKit,
@@ -41,6 +43,8 @@ AppServices testServices({
   MealRepository Function(AppDatabase database, FixedClock clock)? meal,
   SavedMealRepository Function(AppDatabase database, FixedClock clock)?
   savedMeal,
+  SavedSupplementRepository Function(AppDatabase database, FixedClock clock)?
+  savedSupplement,
   TargetRepository Function(AppDatabase database, FixedClock clock)? target,
 }) {
   // Without the option, drift leaves a timer behind when a screen stops
@@ -67,6 +71,7 @@ AppServices testServices({
     supplement: supplement?.call(database, usedClock),
     meal: meal?.call(database, usedClock),
     savedMeal: savedMeal?.call(database, usedClock),
+    savedSupplement: savedSupplement?.call(database, usedClock),
     target: target?.call(database, usedClock),
   );
 }

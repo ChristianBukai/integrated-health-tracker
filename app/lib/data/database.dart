@@ -2,12 +2,14 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import 'database.steps.dart';
+import 'starter_supplements.dart';
 import 'tables/common.dart';
 import 'tables/exercise.dart';
 import 'tables/glucose.dart';
 import 'tables/insulin.dart';
 import 'tables/meals.dart';
 import 'tables/reminders.dart';
+import 'tables/saved_supplements.dart';
 import 'tables/saved_meals.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
@@ -41,6 +43,7 @@ part 'database.g.dart';
     GlucoseReadings,
     GlucoseSyncState,
     ReminderSettings,
+    SavedSupplements,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -51,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +69,7 @@ class AppDatabase extends _$AppDatabase {
         const GlucoseSyncStateCompanion(id: Value(GlucoseSyncState.onlyRowId)),
         mode: InsertMode.insertOrIgnore,
       );
+      await insertStarterSupplements(this);
     }),
     // Runs when the file was written by an older build. It all happens in one
     // transaction: a failure leaves the database exactly as it was.
@@ -134,6 +138,11 @@ class AppDatabase extends _$AppDatabase {
     // Step 20: the water and meal reminder settings.
     from8To9: (migrator, schema) async {
       await migrator.createTable(schema.reminderSettings);
+    },
+    // Step 22: saved supplements, with the starter list (DESIGN §6.8).
+    from9To10: (migrator, schema) async {
+      await migrator.createTable(schema.savedSupplements);
+      await insertStarterSupplements(migrator.database);
     },
   );
 }

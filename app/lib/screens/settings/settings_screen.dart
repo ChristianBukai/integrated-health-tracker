@@ -5,6 +5,7 @@ import 'about_screen.dart';
 import 'health_settings_screen.dart';
 import 'reminders_screen.dart';
 import 'saved_meals_screen.dart';
+import 'saved_supplements_screen.dart';
 import 'targets_screen.dart';
 import 'units_screen.dart';
 import 'weight_history_screen.dart';
@@ -69,6 +70,16 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (context) => const SavedMealsScreen(),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.medication_outlined),
+                title: const Text(Strings.savedSupplementsTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const SavedSupplementsScreen(),
                   ),
                 ),
               ),

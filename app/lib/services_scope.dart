@@ -7,6 +7,7 @@ import 'data/repositories/insulin_repository.dart';
 import 'data/repositories/meal_repository.dart';
 import 'data/repositories/reminder_settings_repository.dart';
 import 'data/repositories/saved_meal_repository.dart';
+import 'data/repositories/saved_supplement_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/sleep_repository.dart';
 import 'data/repositories/supplement_repository.dart';
@@ -40,6 +41,7 @@ class AppServices {
     this._supplement,
     this._meal,
     this._savedMeal,
+    this._savedSupplement,
     this._target,
   }) : healthKit = healthKit ?? HealthKitAdapter(),
        notifications = notifications ?? NotificationsAdapter();
@@ -54,6 +56,7 @@ class AppServices {
   final SupplementRepository? _supplement;
   final MealRepository? _meal;
   final SavedMealRepository? _savedMeal;
+  final SavedSupplementRepository? _savedSupplement;
   final TargetRepository? _target;
 
   /// Opens the database and builds the services around it.
@@ -107,6 +110,8 @@ class AppServices {
   late final MealRepository meal = _meal ?? MealRepository(database, clock);
   late final SavedMealRepository savedMeal =
       _savedMeal ?? SavedMealRepository(database, clock);
+  late final SavedSupplementRepository savedSupplement =
+      _savedSupplement ?? SavedSupplementRepository(database, clock);
   late final TargetRepository target =
       _target ?? TargetRepository(database, clock);
   late final TargetsService targets = TargetsService(target);

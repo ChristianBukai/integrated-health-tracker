@@ -8,8 +8,8 @@ It is a record-keeping tool for one person, not a medical device. It never sugge
 
 | | |
 |---|---|
-| **Built** | Build steps 0 – 21 of 32 ([`DESIGN.md`](DESIGN.md) §18), including steps 14a and 21a. Every Must-have feature is in the app and runs on the owner's iPhone 16 Pro. The new app icon (21a) has not been installed on the phone yet. |
-| **Next** | Steps 22 – 26, including 22a and 22b (Should and Could features), then step 27, the final check on the iPhone. |
+| **Built** | Build steps 0 – 22 of 32 ([`DESIGN.md`](DESIGN.md) §18), including steps 14a and 21a. Every Must-have feature is in the app and runs on the owner's iPhone 16 Pro. The new app icon (21a) has not been installed on the phone yet. |
+| **Next** | Steps 22a, 22b and 23 – 26 (Should and Could features), then step 27, the final check on the iPhone. |
 | **Technical tests** | All three passed, with limitations: [Apple Health](docs/spikes/SPIKE-01.md), [build and install](docs/spikes/SPIKE-02.md), [storage](docs/spikes/SPIKE-03.md). Still open: whether data survives the weekly re-sign (MC-06). |
 | **Phone checks** | [`docs/MANUAL_CHECKS.md`](docs/MANUAL_CHECKS.md): MC-01 – MC-13 passed except the last part of MC-06; MC-14 – MC-18 come with steps 22 and 27. |
 | **Goal** | Review a day in 1 app instead of 4, with 14 consecutive days of real use, by 31 March 2027 ([`INITIATIVE.md`](INITIATIVE.md)). |

@@ -1068,6 +1068,7 @@ app/                                   Flutter project [1]
                                        supplements.dart [9]; meals.dart [10]; saved_meals.dart [11];
                                        targets.dart [12]; glucose.dart [15]; reminders.dart [20];
                                        saved_supplements.dart [22]
+      starter_supplements.dart         the starter list of §6.8, inserted once [22]
       repositories/                    water_ [3] settings_ [3] insulin_ exercise_ [7] sleep_ weight_ [8]
                                        supplement_ [9] meal_ [10] saved_meal_ [11] target_ [12]
                                        glucose_ [15] reminder_settings_ [20] saved_supplement_ [22]
@@ -1466,7 +1467,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
-**Progress (2026-12-21):** steps 0 – 21, including 14a and 21a, are done and committed. Their manual checks passed except MC-06's weekly re-sign, and the owner has not yet seen the new icon (21a) on the home screen. Steps 22 – 27, including 22a and 22b, are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
+**Progress (2026-12-21):** steps 0 – 22, including 14a and 21a, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) is still open, and the owner has not yet seen the new icon (21a) on the home screen. Steps 22a, 22b and 23 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
 
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).
@@ -1503,7 +1504,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 21 | Agent | Welcome screen (disclaimer until "I understand", then the optional Apple Health offer ⚠), Settings → About. | AC-29.1 – 29.3 |
 | 21a | Agent → Owner | *Owner change:* the app icon (§4.1, SPEC §6.8): `app_colors.dart` (and `app.dart` using it), `tool/make_app_icon_test.dart`, the redrawn icon PNGs, `app_icon_test.dart`. No database change. **Then the owner** sees the new icon on the home screen at the next install. | NFR-14 |
 | 22 | Agent | *Should:* saved supplements (v10) with the starter list (§6.8), list screen (add, edit, delete) and picker in the supplement form, plural of "tablet" and "capsule". | AC-21.1 – 21.6 · MC-14 |
-| 22a | Agent | *Owner change:* supplement micronutrients (v11, §6.8): values per piece in the saved-supplement form, copied into the record, shown in its detail view and added to the daily totals (§6.7). | AC-13.5, 13.6, 21.7 – 21.9 |
+| 22a | Agent | *Owner change:* supplement micronutrients (v11, §6.8): values per piece in the saved-supplement form, copied into the record, shown in its detail view and added to the daily totals (§6.7). Also two small leftovers of step 22: tests for a failed save and a failed delete on the saved-supplements screen, and the comment in `starter_supplements.dart` that says the insert runs twice (it runs once per database). | AC-13.5, 13.6, 21.7 – 21.9, plus 25.4 / 25.5 for the saved-supplements screen |
 | 22b | Agent → Owner | *Owner change:* daily check (v12, §8.5): the switch in the saved-supplement form (on for creatine), tick boxes on today's dashboard, and the daily-check reminder in Settings → Reminders. **Then the owner** repeats MC-11 for this reminder. | AC-21.10 – 21.13, 27.9 – 27.11 · MC-11 (again) |
 | 23 | Agent ⚠ | *Should:* week/month glucose graphs (hourly points for drawing), open a day. | AC-09.1 – 09.3 |
 | 24 | Agent | *Could:* timeline type filter with the "Filter on" indicator. | AC-04.1 – 04.3 |

@@ -1275,7 +1275,7 @@ void main() {
         'Name',
         'Test supplement',
         'Amount',
-        '1.5 capsule',
+        '1.5 capsules',
         'Notes',
         'With a meal',
         'Edit',
@@ -1302,11 +1302,11 @@ void main() {
 
       expect(find.byType(SupplementForm), findsNothing);
       expect(inDetail('Other supplement'), findsOneWidget);
-      expect(inDetail('2 tablet'), findsOneWidget);
+      expect(inDetail('2 tablets'), findsOneWidget);
       await back(tester);
       expect(textsIn<TimelineList>(tester), [
         'Supplement',
-        'Other supplement · 2 tablet',
+        'Other supplement · 2 tablets',
         '08:00',
       ]);
       final after = (await rows(services)).single;

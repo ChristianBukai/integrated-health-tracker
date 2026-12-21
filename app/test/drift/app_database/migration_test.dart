@@ -3,6 +3,7 @@
 // exists; the data below is filled in by hand. The files in `generated/` are
 // rewritten by that command. All data is synthetic.
 import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integrated_health_tracker/data/database.dart';
@@ -16,6 +17,7 @@ import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v9.dart' as v9;
 
 void main() {
@@ -1744,6 +1746,234 @@ void main() {
       expect(version.read<int>('user_version'), 9);
       expect(await db.select(db.reminderSettings).get(), hasLength(1));
       await db.close();
+    });
+  });
+
+  group('the upgrade to version 10 (saved supplements)', () {
+    // 10 March 2026, 07:00 UTC.
+    const eight = 1773126000000;
+
+    /// The seven names of the starter list, by name.
+    const starterNames = [
+      'Ashwagandha 500 mg (GymBeam)',
+      'Creatine',
+      'Magnesium bisglycinate (GymBeam)',
+      "Men's Essentials (GymBeam)",
+      'Omega 3 (GymBeam)',
+      'Vitality Complex (GymBeam)',
+      'Vitamin D3 Plus 5600 IU (My Power Way)',
+    ];
+
+    Future<List<String>> savedNames(AppDatabase database) async => [
+      for (final row in await database.select(database.savedSupplements).get())
+        row.name,
+    ]..sort();
+
+    test('AC-25.7 AC-21.4 from version 9 keeps every record and the settings, '
+        'and adds the starter list', () async {
+      const oldWater = [
+        v9.WaterIntakesData(
+          id: 'synthetic-water',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          notes: 'Glass',
+          amountMl: 250,
+        ),
+      ];
+      // Not the default values, so that adding the defaults again would show.
+      const oldSettings = [
+        v9.AppSettingsData(
+          id: 1,
+          glucoseUnit: 'mmol_l',
+          weightUnit: 'lb',
+          waterUnit: 'fl_oz',
+          disclaimerAccepted: 1,
+          healthConnectAttempted: 1,
+          notificationsRequested: 1,
+        ),
+      ];
+      const oldSupplements = [
+        v9.SupplementIntakesData(
+          id: 'synthetic-supplement',
+          occurredAtUtc: eight,
+          utcOffsetMin: 60,
+          timeZone: 'Europe/Bratislava',
+          localDate: '2026-03-10',
+          createdAtUtc: eight,
+          updatedAtUtc: eight,
+          source: 'manual',
+          name: 'Test supplement',
+          amount: 2,
+          amountUnit: 'tablet',
+        ),
+      ];
+      const oldReminders = [
+        v9.ReminderSettingsData(
+          kind: 'water',
+          enabled: 1,
+          intervalMin: 120,
+          activeFrom: '08:00',
+          activeTo: '20:00',
+          updatedAtUtc: eight,
+        ),
+      ];
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 9,
+        newVersion: 10,
+        createOld: v9.DatabaseAtV9.new,
+        createNew: v10.DatabaseAtV10.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.waterIntakes, oldWater);
+          batch.insertAll(oldDb.appSettings, oldSettings);
+          batch.insertAll(oldDb.supplementIntakes, oldSupplements);
+          batch.insertAll(oldDb.reminderSettings, oldReminders);
+        },
+        validateItems: (newDb) async {
+          Future<List<Map<String, dynamic>>> rows(
+            TableInfo<Table, DataClass> table,
+          ) async => [
+            for (final row in await newDb.select(table).get()) row.toJson(),
+          ];
+
+          expect(await rows(newDb.waterIntakes), [
+            for (final row in oldWater) row.toJson(),
+          ]);
+          expect(await rows(newDb.appSettings), [
+            for (final row in oldSettings) row.toJson(),
+          ]);
+          expect(await rows(newDb.supplementIntakes), [
+            for (final row in oldSupplements) row.toJson(),
+          ]);
+          expect(await rows(newDb.reminderSettings), [
+            for (final row in oldReminders) row.toJson(),
+          ]);
+          expect(
+            [
+              for (final row
+                  in await newDb.select(newDb.savedSupplements).get())
+                row.name,
+            ]..sort(),
+            starterNames,
+          );
+        },
+      );
+    });
+
+    // The oldest database an iPhone can still hold: nine versions behind.
+    test('AC-25.7 AC-21.4 from version 1 keeps every water entry and the '
+        'settings, and adds the starter list', () async {
+      final schema = await verifier.schemaAt(1);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO water_intakes (id, occurred_at_utc, utc_offset_min, '
+          'time_zone, local_date, created_at_utc, updated_at_utc, source, '
+          "amount_ml) VALUES ('kept', 0, 0, 'Europe/London', '2026-03-10', 0, "
+          "0, 'manual', 250)",
+        )
+        ..execute(
+          "INSERT INTO app_settings (id, water_unit) VALUES (1, 'fl_oz')",
+        );
+      final db = AppDatabase(schema.newConnection());
+
+      await verifier.migrateAndValidate(db, 10);
+
+      final water = await db.select(db.waterIntakes).getSingle();
+      expect((water.id, water.amountMl), ('kept', 250));
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.waterUnit, 'fl_oz');
+      expect(await savedNames(db), starterNames);
+      await db.close();
+    });
+
+    test('AC-25.7 AC-21.4 the starter list of an upgraded database is the same '
+        'as that of a new one, apart from the identifiers and times', () async {
+      final schema = await verifier.schemaAt(9);
+      final upgraded = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(upgraded, 10);
+      final created = AppDatabase(NativeDatabase.memory());
+
+      Future<List<List<Object?>>> contents(AppDatabase database) async => [
+        for (final row in await (database.select(
+          database.savedSupplements,
+        )..orderBy([(row) => OrderingTerm.asc(row.name)])).get())
+          [
+            for (final entry in row.toJson().entries)
+              if (!const {
+                'id',
+                'createdAtUtc',
+                'updatedAtUtc',
+              }.contains(entry.key))
+                entry.value,
+          ],
+      ];
+
+      expect(await contents(upgraded), await contents(created));
+      expect(await contents(created), hasLength(7));
+      await upgraded.close();
+      await created.close();
+    });
+
+    test('AC-25.7 an upgraded database refuses the same saved supplement '
+        'values as a new one, and is marked as version 10', () async {
+      final schema = await verifier.schemaAt(9);
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 10);
+      const insert =
+          'INSERT INTO saved_supplements (id, name, default_amount, '
+          'default_unit, magnesium_mg, created_at_utc, updated_at_utc) VALUES';
+
+      for (final refused in [
+        // A name that is too long, a negative amount, a unit that is too long
+        // and a negative micronutrient.
+        "$insert ('a', '${'n' * 101}', NULL, NULL, NULL, 0, 0)",
+        "$insert ('b', 'n', -1, NULL, NULL, 0, 0)",
+        "$insert ('c', 'n', NULL, '${'u' * 21}', NULL, 0, 0)",
+        "$insert ('d', 'n', NULL, NULL, -0.5, 0, 0)",
+      ]) {
+        await expectLater(db.customStatement(refused), throwsA(anything));
+      }
+      await db.customStatement("$insert ('e', 'n', 0, 'g', 0, 0, 0)");
+      // The same identifier again.
+      await expectLater(
+        db.customStatement("$insert ('e', 'n', NULL, NULL, NULL, 0, 0)"),
+        throwsA(anything),
+      );
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+
+      expect(version.read<int>('user_version'), 10);
+      expect(await db.select(db.savedSupplements).get(), hasLength(8));
+      await db.close();
+    });
+
+    test('AC-25.7 an upgrade from version 9 that fails part of the way changes '
+        'nothing', () async {
+      final schema = await verifier.schemaAt(9);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO water_intakes (id, occurred_at_utc, utc_offset_min, '
+          'time_zone, local_date, created_at_utc, updated_at_utc, source, '
+          "amount_ml) VALUES ('kept', 0, 0, 'Europe/London', '2026-03-10', 0, "
+          "0, 'manual', 250)",
+        )
+        // A table of that name without the columns: the upgrade's table is not
+        // made again, and adding the starter list then fails.
+        ..execute('CREATE TABLE saved_supplements (id TEXT, name TEXT)');
+      final db = AppDatabase(schema.newConnection());
+
+      await expectLater(db.select(db.waterIntakes).get(), throwsA(anything));
+      await db.close();
+
+      final raw = schema.rawDatabase;
+      expect(raw.select('SELECT id FROM saved_supplements'), isEmpty);
+      expect(raw.select('PRAGMA user_version').single['user_version'], 9);
+      expect(raw.select('SELECT id FROM water_intakes').single['id'], 'kept');
     });
   });
 }
