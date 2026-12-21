@@ -48,13 +48,13 @@ void main() {
     ];
   }
 
-  group('schema version 11', () {
+  group('schema version 12', () {
     test(
       'has the water and settings tables with the designed columns',
       () async {
         final database = inMemoryDatabase();
 
-        expect(database.schemaVersion, 11);
+        expect(database.schemaVersion, 12);
         expect(await columnsOf(database, 'water_intakes'), [
           'id TEXT',
           'occurred_at_utc INTEGER',
@@ -75,6 +75,7 @@ void main() {
           'disclaimer_accepted INTEGER',
           'health_connect_attempted INTEGER',
           'notifications_requested INTEGER',
+          'daily_check_time TEXT?',
         ]);
       },
     );
@@ -300,6 +301,7 @@ void main() {
           'folate_ug',
         ])
           '$column REAL?',
+        'daily_check INTEGER',
         'created_at_utc INTEGER',
         'updated_at_utc INTEGER',
       ]);
@@ -332,6 +334,15 @@ void main() {
         }
         await insert('e', amount: 0, unit: 'u' * 20, magnesium: 0);
         await expectLater(insert('e'), throwsA(anything));
+
+        // The daily check is 0 or 1.
+        await expectLater(
+          database.customStatement(
+            'INSERT INTO saved_supplements (id, name, daily_check, '
+            "created_at_utc, updated_at_utc) VALUES ('f', 'n', 2, 0, 0)",
+          ),
+          throwsA(anything),
+        );
 
         // The starter list is there as well.
         expect(
@@ -789,7 +800,7 @@ void main() {
         unit: 'tablet',
         nutrients: {Nutrient.magnesium: 42, Nutrient.folate: 200},
       );
-      await repository.save(name: 'Other supplement');
+      await repository.save(name: 'Other supplement', dailyCheck: true);
       final before = await first.select(first.savedSupplements).get();
       await first.close();
 
@@ -797,6 +808,12 @@ void main() {
       addTearDown(second.close);
 
       expect(before, hasLength(starterSupplements.length + 2));
+      // The daily check of the starter entry and of the new one are kept.
+      expect(
+        before.where((row) => row.dailyCheck).map((row) => row.name).toList()
+          ..sort(),
+        ['Creatine', 'Other supplement'],
+      );
       expect(await second.select(second.savedSupplements).get(), before);
     });
 
@@ -905,13 +922,17 @@ void main() {
         healthConnectAttempted: true,
         notificationsRequested: true,
       );
+      final withTime = await SettingsRepository(first)
+          .setDailyCheckTime(20 * 60);
       await first.close();
 
       final second = openDatabaseFile(file);
       addTearDown(second.close);
 
       // Still the one row: reopening does not add the defaults again.
-      expect(await second.select(second.appSettings).get(), [before]);
+      expect(await second.select(second.appSettings).get(), [withTime]);
+      expect(before.dailyCheckTime, null);
+      expect(withTime.dailyCheckTime, '20:00');
     });
   });
 }

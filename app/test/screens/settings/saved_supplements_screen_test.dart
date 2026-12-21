@@ -442,6 +442,227 @@ void main() {
     expect(await piece(services, 'Test powder'), isEmpty);
   });
 
+  group('the daily check', () {
+    final dailyCheckSwitch = find.widgetWithText(
+      SwitchListTile,
+      Strings.savedSupplementDailyCheckLabel,
+    );
+    final required = find.descendant(
+      of: find.byType(SavedSupplementForm),
+      matching: find.text('This field is required.'),
+    );
+
+    bool isOn(WidgetTester tester) =>
+        tester.widget<SwitchListTile>(dailyCheckSwitch).value;
+
+    Future<bool> dailyCheckOf(AppServices services, String name) async =>
+        (await stored(services))
+            .singleWhere((row) => row.name == name)
+            .dailyCheck;
+
+    testWidgets('AC-21.10 the switch is on for Creatine and off for the '
+        'other starter entries and for a new one', (tester) async {
+      useTallScreen(tester);
+      final services = testServices();
+      await openList(tester, services);
+
+      await press(tester, find.text('Creatine'));
+      expect(isOn(tester), isTrue);
+      await press(tester, find.byType(BackButton));
+      await press(tester, find.text('Omega 3 (GymBeam)'));
+      expect(isOn(tester), isFalse);
+      await press(tester, find.byType(BackButton));
+      await press(tester, addButton);
+      expect(isOn(tester), isFalse);
+      expect(
+        find.textContaining('Ticking it logs the supplement.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('AC-21.10 turning it on or off and saving keeps it, and it '
+        'shows or hides the tick box on the Today tab', (tester) async {
+      useTallScreen(tester);
+      final services = testServices();
+      await openList(tester, services);
+
+      await press(tester, addButton);
+      await tester.enterText(field('Name'), 'Test powder');
+      await press(tester, dailyCheckSwitch);
+      expect(isOn(tester), isTrue);
+      await press(tester, saveButton);
+
+      expect(await dailyCheckOf(services, 'Test powder'), isTrue);
+      await press(tester, find.byType(BackButton));
+      await press(tester, find.text(Strings.tabToday));
+      expect(find.widgetWithText(CheckboxListTile, 'Test powder'), findsOne);
+      expect(find.widgetWithText(CheckboxListTile, 'Creatine'), findsOne);
+
+      // Back in the list: turn Creatine's check off.
+      await press(tester, find.text(Strings.tabSettings));
+      await press(tester, find.text('Saved supplements'));
+      await press(tester, find.text('Creatine'));
+      await press(tester, dailyCheckSwitch);
+      expect(isOn(tester), isFalse);
+      await press(tester, saveButton);
+
+      expect(await dailyCheckOf(services, 'Creatine'), isFalse);
+      // And the saved entry opens with the switch as it was saved.
+      await press(tester, find.text('Test powder'));
+      expect(isOn(tester), isTrue);
+      await press(tester, find.byType(BackButton));
+      await press(tester, find.byType(BackButton));
+      await press(tester, find.text(Strings.tabToday));
+      expect(find.widgetWithText(CheckboxListTile, 'Creatine'), findsNothing);
+      expect(find.widgetWithText(CheckboxListTile, 'Test powder'), findsOne);
+    });
+
+    testWidgets('AC-21.10 an entry without micronutrient values can have the '
+        'daily check without a usual amount', (tester) async {
+      useTallScreen(tester);
+      final services = testServices();
+      await openList(tester, services);
+      await press(tester, addButton);
+
+      await tester.enterText(field('Name'), 'Test powder');
+      await press(tester, dailyCheckSwitch);
+      await press(tester, saveButton);
+
+      expect(find.byType(SavedSupplementForm), findsNothing);
+      expect(await dailyCheckOf(services, 'Test powder'), isTrue);
+    });
+
+    testWidgets('AC-21.10 with the daily check on and micronutrient values, '
+        'the usual amount is required, and a number then saves it', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final services = testServices();
+      await openList(tester, services);
+      await press(tester, addButton);
+      await tester.enterText(field('Name'), 'Test multivitamin');
+      await tester.enterText(field('Unit (optional)'), 'tablet');
+      await press(tester, dailyCheckSwitch);
+      await press(tester, moreNutrients);
+      await tester.enterText(field('Magnesium (mg)'), '42');
+
+      await press(tester, saveButton);
+
+      expect(required, findsOneWidget);
+      expect(find.byType(SavedSupplementForm), findsOneWidget);
+      expect(await stored(services), hasLength(7));
+
+      await tester.enterText(field('Usual amount (optional)'), '1');
+      await press(tester, saveButton);
+
+      expect(find.byType(SavedSupplementForm), findsNothing);
+      expect(await dailyCheckOf(services, 'Test multivitamin'), isTrue);
+      expect(await piece(services, 'Test multivitamin'), {
+        Nutrient.magnesium: 42.0,
+      });
+    });
+
+    testWidgets('AC-21.10 with micronutrient values but the daily check off, '
+        'the usual amount stays optional', (tester) async {
+      useTallScreen(tester);
+      final services = testServices();
+      await openList(tester, services);
+      await press(tester, addButton);
+      await tester.enterText(field('Name'), 'Test multivitamin');
+      await tester.enterText(field('Unit (optional)'), 'tablet');
+      await press(tester, moreNutrients);
+      await tester.enterText(field('Magnesium (mg)'), '42');
+
+      await press(tester, saveButton);
+
+      expect(find.byType(SavedSupplementForm), findsNothing);
+      expect(await dailyCheckOf(services, 'Test multivitamin'), isFalse);
+    });
+
+    testWidgets('AC-21.9 the "required" message on the usual amount goes as '
+        'soon as the daily check is off, or the values that made it required '
+        'are emptied', (tester) async {
+      useTallScreen(tester);
+      final services = testServices();
+      await openList(tester, services);
+      await press(tester, addButton);
+      await tester.enterText(field('Name'), 'Test multivitamin');
+      await tester.enterText(field('Unit (optional)'), 'tablet');
+      await press(tester, dailyCheckSwitch);
+      await press(tester, moreNutrients);
+      await tester.enterText(field('Magnesium (mg)'), '42');
+      await press(tester, saveButton);
+      expect(required, findsOneWidget);
+
+      // The switch goes off.
+      await press(tester, dailyCheckSwitch);
+      expect(required, findsNothing);
+
+      // On again, the message is not there before Save, and after Save it is.
+      await press(tester, dailyCheckSwitch);
+      expect(required, findsNothing);
+      await press(tester, saveButton);
+      expect(required, findsOneWidget);
+
+      // The values go.
+      await tester.enterText(field('Magnesium (mg)'), '');
+      await tester.pump();
+      expect(required, findsNothing);
+    });
+
+    testWidgets('AC-21.9 the "required" message on the unit goes as soon as '
+        'the micronutrient values that made it required are emptied', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final services = testServices();
+      await openList(tester, services);
+      await press(tester, addButton);
+      await tester.enterText(field('Name'), 'Test powder');
+      await press(tester, moreNutrients);
+      await tester.enterText(field('Calcium (mg)'), '30');
+      await tester.enterText(field('Iron (mg)'), '2');
+      await press(tester, saveButton);
+      expect(required, findsOneWidget);
+
+      // One value is left: the unit is still required.
+      await tester.enterText(field('Calcium (mg)'), '');
+      await tester.pump();
+      expect(required, findsOneWidget);
+
+      await tester.enterText(field('Iron (mg)'), '');
+      await tester.pump();
+      expect(required, findsNothing);
+
+      // And the form saves without a unit.
+      await press(tester, saveButton);
+      expect(find.byType(SavedSupplementForm), findsNothing);
+      expect(await piece(services, 'Test powder'), isEmpty);
+    });
+
+    testWidgets('AC-25.4 AC-25.5 a failed save keeps the form open with the '
+        'switch as it was set', (tester) async {
+      useTallScreen(tester);
+      late FakeSavedSupplementRepository repository;
+      final services = testServices(
+        savedSupplement: (database, clock) =>
+            repository = FakeSavedSupplementRepository(database, clock),
+      );
+      await openList(tester, services);
+      await press(tester, addButton);
+      await tester.enterText(field('Name'), 'Test powder');
+      await press(tester, dailyCheckSwitch);
+      repository.failing = true;
+
+      await press(tester, saveButton);
+
+      expect(find.text("Couldn't save. Please try again."), findsOneWidget);
+      expect(find.byType(SavedSupplementForm), findsOneWidget);
+      expect(isOn(tester), isTrue);
+      expect(await stored(services), hasLength(7));
+    });
+  });
+
   testWidgets('AC-21.7 a micronutrient that is not a number shows a message, '
       'opens the section, and saves nothing', (tester) async {
     useTallScreen(tester);

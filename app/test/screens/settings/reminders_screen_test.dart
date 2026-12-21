@@ -419,4 +419,158 @@ void main() {
     expect(find.byType(RemindersScreen), findsOneWidget);
     expect(find.text(Strings.notificationsOff), findsOneWidget);
   });
+
+  group('the daily-check reminder', () {
+    const label = 'Daily check reminder';
+
+    /// Today's notifications of the daily check, by day, from their ids.
+    Map<int, int> dailyCheckMinutes(FakeNotificationsAdapter adapter) => {
+      for (final MapEntry(:key, :value) in adapter.scheduled.entries)
+        if (key >= 3000 && key <= 3006) key: value.minuteOfDay,
+    };
+
+    testWidgets('AC-27.9 it is off at first, and the screen says that it is '
+        'renewed whenever the app is opened', (tester) async {
+      final adapter = FakeNotificationsAdapter();
+      await openReminders(tester, testServices(notifications: adapter));
+
+      expect(isOn(tester, label), isFalse);
+      expect(
+        find.textContaining('renewed whenever you open the app'),
+        findsOne,
+      );
+      expect(find.textContaining('next 7 days'), findsOneWidget);
+      // No time to change while it is off.
+      expect(find.text('Time'), findsNothing);
+      expect(dailyCheckMinutes(adapter), isEmpty);
+    });
+
+    testWidgets('AC-27.9 switching it on opens the time picker, and the time '
+        'chosen is shown and scheduled for each of the next 7 days', (
+      tester,
+    ) async {
+      final adapter = FakeNotificationsAdapter();
+      final services = testServices(notifications: adapter);
+      await openReminders(tester, services);
+
+      await press(tester, switchOf(label));
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      await typeTime(tester, '20', '30');
+
+      expect(isOn(tester, label), isTrue);
+      expect(find.text('20:30'), findsOneWidget);
+      expect(find.text('Time'), findsOneWidget);
+      // 18:00 now: today and the next 6 days.
+      expect(dailyCheckMinutes(adapter), {
+        for (var id = 3000; id <= 3006; id++) id: 20 * 60 + 30,
+      });
+      expect((await services.settings.get()).dailyCheckTime, '20:30');
+      expect(adapter.permissionRequests, 1);
+    });
+
+    testWidgets('AC-27.9 leaving the time picker without a time leaves the '
+        'reminder off, and asks nothing', (tester) async {
+      final adapter = FakeNotificationsAdapter();
+      final services = testServices(notifications: adapter);
+      await openReminders(tester, services);
+
+      await press(tester, switchOf(label));
+      await press(tester, find.text('Cancel'));
+
+      expect(find.byType(TimePickerDialog), findsNothing);
+      expect(isOn(tester, label), isFalse);
+      expect((await services.settings.get()).dailyCheckTime, null);
+      expect(adapter.permissionRequests, 0);
+      expect(adapter.scheduled, isEmpty);
+    });
+
+    testWidgets('AC-27.9 the time can be changed, and switching it off removes '
+        'the reminders but remembers nothing', (tester) async {
+      final adapter = FakeNotificationsAdapter();
+      final services = testServices(notifications: adapter);
+      await openReminders(tester, services);
+      await press(tester, switchOf(label));
+      await typeTime(tester, '20', '30');
+
+      await press(tester, pickerField('Time'));
+      await typeTime(tester, '21', '15');
+
+      expect(find.text('21:15'), findsOneWidget);
+      expect(dailyCheckMinutes(adapter).values.toSet(), {21 * 60 + 15});
+      expect(dailyCheckMinutes(adapter), hasLength(7));
+
+      // Cancelling the picker keeps the time.
+      await press(tester, pickerField('Time'));
+      await press(tester, find.text('Cancel'));
+      expect(find.text('21:15'), findsOneWidget);
+
+      await press(tester, switchOf(label));
+
+      expect(isOn(tester, label), isFalse);
+      expect(find.text('Time'), findsNothing);
+      expect(dailyCheckMinutes(adapter), isEmpty);
+      expect((await services.settings.get()).dailyCheckTime, null);
+      // Switching on again asks for a time again, and iOS is not asked again.
+      await press(tester, switchOf(label));
+      await typeTime(tester, '07', '45');
+      expect(find.text('07:45'), findsOneWidget);
+      expect(adapter.permissionRequests, 1);
+    });
+
+    testWidgets('AC-27.3 AC-27.9 the daily-check reminder counts as a first '
+        'reminder, and when iOS is declined the screen says so', (
+      tester,
+    ) async {
+      final adapter = FakeNotificationsAdapter(userAllows: false);
+      final services = testServices(notifications: adapter);
+      await openReminders(tester, services);
+      expect(find.text(Strings.notificationsOff), findsNothing);
+
+      await press(tester, switchOf(label));
+      await typeTime(tester, '20', '00');
+
+      expect(find.text(Strings.notificationsOff), findsOneWidget);
+      expect(isOn(tester, label), isTrue);
+      expect((await services.settings.get()).dailyCheckTime, '20:00');
+    });
+
+    testWidgets('AC-27.9 a time that cannot be stored shows a message and '
+        'leaves the screen as it was', (tester) async {
+      final adapter = FakeNotificationsAdapter();
+      final services = testServices(notifications: adapter);
+      await openReminders(tester, services);
+      await services.database.customStatement(
+        'CREATE TRIGGER no_settings BEFORE UPDATE ON app_settings '
+        "BEGIN SELECT RAISE(ABORT, 'synthetic'); END",
+      );
+
+      await press(tester, switchOf(label));
+      await typeTime(tester, '20', '00');
+
+      expect(find.text("Couldn't save. Please try again."), findsOneWidget);
+      expect(isOn(tester, label), isFalse);
+      expect(dailyCheckMinutes(adapter), isEmpty);
+    });
+
+    testWidgets('AC-27.9 the time that is stored is shown when the screen is '
+        'opened again, and the screen fits an iPhone 16 Pro with large text', (
+      tester,
+    ) async {
+      // 393 x 852 points at 3 pixels per point, text twice the normal size.
+      tester.view.physicalSize = const Size(1179, 2556);
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final services = testServices(notifications: FakeNotificationsAdapter());
+      await services.settings.setDailyCheckTime(19 * 60 + 5);
+
+      // Anything that does not fit fails the test by itself.
+      await openReminders(tester, services);
+      await tester.ensureVisible(switchOf(label));
+
+      expect(isOn(tester, label), isTrue);
+      expect(find.text('19:05'), findsOneWidget);
+    });
+  });
 }

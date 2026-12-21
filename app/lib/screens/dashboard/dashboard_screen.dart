@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../models/timeline_item.dart';
@@ -14,6 +16,7 @@ import '../entry_forms/supplement_form.dart';
 import '../entry_forms/water_form.dart';
 import '../entry_forms/weight_form.dart';
 import '../glucose/glucose_day_chart.dart';
+import 'daily_checks.dart';
 import 'date_header.dart';
 import 'nutrition_review_screen.dart';
 import 'overview_panel.dart';
@@ -37,16 +40,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// That day's items. Kept, so that a redraw does not query again.
   late Stream<List<TimelineItem>> _items;
 
+  /// The date on the device when this last looked: the "today" the screen is
+  /// following. See [_followToday].
+  late DateTime _knownToday;
+
+  late final AppLifecycleListener _lifecycle;
+  Timer? _dayWatcher;
+
+  @override
+  void initState() {
+    super.initState();
+    // The app comes back, maybe on another day or in another time zone.
+    _lifecycle = AppLifecycleListener(onShow: _followToday);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _services = ServicesScope.of(context);
-    if (_day == null) _show(_today());
+    if (_day == null) {
+      _knownToday = _today();
+      _show(_knownToday);
+      // While the app stays open: midnight, or a change of time zone.
+      _dayWatcher = Timer.periodic(
+        const Duration(minutes: 1),
+        (_) => _followToday(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _dayWatcher?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   DateTime _today() {
     final now = _services.clock.localNow();
     return DateTime.utc(now.year, now.month, now.day);
+  }
+
+  /// When the device's date has changed (a new day began, or the time zone
+  /// moved the date): a screen that showed today moves on to the new today,
+  /// with empty daily checks. A screen that showed another day stays on it.
+  void _followToday() {
+    if (!mounted) return;
+    final today = _today();
+    if (today == _knownToday) return;
+    final wasShowingToday = _day == _knownToday;
+    _knownToday = today;
+    setState(() {
+      if (wasShowingToday) _show(today);
+    });
   }
 
   void _show(DateTime day) {
@@ -131,6 +177,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       onTap: _openReview,
                     ),
                   ),
+                  // The daily checks are for today only.
+                  if (day == _today())
+                    SliverToBoxAdapter(
+                      child: DailyChecks(
+                        localDate: localDateOf(day),
+                        onNewDay: _followToday,
+                      ),
+                    ),
                   // Glucose is a graph above the timeline, never one row per
                   // reading (FR-20). A day without readings has none.
                   SliverToBoxAdapter(

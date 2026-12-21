@@ -347,6 +347,10 @@ abstract final class Strings {
   static const savedSupplementNameLabel = 'Name';
   static const savedSupplementAmountLabel = 'Usual amount (optional)';
   static const savedSupplementUnitLabel = 'Unit (optional)';
+  static const savedSupplementDailyCheckLabel = 'Daily check';
+  static const savedSupplementDailyCheckNote =
+      "Shows this supplement with a tick box on today's Today screen. Ticking "
+      'it logs the supplement.';
   static const savedSupplementNutrientsNote =
       'The values below are for one piece. They are multiplied by the amount '
       'you log, and added to the nutrients of the day.';
@@ -356,6 +360,9 @@ abstract final class Strings {
   static const deleteSavedSupplementTitle = 'Delete this saved supplement?';
   static const deleteSavedSupplementMessage =
       'Supplements already logged from it are kept.';
+
+  // The daily checks on today's Today screen (DESIGN §8.5).
+  static const dailyChecksTitle = 'Daily checks';
 
   // The starter list of saved supplements (DESIGN §6.8). The units are stored
   // as written here.
@@ -536,8 +543,8 @@ abstract final class Strings {
   // everyone and says nothing about the user's health (AC-27.6).
   static const remindersTitle = 'Reminders';
   static const remindersHelp =
-      'Simple reminders to drink water and to log your meals. Each one comes '
-      'every day at the times you set.';
+      'Simple reminders to drink water, to log your meals and to tick your '
+      'daily checks. Each one comes at the times you set.';
   static const remindersUnavailable =
       'Reminders are available on the iPhone only.';
   static const waterReminderText = 'Time to drink some water';
@@ -555,6 +562,19 @@ abstract final class Strings {
       'Reminders will not appear until you turn notifications on. Open the '
       "iPhone's Settings app, tap Notifications, then $appTitle, and switch "
       'on Allow Notifications.';
+
+  // The daily-check reminder (FR-48, FR-50): the one reminder that may name
+  // the supplement (AC-27.10).
+  static const dailyCheckRemindersLabel = 'Daily check reminder';
+  static const dailyCheckReminderTimeLabel = 'Time';
+  static const dailyCheckReminderHelp =
+      'Asks once a day, at this time, whether you ticked your daily checks. '
+      'Nothing comes once they are all ticked. The reminder is planned for each '
+      'of the next 7 days and renewed whenever you open the app. If the app '
+      'stays closed for longer, it stops until you open it again.';
+  static String dailyCheckReminderOne(String name) =>
+      'Did you take your $name today?';
+  static const dailyCheckReminderMany = 'Did you take your supplements today?';
 
   /// A repeat interval, for example "120 min".
   static String reminderInterval(int minutes) => '$minutes min';

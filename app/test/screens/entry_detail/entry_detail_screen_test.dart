@@ -742,6 +742,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final services = testServices();
+    await turnOffDailyChecks(services);
     await drink(services, notes: 'A longer note. ' * 30);
 
     // Anything that does not fit fails the test by itself.

@@ -696,6 +696,7 @@ See §10.3.
 
 **The check:**
 - A saved supplement with `daily_check` = 1 is shown on the dashboard directly below the daily overview, with its name and a tick box and no amount. Only when the selected day is today. With no such entry, nothing is shown.
+- **A new day** *(decided in step 22b)*: if the dashboard shows today when the date changes (app back from the background, open past midnight, or a time-zone change), it moves to the new today, so the boxes start empty. Another selected day stays selected. A tick or untick never acts on a day that is no longer today.
 - **Ticked** means: `supplement_intakes` has a record with today's `local_date` and the same name, ignoring case. This is worked out each time; no tick is stored and there is still no link between the list and the records.
 - **Ticking** saves a supplement record with the time now, copied from the entry as picking does (§6.8): name, usual amount, unit and micronutrients. A failed save shows the usual message and leaves the box empty.
 - **Unticking** shows the usual delete confirmation and deletes the latest matching record of today. If another matching record is left, the box stays ticked.
@@ -1081,6 +1082,7 @@ app/                                   Flutter project [1]
       dashboard/        dashboard_screen.dart, date_header.dart, timeline_list.dart,
                         timeline_item_tile.dart [4]; overview_panel.dart,
                         nutrition_review_screen.dart [13]; daily_checks.dart [22b];
+                        (models/daily_check.dart [22b]: the shared "ticked today" rule)
                         timeline_filter.dart [24]
       entry_forms/      add_entry_chooser.dart, water_form.dart, form_save.dart [5];
                         insulin_form.dart, exercise_form.dart, entry_form_fields.dart
@@ -1467,7 +1469,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
-**Progress (2026-12-21):** steps 0 – 22a, including 14a and 21a, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) is still open, and the owner has not yet seen the new icon (21a) on the home screen. Steps 22b and 23 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
+**Progress (2026-12-21):** steps 0 – 22b, including 14a, 21a, 22a and 22b, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) and MC-11 for the daily check (22b) are still open, and the owner has not yet seen the new icon (21a) on the home screen. Steps 23 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
 
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).

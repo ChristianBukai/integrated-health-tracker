@@ -102,6 +102,11 @@ class SavedSupplements extends Table {
     folateUg.isBiggerOrEqualValue(0),
   )();
 
+  /// Whether today's dashboard shows this entry with a tick box (DESIGN §8.5):
+  /// for something taken once a day, such as creatine. Ticking it logs an
+  /// ordinary supplement record. Added in version 12.
+  BoolColumn get dailyCheck => boolean().withDefault(const Constant(false))();
+
   IntColumn get createdAtUtc => integer()();
 
   IntColumn get updatedAtUtc => integer()();

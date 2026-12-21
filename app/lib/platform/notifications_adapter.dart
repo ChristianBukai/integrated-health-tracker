@@ -9,8 +9,8 @@ import 'package:timezone/timezone.dart' as tz;
 
 /// A thin wrapper around `flutter_local_notifications` (DESIGN §3).
 ///
-/// It only schedules notifications that repeat every day at a fixed time, and
-/// cancels them again. On any platform other than iOS it is "not available": it
+/// It schedules notifications that repeat every day at a fixed time, and single
+/// ones for one day (DESIGN §8.5), and cancels them again. On any platform other than iOS it is "not available": it
 /// asks for nothing and schedules nothing.
 class NotificationsAdapter {
   NotificationsAdapter({
@@ -121,6 +121,41 @@ class NotificationsAdapter {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       // Repeat every day at this time of day.
       matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  /// Schedules one notification, once, at [minuteOfDay] (minutes after midnight,
+  /// local time) on the day [date] (only its year, month and day count). A
+  /// notification with the same [id] is replaced. A moment that has already
+  /// passed schedules nothing.
+  Future<void> scheduleOnce({
+    required int id,
+    required DateTime date,
+    required int minuteOfDay,
+    required String title,
+    required String body,
+  }) async {
+    if (!isAvailable) return;
+    await _prepare();
+    final at = tz.TZDateTime(
+      tz.local,
+      date.year,
+      date.month,
+      date.day,
+      minuteOfDay ~/ 60,
+      minuteOfDay % 60,
+    );
+    if (!at.isAfter(tz.TZDateTime.now(tz.local))) return;
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: at,
+      notificationDetails: const NotificationDetails(
+        iOS: DarwinNotificationDetails(),
+      ),
+      // Only used on Android, which the app does not run on.
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
 

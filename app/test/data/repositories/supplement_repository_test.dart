@@ -101,6 +101,73 @@ void main() {
     expect(PieceNutrients.ofIntake(reread), perPiece);
   });
 
+  test('AC-21.8 all 14 micronutrients of a logged supplement are stored and '
+      'read back, each in its own column', () async {
+    // One distinct value per nutrient, typed in with the column it belongs to,
+    // so that two swapped columns would show.
+    const expected = {
+      'fibreG': 1.5,
+      'sodiumMg': 2.5,
+      'potassiumMg': 3.5,
+      'calciumMg': 4.5,
+      'magnesiumMg': 5.5,
+      'ironMg': 6.5,
+      'vitaminAUg': 7.5,
+      'vitaminCMg': 8.5,
+      'vitaminDUg': 9.5,
+      'vitaminEMg': 10.5,
+      'vitaminKUg': 11.5,
+      'vitaminB6Mg': 12.5,
+      'vitaminB12Ug': 13.5,
+      'folateUg': 14.5,
+    };
+    const all = {
+      Nutrient.fibre: 1.5,
+      Nutrient.sodium: 2.5,
+      Nutrient.potassium: 3.5,
+      Nutrient.calcium: 4.5,
+      Nutrient.magnesium: 5.5,
+      Nutrient.iron: 6.5,
+      Nutrient.vitaminA: 7.5,
+      Nutrient.vitaminC: 8.5,
+      Nutrient.vitaminD: 9.5,
+      Nutrient.vitaminE: 10.5,
+      Nutrient.vitaminK: 11.5,
+      Nutrient.vitaminB6: 12.5,
+      Nutrient.vitaminB12: 13.5,
+      Nutrient.folate: 14.5,
+    };
+    Map<String, Object?> columns(SupplementIntake row) => {
+      for (final name in expected.keys) name: row.toJson()[name],
+    };
+
+    final saved = await repository.save(
+      enteredTime: eight,
+      name: 'Test supplement',
+      amount: 2,
+      amountUnit: 'tablet',
+      nutrients: all,
+    );
+
+    expect(Nutrient.micronutrients, hasLength(14));
+    expect(columns(saved), expected);
+    final reread = (await repository.getById(saved.id))!;
+    expect(columns(reread), expected);
+    expect(PieceNutrients.ofIntake(reread), all);
+    // Energy and macronutrients are not part of a supplement record.
+    expect(reread.toJson().keys, isNot(contains('kcal')));
+    // A change that gives them again stores the same values.
+    final updated = await repository.update(
+      saved.id,
+      enteredTime: eight,
+      name: 'Test supplement',
+      amount: 3,
+      amountUnit: 'tablet',
+      nutrients: all,
+    );
+    expect(columns(updated), expected);
+  });
+
   test('AC-21.8 a record without micronutrients has none', () async {
     final saved = await save();
 

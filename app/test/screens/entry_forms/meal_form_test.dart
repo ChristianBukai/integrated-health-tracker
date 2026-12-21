@@ -737,6 +737,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final services = testServices();
+    await turnOffDailyChecks(services);
     await services.meal.save(
       enteredTime: DateTime.utc(2026, 3, 10, 8),
       name: 'n' * 100,

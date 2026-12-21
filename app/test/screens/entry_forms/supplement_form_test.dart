@@ -647,6 +647,60 @@ void main() {
     expect(await savedNutrients(services), mensEssentials);
   });
 
+  testWidgets('AC-21.9 "This field is required." on the amount goes as soon as '
+      'a change of the name removes the micronutrients that made it required', (
+    tester,
+  ) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+    await tester.enterText(amountField, '');
+    await press(tester, saveButton);
+    expect(inForm('This field is required.'), findsOneWidget);
+
+    await tester.enterText(nameField, 'Test multivitamin');
+    await tester.pumpAndSettle();
+
+    expect(inForm('This field is required.'), findsNothing);
+    expect(inForm('Nutrients counted, per piece'), findsNothing);
+    await press(tester, saveButton);
+    expect(find.byType(SupplementForm), findsNothing);
+  });
+
+  testWidgets('AC-21.9 "This field is required." on the amount goes as soon as '
+      'a change of the unit removes the micronutrients that made it required', (
+    tester,
+  ) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+    await tester.enterText(amountField, '');
+    await press(tester, saveButton);
+    expect(inForm('This field is required.'), findsOneWidget);
+
+    await tester.enterText(unitField, 'capsule');
+    await tester.pumpAndSettle();
+
+    expect(inForm('This field is required.'), findsNothing);
+  });
+
+  testWidgets('AC-21.9 "This field is required." on the amount stays while '
+      'the micronutrients stay, also after the amount is typed in and '
+      'emptied again', (tester) async {
+    final services = testServices();
+    await startForm(tester, services);
+    await pick(tester, essentials);
+    await tester.enterText(amountField, '');
+    await press(tester, saveButton);
+
+    // The name as it was, with spaces: the same product, still counted.
+    await tester.enterText(nameField, '  $essentials ');
+    await tester.pumpAndSettle();
+
+    expect(inForm('This field is required.'), findsOneWidget);
+    expect(inForm('Magnesium 42.0 mg'), findsOneWidget);
+  });
+
   testWidgets('AC-21.9 the amount stays optional once the micronutrients are '
       'gone', (tester) async {
     final services = testServices();

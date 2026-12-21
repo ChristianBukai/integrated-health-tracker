@@ -9,6 +9,7 @@ import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
 import '../test_support/fake_healthkit_adapter.dart';
+import '../test_support/fake_notifications_adapter.dart';
 import '../test_support/fixed_clock.dart';
 import '../test_support/test_app.dart';
 
@@ -224,5 +225,65 @@ void main() {
 
       expect(find.text(Strings.readingsImported(1)), findsOneWidget);
     });
+  });
+
+  group('the daily-check reminder', () {
+    String? dayOf(FakeNotificationsAdapter adapter, int id) {
+      final date = adapter.scheduled[id]?.date;
+      return date == null
+          ? null
+          : '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+                '${date.day.toString().padLeft(2, '0')}';
+    }
+
+    Future<void> leaveAndReturn(WidgetTester tester) async {
+      for (final state in const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('AC-27.9 it is scheduled for the next 7 days when the app is '
+        'opened, and again from the new today when the app returns to the '
+        'foreground the next day', (tester) async {
+      final adapter = FakeNotificationsAdapter();
+      // 18:00 on Tuesday 10 March 2026 in Bratislava.
+      final clock = FixedClock();
+      final services = testServices(clock: clock, notifications: adapter);
+      await services.settings.setDailyCheckTime(20 * 60);
+      expect(adapter.scheduled, isEmpty);
+
+      await pumpApp(tester, services);
+
+      expect(dayOf(adapter, 3000), '2026-03-10');
+      expect(dayOf(adapter, 3006), '2026-03-16');
+      // Opening the app never asks for permission.
+      expect(adapter.permissionRequests, 0);
+
+      clock.nowUtc = DateTime.utc(2026, 3, 11, 7);
+      await leaveAndReturn(tester);
+
+      expect(dayOf(adapter, 3000), '2026-03-11');
+      expect(dayOf(adapter, 3006), '2026-03-17');
+      expect(adapter.scheduled.keys.where((id) => id >= 3000), hasLength(7));
+    });
+
+    testWidgets(
+      'AC-27.9 with the reminder off the app schedules nothing of it',
+      (tester) async {
+        final adapter = FakeNotificationsAdapter();
+        await pumpApp(tester, testServices(notifications: adapter));
+        await leaveAndReturn(tester);
+
+        expect(adapter.scheduled, isEmpty);
+      },
+    );
   });
 }

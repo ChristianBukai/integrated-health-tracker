@@ -428,6 +428,45 @@ void main() {
         'Keep it under 20 characters.',
       );
     });
+
+    test(
+      'AC-21.10 the usual amount of a saved supplement must not be empty '
+      'once the daily check is on and micronutrient values are filled in',
+      () {
+        for (final empty in ['', '   ']) {
+          expect(
+            Validation.savedSupplementAmount(
+              empty,
+              dailyCheckWithNutrients: true,
+            ),
+            'This field is required.',
+          );
+          expect(
+            Validation.savedSupplementAmount(
+              empty,
+              dailyCheckWithNutrients: false,
+            ),
+            isNull,
+          );
+        }
+        expect(
+          Validation.savedSupplementAmount('1', dailyCheckWithNutrients: true),
+          isNull,
+        );
+        expect(
+          Validation.savedSupplementAmount('0', dailyCheckWithNutrients: true),
+          isNull,
+        );
+        expect(
+          Validation.savedSupplementAmount('-1', dailyCheckWithNutrients: true),
+          'Enter a number of 0 or more.',
+        );
+        expect(
+          Validation.savedSupplementAmount('x', dailyCheckWithNutrients: false),
+          'Enter a number of 0 or more.',
+        );
+      },
+    );
   });
 
   group('calorie check', () {

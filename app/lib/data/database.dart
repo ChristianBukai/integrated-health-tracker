@@ -54,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'iht'));
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -70,6 +70,7 @@ class AppDatabase extends _$AppDatabase {
         mode: InsertMode.insertOrIgnore,
       );
       await insertStarterSupplements(this);
+      await enableStarterDailyChecks(this);
     }),
     // Runs when the file was written by an older build. It all happens in one
     // transaction: a failure leaves the database exactly as it was.
@@ -166,6 +167,20 @@ class AppDatabase extends _$AppDatabase {
       ]) {
         await migrator.addColumn(table, column);
       }
+    },
+    // Step 22b: the daily check of a saved supplement (on for the starter
+    // entry Creatine, if its name is still the starter name), and the time of
+    // the daily-check reminder (none: off).
+    from11To12: (migrator, schema) async {
+      await migrator.addColumn(
+        schema.savedSupplements,
+        schema.savedSupplements.dailyCheck,
+      );
+      await migrator.addColumn(
+        schema.appSettings,
+        schema.appSettings.dailyCheckTime,
+      );
+      await enableStarterDailyChecks(migrator.database);
     },
   );
 }

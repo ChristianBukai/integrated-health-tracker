@@ -395,4 +395,86 @@ void main() {
       expect(await allRows(), before);
     },
   );
+
+  group('the daily check', () {
+    test('AC-21.10 a saved supplement has the daily check off unless it is '
+        'turned on, and a change keeps or changes it', () async {
+      final plain = await repository.save(name: 'Test supplement');
+      final checked = await repository.save(
+        name: 'Other supplement',
+        dailyCheck: true,
+      );
+      expect((plain.dailyCheck, checked.dailyCheck), (false, true));
+
+      // Without a value the daily check stays as it was.
+      final kept = await repository.update(checked.id, name: 'Renamed');
+      expect(kept.dailyCheck, isTrue);
+      final off = await repository.update(
+        checked.id,
+        name: 'Renamed',
+        dailyCheck: false,
+      );
+      expect(off.dailyCheck, isFalse);
+      final on = await repository.update(
+        plain.id,
+        name: 'Test supplement',
+        dailyCheck: true,
+      );
+      expect(on.dailyCheck, isTrue);
+      expect((await repository.getById(plain.id))!.dailyCheck, isTrue);
+      expect((await repository.getById(checked.id))!.dailyCheck, isFalse);
+    });
+
+    test('AC-21.10 a new database has the daily check on for Creatine and '
+        'for no other starter entry', () async {
+      final rows = await allRows();
+
+      expect(rows.where((row) => row.dailyCheck).map((row) => row.name), [
+        'Creatine',
+      ]);
+      expect(rows, hasLength(7));
+    });
+
+    test('AC-21.10 only the saved supplements with the daily check are '
+        'listed as daily checks, by name', () async {
+      await repository.save(name: 'banana powder', dailyCheck: true);
+      await repository.save(name: 'Apple extract', dailyCheck: true);
+      await repository.save(name: 'Zinc');
+
+      final checks = await repository.getDailyChecks();
+
+      expect(checks.map((row) => row.name), [
+        'Apple extract',
+        'banana powder',
+        'Creatine',
+      ]);
+    });
+
+    test('AC-21.10 the daily check is kept when the database is closed and '
+        'opened again, also after Creatine was edited', () async {
+      final file = temporaryDatabaseFile();
+      final first = openDatabaseFile(file);
+      final firstRepository = SavedSupplementRepository(first, clock);
+      final creatine = (await firstRepository.getDailyChecks()).single;
+      await firstRepository.update(
+        creatine.id,
+        name: 'Creatine',
+        unit: 'g',
+        dailyCheck: false,
+      );
+      await firstRepository.save(name: 'Test supplement', dailyCheck: true);
+      await first.close();
+
+      final second = openDatabaseFile(file);
+      addTearDown(second.close);
+
+      expect(
+        (await SavedSupplementRepository(
+          second,
+          clock,
+        ).getDailyChecks()).map((row) => row.name),
+        ['Test supplement'],
+      );
+    });
+  });
 }

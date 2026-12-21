@@ -30,4 +30,10 @@ class FakeSettingsRepository extends SettingsRepository {
       notificationsRequested: notificationsRequested,
     );
   }
+
+  @override
+  Future<AppSettingsRow> setDailyCheckTime(int? minuteOfDay) async {
+    if (failing) throw const SaveFailed();
+    return super.setDailyCheckTime(minuteOfDay);
+  }
 }

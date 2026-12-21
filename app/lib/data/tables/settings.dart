@@ -35,6 +35,10 @@ class AppSettings extends Table {
   BoolColumn get notificationsRequested =>
       boolean().withDefault(const Constant(false))();
 
+  /// The time of the daily-check reminder as `HH:MM`. Null means that the
+  /// reminder is off (DESIGN §8.5). Added in version 12.
+  TextColumn get dailyCheckTime => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

@@ -112,4 +112,31 @@ void main() {
 
     expect(await repository.get(), before);
   });
+
+  test('AC-27.9 the daily-check reminder is off at first, and its time is '
+      'stored and read back, or removed to switch it off', () async {
+    final first = await repository.get();
+    expect(first.dailyCheckTime, null);
+    expect(SettingsRepository.dailyCheckMinute(first), null);
+
+    final on = await repository.setDailyCheckTime(20 * 60 + 5);
+    expect(on.dailyCheckTime, '20:05');
+    expect(SettingsRepository.dailyCheckMinute(on), 20 * 60 + 5);
+    expect(await repository.get(), on);
+
+    final off = await repository.setDailyCheckTime(null);
+    expect(off.dailyCheckTime, null);
+    // The other settings are not touched.
+    expect(off, first);
+  });
+
+  test('AC-27.9 a database that cannot write refuses the time with '
+      'SaveFailed', () async {
+    await database.customStatement('PRAGMA query_only = ON');
+
+    await expectLater(
+      repository.setDailyCheckTime(600),
+      throwsA(isA<SaveFailed>()),
+    );
+  });
 }

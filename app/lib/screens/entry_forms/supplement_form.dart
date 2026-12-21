@@ -93,6 +93,8 @@ class _SupplementFormState extends State<SupplementForm>
       return;
     }
     _nutrients = const {};
+    // The amount was only required because of those values.
+    if (_amountError == Strings.fieldRequired) _amountError = null;
   }
 
   @override

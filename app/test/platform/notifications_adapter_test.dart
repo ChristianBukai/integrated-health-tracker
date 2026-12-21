@@ -96,6 +96,13 @@ void main() {
           title: 'Title',
           body: 'Body',
         );
+        await adapter.scheduleOnce(
+          id: 3000,
+          date: DateTime.utc(2030, 1, 1),
+          minuteOfDay: 480,
+          title: 'Title',
+          body: 'Body',
+        );
         await adapter.cancelRange(1000, 1099);
         expect(plugin.calls, isEmpty);
       },
@@ -163,6 +170,54 @@ void main() {
           isTrue,
         );
       }
+    });
+
+    test('AC-27.9 a single notification is for one day and time, and does not '
+        'repeat', () async {
+      final plugin = _FakePlugin();
+      final adapter = adapterFor(plugin);
+      // Far ahead, so that the moment has not passed whenever this runs.
+      final day = DateTime.utc(
+        DateTime.now().year + 2,
+        3,
+        10,
+        3,
+        4,
+        5,
+      ); // only the date counts
+
+      await adapter.scheduleOnce(
+        id: 3002,
+        date: day,
+        minuteOfDay: 20 * 60 + 5,
+        title: 'The title',
+        body: 'The body',
+      );
+
+      final [only] = plugin.scheduled;
+      expect((only.id, only.title, only.body), (3002, 'The title', 'The body'));
+      expect(only.repeat, isNull);
+      expect(only.details.iOS, isNotNull);
+      expect(only.date.location.name, 'Europe/Bratislava');
+      expect(
+        (only.date.year, only.date.month, only.date.day),
+        (day.year, 3, 10),
+      );
+      expect((only.date.hour, only.date.minute), (20, 5));
+    });
+
+    test('AC-27.9 a moment that has passed schedules nothing', () async {
+      final plugin = _FakePlugin();
+
+      await adapterFor(plugin).scheduleOnce(
+        id: 3000,
+        date: DateTime.utc(2020, 1, 1),
+        minuteOfDay: 480,
+        title: 'Title',
+        body: 'Body',
+      );
+
+      expect(plugin.scheduled, isEmpty);
     });
 
     test('AC-27.7 cancelling a range cancels the pending notifications in it, '

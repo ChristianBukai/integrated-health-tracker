@@ -9,8 +9,8 @@ import '../../strings.dart';
 import '../entry_forms/entry_form_fields.dart';
 
 /// Settings → Reminders: water reminders (on or off, how often, and between
-/// which times) and meal reminders (on or off, and up to 6 times a day)
-/// (FR-48).
+/// which times), meal reminders (on or off, and up to 6 times a day) and the
+/// daily-check reminder (on or off, and one time) (FR-48).
 ///
 /// A change is stored and scheduled as soon as it is made, like on the Units
 /// screen. iOS is asked for permission only when the first reminder is
@@ -26,6 +26,7 @@ class RemindersScreen extends StatefulWidget {
 class _RemindersScreenState extends State<RemindersScreen> {
   late ReminderService _service;
   Stream<Reminders>? _reminders;
+  Stream<int?>? _dailyCheckTime;
 
   /// Whether iOS does not allow notifications after the user was asked.
   bool _declined = false;
@@ -40,6 +41,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     _service = ServicesScope.of(context).reminders;
     if (_reminders == null) {
       _reminders = _service.watch();
+      _dailyCheckTime = _service.watchDailyCheckTime();
       _checkDeclined();
     }
   }
@@ -256,6 +258,54 @@ class _RemindersScreenState extends State<RemindersScreen> {
     );
   }
 
+  // The daily check.
+
+  void _changeDailyCheck(int? minuteOfDay) =>
+      _apply(() => _service.saveDailyCheckTime(minuteOfDay));
+
+  /// Turning it on opens the time picker; leaving that without a time leaves
+  /// the reminder off.
+  Future<void> _turnDailyCheckOn() async {
+    final picked = await _pickMinute(9 * 60);
+    if (picked == null || !mounted) return;
+    _changeDailyCheck(picked);
+  }
+
+  Future<void> _pickDailyCheckTime(int current) async {
+    final picked = await _pickMinute(current);
+    if (picked == null || !mounted) return;
+    _changeDailyCheck(picked);
+  }
+
+  Widget _dailyCheckSection(int? minute) {
+    final off = _saving;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text(Strings.dailyCheckRemindersLabel),
+          value: minute != null,
+          onChanged: off
+              ? null
+              : (value) =>
+                    value ? _turnDailyCheckOn() : _changeDailyCheck(null),
+        ),
+        if (minute != null) ...[
+          const SizedBox(height: 8),
+          EntryPickerField(
+            label: Strings.dailyCheckReminderTimeLabel,
+            value: Strings.clockTime(minute),
+            icon: Icons.schedule,
+            onTap: off ? null : () => _pickDailyCheckTime(minute),
+          ),
+        ],
+        const SizedBox(height: 8),
+        const Text(Strings.dailyCheckReminderHelp),
+      ],
+    );
+  }
+
   Widget _declinedNotice() => Padding(
     padding: const EdgeInsets.only(top: 16),
     child: Semantics(
@@ -295,6 +345,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
             _waterSection(reminders.water),
             const Divider(height: 40),
             _mealSection(reminders.meal),
+            const Divider(height: 40),
+            StreamBuilder<int?>(
+              stream: _dailyCheckTime,
+              builder: (context, snapshot) => _dailyCheckSection(snapshot.data),
+            ),
             if (_saveFailed)
               Padding(
                 padding: const EdgeInsets.only(top: 16),

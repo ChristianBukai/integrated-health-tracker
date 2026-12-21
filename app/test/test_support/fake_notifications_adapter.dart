@@ -1,7 +1,14 @@
 import 'package:integrated_health_tracker/platform/notifications_adapter.dart';
 
-/// One notification that was scheduled, as the fake keeps it.
-typedef ScheduledNotification = ({int minuteOfDay, String title, String body});
+/// One notification that was scheduled, as the fake keeps it. A single one has
+/// its [date] (only year, month and day count); one that repeats every day has
+/// none.
+typedef ScheduledNotification = ({
+  int minuteOfDay,
+  String title,
+  String body,
+  DateTime? date,
+});
 
 /// Stands in for the iOS notification system: keeps what is scheduled, counts
 /// the questions about permission, and answers them as iOS does. It answers
@@ -27,7 +34,7 @@ class FakeNotificationsAdapter implements NotificationsAdapter {
   /// "schedule 1000 at 480".
   final List<String> log = [];
 
-  /// Thrown by [scheduleDaily] while it is set.
+  /// Thrown by [scheduleDaily] and [scheduleOnce] while it is set.
   Object? scheduleError;
 
   /// The times of day (minutes after midnight) scheduled with ids from
@@ -62,8 +69,36 @@ class FakeNotificationsAdapter implements NotificationsAdapter {
     if (!isAvailable) return;
     if (scheduleError case final error?) throw error;
     log.add('schedule $id at $minuteOfDay');
-    scheduled[id] = (minuteOfDay: minuteOfDay, title: title, body: body);
+    scheduled[id] = (
+      minuteOfDay: minuteOfDay,
+      title: title,
+      body: body,
+      date: null,
+    );
   }
+
+  @override
+  Future<void> scheduleOnce({
+    required int id,
+    required DateTime date,
+    required int minuteOfDay,
+    required String title,
+    required String body,
+  }) async {
+    if (!isAvailable) return;
+    if (scheduleError case final error?) throw error;
+    log.add('schedule $id on ${_dateText(date)} at $minuteOfDay');
+    scheduled[id] = (
+      minuteOfDay: minuteOfDay,
+      title: title,
+      body: body,
+      date: DateTime.utc(date.year, date.month, date.day),
+    );
+  }
+
+  static String _dateText(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 
   @override
   Future<void> cancelRange(int firstId, int lastId) async {

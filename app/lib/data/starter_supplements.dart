@@ -11,6 +11,7 @@ class StarterSupplement {
     this.unit, {
     this.amount = 1,
     this.nutrients = const {},
+    this.dailyCheck = false,
   });
 
   final String name;
@@ -21,6 +22,10 @@ class StarterSupplement {
 
   /// The content of one piece, by column name of `saved_supplements`.
   final Map<String, double> nutrients;
+
+  /// Whether the entry has the daily check on at first (DESIGN §8.5): creatine
+  /// only.
+  final bool dailyCheck;
 }
 
 /// The starter list, as read from the product labels on 2026-12-21 (label
@@ -28,7 +33,12 @@ class StarterSupplement {
 /// anyone's intake. The names are in `strings.dart`.
 const starterSupplements = [
   StarterSupplement(Strings.starterAshwagandha, Strings.unitCapsule),
-  StarterSupplement(Strings.starterCreatine, Strings.unitGram, amount: null),
+  StarterSupplement(
+    Strings.starterCreatine,
+    Strings.unitGram,
+    amount: null,
+    dailyCheck: true,
+  ),
   StarterSupplement(
     Strings.starterMagnesium,
     Strings.unitCapsule,
@@ -109,6 +119,22 @@ Future<void> insertStarterSupplements(GeneratedDatabase database) async {
         now,
         now,
       ],
+    );
+  }
+}
+
+/// Turns the daily check on for the starter entries that have it on at first
+/// (creatine, DESIGN §8.5). An entry is found by its name, exactly as in the
+/// starter list, so one the user has renamed is left alone. It adds no entry.
+///
+/// It runs when the database is created, right after [insertStarterSupplements],
+/// and in the upgrade to version 12 that adds the column.
+Future<void> enableStarterDailyChecks(GeneratedDatabase database) async {
+  for (final supplement in starterSupplements) {
+    if (!supplement.dailyCheck) continue;
+    await database.customStatement(
+      'UPDATE saved_supplements SET daily_check = 1 WHERE name = ?',
+      [supplement.name],
     );
   }
 }

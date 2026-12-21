@@ -127,6 +127,9 @@ class AppServices {
     notifications,
     reminderSettings,
     settings,
+    savedSupplement,
+    supplement,
+    clock,
   );
   late final SummaryService summaries = SummaryService(
     meal,

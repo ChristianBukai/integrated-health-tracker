@@ -348,6 +348,7 @@ void main() {
   testWidgets('AC-01.8 glucose is a graph above the timeline, marked as '
       'imported in words, not one row per reading', (tester) async {
     final services = testServices();
+    await turnOffDailyChecks(services);
     // Three invented readings of this morning, and one record by hand.
     await services.glucose.importReadings([
       for (final minute in [0, 5, 10])
@@ -401,6 +402,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final services = testServices();
+    await turnOffDailyChecks(services);
     await drink(services, 10, 8, 250);
 
     // Anything that does not fit fails the test by itself.

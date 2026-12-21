@@ -28,6 +28,7 @@ void main() {
 
   Future<AppServices> withReadings(List<GlucoseSample> readings) async {
     final services = testServices();
+    await turnOffDailyChecks(services);
     await services.glucose.importReadings(readings);
     return services;
   }

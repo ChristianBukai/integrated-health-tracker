@@ -206,7 +206,8 @@ class _SavedSupplementListState extends State<SavedSupplementList> {
 /// stored until Save.
 ///
 /// The 14 micronutrients are the content of one piece, as printed on the label
-/// (AC-21.7).
+/// (AC-21.7). The switch "Daily check" puts the supplement on today's dashboard
+/// with a tick box (AC-21.10).
 class SavedSupplementForm extends StatefulWidget {
   const SavedSupplementForm({super.key, this.savedSupplement});
 
@@ -236,6 +237,8 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
     null => const {},
   });
 
+  late bool _dailyCheck = widget.savedSupplement?.dailyCheck ?? false;
+
   String? _nameError;
   String? _amountError;
   String? _unitError;
@@ -249,9 +252,25 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
     super.dispose();
   }
 
+  /// Takes away a "required" message once what made the field required is gone:
+  /// the micronutrient values for the unit, and the daily check together with
+  /// them for the amount.
+  void _dropStaleRequiredErrors() {
+    if (_nutrients.isEmpty && _unitError == Strings.fieldRequired) {
+      _unitError = null;
+    }
+    if (!(_dailyCheck && !_nutrients.isEmpty) &&
+        _amountError == Strings.fieldRequired) {
+      _amountError = null;
+    }
+  }
+
   void _save() {
     final nameError = Validation.requiredName(_name.text);
-    final amountError = Validation.optionalAmount(_amount.text);
+    final amountError = Validation.savedSupplementAmount(
+      _amount.text,
+      dailyCheckWithNutrients: _dailyCheck && !_nutrients.isEmpty,
+    );
     final unitError = Validation.savedSupplementUnit(
       _unit.text,
       hasNutrients: !_nutrients.isEmpty,
@@ -276,6 +295,7 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
     final amount = Validation.parseNumber(_amount.text);
     final unit = _unit.text;
     final nutrients = _nutrients.values;
+    final dailyCheck = _dailyCheck;
     saveAndClose(() async {
       final saved = id == null
           ? await repository.save(
@@ -283,6 +303,7 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
               amount: amount,
               unit: unit,
               nutrients: nutrients,
+              dailyCheck: dailyCheck,
             )
           : await repository.update(
               id,
@@ -290,6 +311,7 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
               amount: amount,
               unit: unit,
               nutrients: nutrients,
+              dailyCheck: dailyCheck,
             );
       return saved.id;
     });
@@ -347,12 +369,25 @@ class _SavedSupplementFormState extends State<SavedSupplementForm>
                     if (_unitError != null) setState(() => _unitError = null);
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(Strings.savedSupplementDailyCheckLabel),
+                  subtitle: const Text(Strings.savedSupplementDailyCheckNote),
+                  value: _dailyCheck,
+                  onChanged: saving
+                      ? null
+                      : (value) => setState(() {
+                          _dailyCheck = value;
+                          _dropStaleRequiredErrors();
+                        }),
+                ),
+                const SizedBox(height: 8),
                 NutrientFields(
                   inputs: _nutrients,
                   micronutrientsOnly: true,
                   note: Strings.savedSupplementNutrientsNote,
-                  onChanged: () => setState(() {}),
+                  onChanged: () => setState(_dropStaleRequiredErrors),
                 ),
                 const SizedBox(height: 16),
                 saveFailedMessage(context),

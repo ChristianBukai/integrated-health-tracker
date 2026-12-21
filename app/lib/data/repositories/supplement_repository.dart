@@ -127,6 +127,17 @@ class SupplementRepository {
             ]))
           .watch();
 
+  /// The records of one `local_date` as they are now, oldest first.
+  Future<List<SupplementIntake>> getByDate(String localDate) =>
+      (_db.select(_db.supplementIntakes)
+            ..where((row) => row.localDate.equals(localDate))
+            ..orderBy([
+              (row) => OrderingTerm.asc(row.occurredAtUtc),
+              (row) => OrderingTerm.asc(row.createdAtUtc),
+              (row) => OrderingTerm.asc(row.id),
+            ]))
+          .get();
+
   /// The records from the `local_date` [from] to [to], both included, oldest
   /// first. A new list arrives after every change. Used by the summaries.
   Stream<List<SupplementIntake>> watchByDateRange(String from, String to) =>

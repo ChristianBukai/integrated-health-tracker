@@ -399,6 +399,7 @@ class FakeSavedSupplementRepository extends SavedSupplementRepository
     double? amount,
     String? unit,
     Map<Nutrient, double> nutrients = const {},
+    bool dailyCheck = false,
   }) async {
     saveCalls++;
     await beforeWrite();
@@ -407,6 +408,7 @@ class FakeSavedSupplementRepository extends SavedSupplementRepository
       amount: amount,
       unit: unit,
       nutrients: nutrients,
+      dailyCheck: dailyCheck,
     );
   }
 
@@ -417,6 +419,7 @@ class FakeSavedSupplementRepository extends SavedSupplementRepository
     double? amount,
     String? unit,
     Map<Nutrient, double>? nutrients,
+    bool? dailyCheck,
   }) async {
     updateCalls++;
     await beforeWrite();
@@ -426,6 +429,7 @@ class FakeSavedSupplementRepository extends SavedSupplementRepository
       amount: amount,
       unit: unit,
       nutrients: nutrients,
+      dailyCheck: dailyCheck,
     );
   }
 

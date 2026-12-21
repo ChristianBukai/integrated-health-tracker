@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../database.dart';
 import '../tables/settings.dart';
+import 'reminder_settings_repository.dart';
 import 'repository_support.dart';
 
 /// The only code that reads and writes the app's settings (one row).
@@ -44,6 +45,31 @@ class SettingsRepository {
       await (_db.update(
         _db.appSettings,
       )..where((row) => row.id.equals(AppSettings.onlyRowId))).write(changes);
+      return get();
+    }),
+  );
+
+  /// The time of the daily-check reminder, as minutes after midnight, or null
+  /// if the reminder is off (DESIGN §8.5).
+  static int? dailyCheckMinute(AppSettingsRow settings) =>
+      ReminderSettingsRepository.parseTime(settings.dailyCheckTime);
+
+  /// Stores the time of the daily-check reminder, as minutes after midnight,
+  /// or null to switch the reminder off. Returns the settings as stored. Fails
+  /// with [SaveFailed].
+  Future<AppSettingsRow> setDailyCheckTime(int? minuteOfDay) => guardWrite(
+    () => _db.transaction(() async {
+      await (_db.update(
+        _db.appSettings,
+      )..where((row) => row.id.equals(AppSettings.onlyRowId))).write(
+        AppSettingsCompanion(
+          dailyCheckTime: Value(
+            minuteOfDay == null
+                ? null
+                : ReminderSettingsRepository.timeText(minuteOfDay),
+          ),
+        ),
+      );
       return get();
     }),
   );

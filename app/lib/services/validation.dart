@@ -184,6 +184,17 @@ abstract final class Validation {
       ? Strings.fieldRequired
       : optionalUnit(text);
 
+  /// The usual amount of a saved supplement. It may be left empty, unless the
+  /// daily check is on and micronutrient values are filled in
+  /// ([dailyCheckWithNutrients]): ticking the box has no form to ask for the
+  /// amount the values are multiplied by (SPEC §10.1).
+  static String? savedSupplementAmount(
+    String? text, {
+    required bool dailyCheckWithNutrients,
+  }) => dailyCheckWithNutrients && _isBlank(text)
+      ? Strings.fieldRequired
+      : optionalAmount(text);
+
   /// The field of one nutrient of a food item. Every one may be left empty.
   static String? nutrient(Nutrient nutrient, String? text) =>
       switch (nutrient) {

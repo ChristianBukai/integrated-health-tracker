@@ -27,6 +27,7 @@ class SavedSupplementRepository {
     double? amount,
     String? unit,
     Map<Nutrient, double> nutrients = const {},
+    bool dailyCheck = false,
   }) => guardWrite(
     () => _db.transaction(() async {
       _check(name);
@@ -40,6 +41,7 @@ class SavedSupplementRepository {
                 name: name.trim(),
                 defaultAmount: Value(amount),
                 defaultUnit: Value(trimmedOrNull(unit)),
+                dailyCheck: Value(dailyCheck),
                 createdAtUtc: now,
                 updatedAtUtc: now,
               ),
@@ -51,13 +53,15 @@ class SavedSupplementRepository {
 
   /// Replaces the name, amount and unit of the saved supplement [id] and
   /// returns it as stored. With [nutrients] the micronutrients are replaced
-  /// too; without it the ones it holds are kept.
+  /// too, and with [dailyCheck] the daily check; without them the ones it
+  /// holds are kept.
   Future<SavedSupplement> update(
     String id, {
     required String name,
     double? amount,
     String? unit,
     Map<Nutrient, double>? nutrients,
+    bool? dailyCheck,
   }) => guardWrite(
     () => _db.transaction(() async {
       _check(name);
@@ -65,6 +69,7 @@ class SavedSupplementRepository {
         name: Value(name.trim()),
         defaultAmount: Value(amount),
         defaultUnit: Value(trimmedOrNull(unit)),
+        dailyCheck: Value.absentIfNull(dailyCheck),
         updatedAtUtc: Value(_clock.now().millisecondsSinceEpoch),
       );
       final rows = await (_db.update(_db.savedSupplements)..where(_hasId(id)))
@@ -98,6 +103,17 @@ class SavedSupplementRepository {
             (row) => OrderingTerm.asc(row.id),
           ]))
           .watch();
+
+  /// The saved supplements with the daily check on, by name, ignoring case.
+  Future<List<SavedSupplement>> getDailyChecks() =>
+      (_db.select(_db.savedSupplements)
+            ..where((row) => row.dailyCheck.equals(true))
+            ..orderBy([
+              (row) => OrderingTerm.asc(row.name.collate(Collate.noCase)),
+              (row) => OrderingTerm.asc(row.createdAtUtc),
+              (row) => OrderingTerm.asc(row.id),
+            ]))
+          .get();
 
   void _check(String name) {
     if (name.trim().isEmpty) {

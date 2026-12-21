@@ -12,7 +12,9 @@ import 'summaries/summaries_screen.dart';
 ///
 /// It also fetches new glucose readings when the app is opened and when it
 /// returns to the foreground (FR-16), and schedules the reminders again every
-/// time the app is opened (AC-27.7).
+/// time the app is opened (AC-27.7). The daily-check reminder is also renewed
+/// when the app returns to the foreground and whenever the saved supplements or
+/// today's supplement records change (DESIGN §8.5).
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -32,7 +34,7 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     // "Show" comes only after the app was out of sight, not after something
     // merely covered part of it, such as the iOS permission sheet.
-    _lifecycle = AppLifecycleListener(onShow: _refreshGlucose);
+    _lifecycle = AppLifecycleListener(onShow: _onShow);
   }
 
   @override
@@ -42,14 +44,24 @@ class _AppShellState extends State<AppShell> {
     if (!_opened) {
       _opened = true;
       _rebuildReminders();
+      _services.reminders.keepDailyCheckCurrent();
       _refreshGlucose();
     }
   }
 
   @override
   void dispose() {
+    _services.reminders.stopKeepingDailyCheckCurrent();
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// The app came back from out of sight: new readings, and the daily-check
+  /// reminder again, for the day that is today now.
+  void _onShow() {
+    _refreshGlucose();
+    _services.reminders.keepDailyCheckCurrent();
+    _services.reminders.rebuildDailyCheck().ignore();
   }
 
   /// Cancels and schedules the reminders again from the stored settings.

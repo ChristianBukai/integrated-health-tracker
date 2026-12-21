@@ -740,6 +740,17 @@ class $AppSettingsTable extends AppSettings
         ),
         defaultValue: const Constant(false),
       );
+  static const VerificationMeta _dailyCheckTimeMeta = const VerificationMeta(
+    'dailyCheckTime',
+  );
+  @override
+  late final GeneratedColumn<String> dailyCheckTime = GeneratedColumn<String>(
+    'daily_check_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -749,6 +760,7 @@ class $AppSettingsTable extends AppSettings
     disclaimerAccepted,
     healthConnectAttempted,
     notificationsRequested,
+    dailyCheckTime,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -813,6 +825,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('daily_check_time')) {
+      context.handle(
+        _dailyCheckTimeMeta,
+        dailyCheckTime.isAcceptableOrUnknown(
+          data['daily_check_time']!,
+          _dailyCheckTimeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -850,6 +871,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}notifications_requested'],
       )!,
+      dailyCheckTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}daily_check_time'],
+      ),
     );
   }
 
@@ -867,6 +892,10 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final bool disclaimerAccepted;
   final bool healthConnectAttempted;
   final bool notificationsRequested;
+
+  /// The time of the daily-check reminder as `HH:MM`. Null means that the
+  /// reminder is off (DESIGN §8.5). Added in version 12.
+  final String? dailyCheckTime;
   const AppSettingsRow({
     required this.id,
     required this.glucoseUnit,
@@ -875,6 +904,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.disclaimerAccepted,
     required this.healthConnectAttempted,
     required this.notificationsRequested,
+    this.dailyCheckTime,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -886,6 +916,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     map['disclaimer_accepted'] = Variable<bool>(disclaimerAccepted);
     map['health_connect_attempted'] = Variable<bool>(healthConnectAttempted);
     map['notifications_requested'] = Variable<bool>(notificationsRequested);
+    if (!nullToAbsent || dailyCheckTime != null) {
+      map['daily_check_time'] = Variable<String>(dailyCheckTime);
+    }
     return map;
   }
 
@@ -898,6 +931,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       disclaimerAccepted: Value(disclaimerAccepted),
       healthConnectAttempted: Value(healthConnectAttempted),
       notificationsRequested: Value(notificationsRequested),
+      dailyCheckTime: dailyCheckTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dailyCheckTime),
     );
   }
 
@@ -918,6 +954,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       notificationsRequested: serializer.fromJson<bool>(
         json['notificationsRequested'],
       ),
+      dailyCheckTime: serializer.fromJson<String?>(json['dailyCheckTime']),
     );
   }
   @override
@@ -931,6 +968,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'disclaimerAccepted': serializer.toJson<bool>(disclaimerAccepted),
       'healthConnectAttempted': serializer.toJson<bool>(healthConnectAttempted),
       'notificationsRequested': serializer.toJson<bool>(notificationsRequested),
+      'dailyCheckTime': serializer.toJson<String?>(dailyCheckTime),
     };
   }
 
@@ -942,6 +980,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     bool? disclaimerAccepted,
     bool? healthConnectAttempted,
     bool? notificationsRequested,
+    Value<String?> dailyCheckTime = const Value.absent(),
   }) => AppSettingsRow(
     id: id ?? this.id,
     glucoseUnit: glucoseUnit ?? this.glucoseUnit,
@@ -952,6 +991,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
         healthConnectAttempted ?? this.healthConnectAttempted,
     notificationsRequested:
         notificationsRequested ?? this.notificationsRequested,
+    dailyCheckTime: dailyCheckTime.present
+        ? dailyCheckTime.value
+        : this.dailyCheckTime,
   );
   AppSettingsRow copyWithCompanion(AppSettingsCompanion data) {
     return AppSettingsRow(
@@ -972,6 +1014,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       notificationsRequested: data.notificationsRequested.present
           ? data.notificationsRequested.value
           : this.notificationsRequested,
+      dailyCheckTime: data.dailyCheckTime.present
+          ? data.dailyCheckTime.value
+          : this.dailyCheckTime,
     );
   }
 
@@ -984,7 +1029,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('waterUnit: $waterUnit, ')
           ..write('disclaimerAccepted: $disclaimerAccepted, ')
           ..write('healthConnectAttempted: $healthConnectAttempted, ')
-          ..write('notificationsRequested: $notificationsRequested')
+          ..write('notificationsRequested: $notificationsRequested, ')
+          ..write('dailyCheckTime: $dailyCheckTime')
           ..write(')'))
         .toString();
   }
@@ -998,6 +1044,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     disclaimerAccepted,
     healthConnectAttempted,
     notificationsRequested,
+    dailyCheckTime,
   );
   @override
   bool operator ==(Object other) =>
@@ -1009,7 +1056,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.waterUnit == this.waterUnit &&
           other.disclaimerAccepted == this.disclaimerAccepted &&
           other.healthConnectAttempted == this.healthConnectAttempted &&
-          other.notificationsRequested == this.notificationsRequested);
+          other.notificationsRequested == this.notificationsRequested &&
+          other.dailyCheckTime == this.dailyCheckTime);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -1020,6 +1068,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<bool> disclaimerAccepted;
   final Value<bool> healthConnectAttempted;
   final Value<bool> notificationsRequested;
+  final Value<String?> dailyCheckTime;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.glucoseUnit = const Value.absent(),
@@ -1028,6 +1077,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.disclaimerAccepted = const Value.absent(),
     this.healthConnectAttempted = const Value.absent(),
     this.notificationsRequested = const Value.absent(),
+    this.dailyCheckTime = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -1037,6 +1087,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.disclaimerAccepted = const Value.absent(),
     this.healthConnectAttempted = const Value.absent(),
     this.notificationsRequested = const Value.absent(),
+    this.dailyCheckTime = const Value.absent(),
   });
   static Insertable<AppSettingsRow> custom({
     Expression<int>? id,
@@ -1046,6 +1097,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<bool>? disclaimerAccepted,
     Expression<bool>? healthConnectAttempted,
     Expression<bool>? notificationsRequested,
+    Expression<String>? dailyCheckTime,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1057,6 +1109,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
         'health_connect_attempted': healthConnectAttempted,
       if (notificationsRequested != null)
         'notifications_requested': notificationsRequested,
+      if (dailyCheckTime != null) 'daily_check_time': dailyCheckTime,
     });
   }
 
@@ -1068,6 +1121,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<bool>? disclaimerAccepted,
     Value<bool>? healthConnectAttempted,
     Value<bool>? notificationsRequested,
+    Value<String?>? dailyCheckTime,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -1079,6 +1133,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           healthConnectAttempted ?? this.healthConnectAttempted,
       notificationsRequested:
           notificationsRequested ?? this.notificationsRequested,
+      dailyCheckTime: dailyCheckTime ?? this.dailyCheckTime,
     );
   }
 
@@ -1110,6 +1165,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
         notificationsRequested.value,
       );
     }
+    if (dailyCheckTime.present) {
+      map['daily_check_time'] = Variable<String>(dailyCheckTime.value);
+    }
     return map;
   }
 
@@ -1122,7 +1180,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('waterUnit: $waterUnit, ')
           ..write('disclaimerAccepted: $disclaimerAccepted, ')
           ..write('healthConnectAttempted: $healthConnectAttempted, ')
-          ..write('notificationsRequested: $notificationsRequested')
+          ..write('notificationsRequested: $notificationsRequested, ')
+          ..write('dailyCheckTime: $dailyCheckTime')
           ..write(')'))
         .toString();
   }
@@ -11639,6 +11698,21 @@ class $SavedSupplementsTable extends SavedSupplements
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dailyCheckMeta = const VerificationMeta(
+    'dailyCheck',
+  );
+  @override
+  late final GeneratedColumn<bool> dailyCheck = GeneratedColumn<bool>(
+    'daily_check',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("daily_check" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
     'createdAtUtc',
   );
@@ -11681,6 +11755,7 @@ class $SavedSupplementsTable extends SavedSupplements
     vitaminB6Mg,
     vitaminB12Ug,
     folateUg,
+    dailyCheck,
     createdAtUtc,
     updatedAtUtc,
   ];
@@ -11838,6 +11913,12 @@ class $SavedSupplementsTable extends SavedSupplements
         folateUg.isAcceptableOrUnknown(data['folate_ug']!, _folateUgMeta),
       );
     }
+    if (data.containsKey('daily_check')) {
+      context.handle(
+        _dailyCheckMeta,
+        dailyCheck.isAcceptableOrUnknown(data['daily_check']!, _dailyCheckMeta),
+      );
+    }
     if (data.containsKey('created_at_utc')) {
       context.handle(
         _createdAtUtcMeta,
@@ -11941,6 +12022,10 @@ class $SavedSupplementsTable extends SavedSupplements
         DriftSqlType.double,
         data['${effectivePrefix}folate_ug'],
       ),
+      dailyCheck: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}daily_check'],
+      )!,
       createdAtUtc: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at_utc'],
@@ -11980,6 +12065,11 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
   final double? vitaminB6Mg;
   final double? vitaminB12Ug;
   final double? folateUg;
+
+  /// Whether today's dashboard shows this entry with a tick box (DESIGN §8.5):
+  /// for something taken once a day, such as creatine. Ticking it logs an
+  /// ordinary supplement record. Added in version 12.
+  final bool dailyCheck;
   final int createdAtUtc;
   final int updatedAtUtc;
   const SavedSupplement({
@@ -12001,6 +12091,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
     this.vitaminB6Mg,
     this.vitaminB12Ug,
     this.folateUg,
+    required this.dailyCheck,
     required this.createdAtUtc,
     required this.updatedAtUtc,
   });
@@ -12057,6 +12148,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
     if (!nullToAbsent || folateUg != null) {
       map['folate_ug'] = Variable<double>(folateUg);
     }
+    map['daily_check'] = Variable<bool>(dailyCheck);
     map['created_at_utc'] = Variable<int>(createdAtUtc);
     map['updated_at_utc'] = Variable<int>(updatedAtUtc);
     return map;
@@ -12114,6 +12206,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
       folateUg: folateUg == null && nullToAbsent
           ? const Value.absent()
           : Value(folateUg),
+      dailyCheck: Value(dailyCheck),
       createdAtUtc: Value(createdAtUtc),
       updatedAtUtc: Value(updatedAtUtc),
     );
@@ -12143,6 +12236,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
       vitaminB6Mg: serializer.fromJson<double?>(json['vitaminB6Mg']),
       vitaminB12Ug: serializer.fromJson<double?>(json['vitaminB12Ug']),
       folateUg: serializer.fromJson<double?>(json['folateUg']),
+      dailyCheck: serializer.fromJson<bool>(json['dailyCheck']),
       createdAtUtc: serializer.fromJson<int>(json['createdAtUtc']),
       updatedAtUtc: serializer.fromJson<int>(json['updatedAtUtc']),
     );
@@ -12169,6 +12263,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
       'vitaminB6Mg': serializer.toJson<double?>(vitaminB6Mg),
       'vitaminB12Ug': serializer.toJson<double?>(vitaminB12Ug),
       'folateUg': serializer.toJson<double?>(folateUg),
+      'dailyCheck': serializer.toJson<bool>(dailyCheck),
       'createdAtUtc': serializer.toJson<int>(createdAtUtc),
       'updatedAtUtc': serializer.toJson<int>(updatedAtUtc),
     };
@@ -12193,6 +12288,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
     Value<double?> vitaminB6Mg = const Value.absent(),
     Value<double?> vitaminB12Ug = const Value.absent(),
     Value<double?> folateUg = const Value.absent(),
+    bool? dailyCheck,
     int? createdAtUtc,
     int? updatedAtUtc,
   }) => SavedSupplement(
@@ -12216,6 +12312,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
     vitaminB6Mg: vitaminB6Mg.present ? vitaminB6Mg.value : this.vitaminB6Mg,
     vitaminB12Ug: vitaminB12Ug.present ? vitaminB12Ug.value : this.vitaminB12Ug,
     folateUg: folateUg.present ? folateUg.value : this.folateUg,
+    dailyCheck: dailyCheck ?? this.dailyCheck,
     createdAtUtc: createdAtUtc ?? this.createdAtUtc,
     updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
   );
@@ -12261,6 +12358,9 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
           ? data.vitaminB12Ug.value
           : this.vitaminB12Ug,
       folateUg: data.folateUg.present ? data.folateUg.value : this.folateUg,
+      dailyCheck: data.dailyCheck.present
+          ? data.dailyCheck.value
+          : this.dailyCheck,
       createdAtUtc: data.createdAtUtc.present
           ? data.createdAtUtc.value
           : this.createdAtUtc,
@@ -12291,6 +12391,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
           ..write('vitaminB6Mg: $vitaminB6Mg, ')
           ..write('vitaminB12Ug: $vitaminB12Ug, ')
           ..write('folateUg: $folateUg, ')
+          ..write('dailyCheck: $dailyCheck, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('updatedAtUtc: $updatedAtUtc')
           ..write(')'))
@@ -12298,7 +12399,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     name,
     defaultAmount,
@@ -12317,9 +12418,10 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
     vitaminB6Mg,
     vitaminB12Ug,
     folateUg,
+    dailyCheck,
     createdAtUtc,
     updatedAtUtc,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -12342,6 +12444,7 @@ class SavedSupplement extends DataClass implements Insertable<SavedSupplement> {
           other.vitaminB6Mg == this.vitaminB6Mg &&
           other.vitaminB12Ug == this.vitaminB12Ug &&
           other.folateUg == this.folateUg &&
+          other.dailyCheck == this.dailyCheck &&
           other.createdAtUtc == this.createdAtUtc &&
           other.updatedAtUtc == this.updatedAtUtc);
 }
@@ -12365,6 +12468,7 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
   final Value<double?> vitaminB6Mg;
   final Value<double?> vitaminB12Ug;
   final Value<double?> folateUg;
+  final Value<bool> dailyCheck;
   final Value<int> createdAtUtc;
   final Value<int> updatedAtUtc;
   final Value<int> rowid;
@@ -12387,6 +12491,7 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
     this.vitaminB6Mg = const Value.absent(),
     this.vitaminB12Ug = const Value.absent(),
     this.folateUg = const Value.absent(),
+    this.dailyCheck = const Value.absent(),
     this.createdAtUtc = const Value.absent(),
     this.updatedAtUtc = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -12410,6 +12515,7 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
     this.vitaminB6Mg = const Value.absent(),
     this.vitaminB12Ug = const Value.absent(),
     this.folateUg = const Value.absent(),
+    this.dailyCheck = const Value.absent(),
     required int createdAtUtc,
     required int updatedAtUtc,
     this.rowid = const Value.absent(),
@@ -12436,6 +12542,7 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
     Expression<double>? vitaminB6Mg,
     Expression<double>? vitaminB12Ug,
     Expression<double>? folateUg,
+    Expression<bool>? dailyCheck,
     Expression<int>? createdAtUtc,
     Expression<int>? updatedAtUtc,
     Expression<int>? rowid,
@@ -12459,6 +12566,7 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
       if (vitaminB6Mg != null) 'vitamin_b6_mg': vitaminB6Mg,
       if (vitaminB12Ug != null) 'vitamin_b12_ug': vitaminB12Ug,
       if (folateUg != null) 'folate_ug': folateUg,
+      if (dailyCheck != null) 'daily_check': dailyCheck,
       if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
       if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
       if (rowid != null) 'rowid': rowid,
@@ -12484,6 +12592,7 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
     Value<double?>? vitaminB6Mg,
     Value<double?>? vitaminB12Ug,
     Value<double?>? folateUg,
+    Value<bool>? dailyCheck,
     Value<int>? createdAtUtc,
     Value<int>? updatedAtUtc,
     Value<int>? rowid,
@@ -12507,6 +12616,7 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
       vitaminB6Mg: vitaminB6Mg ?? this.vitaminB6Mg,
       vitaminB12Ug: vitaminB12Ug ?? this.vitaminB12Ug,
       folateUg: folateUg ?? this.folateUg,
+      dailyCheck: dailyCheck ?? this.dailyCheck,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
       rowid: rowid ?? this.rowid,
@@ -12570,6 +12680,9 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
     if (folateUg.present) {
       map['folate_ug'] = Variable<double>(folateUg.value);
     }
+    if (dailyCheck.present) {
+      map['daily_check'] = Variable<bool>(dailyCheck.value);
+    }
     if (createdAtUtc.present) {
       map['created_at_utc'] = Variable<int>(createdAtUtc.value);
     }
@@ -12603,6 +12716,7 @@ class SavedSupplementsCompanion extends UpdateCompanion<SavedSupplement> {
           ..write('vitaminB6Mg: $vitaminB6Mg, ')
           ..write('vitaminB12Ug: $vitaminB12Ug, ')
           ..write('folateUg: $folateUg, ')
+          ..write('dailyCheck: $dailyCheck, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('updatedAtUtc: $updatedAtUtc, ')
           ..write('rowid: $rowid')
@@ -13058,6 +13172,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> disclaimerAccepted,
       Value<bool> healthConnectAttempted,
       Value<bool> notificationsRequested,
+      Value<String?> dailyCheckTime,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -13068,6 +13183,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> disclaimerAccepted,
       Value<bool> healthConnectAttempted,
       Value<bool> notificationsRequested,
+      Value<String?> dailyCheckTime,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -13111,6 +13227,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get notificationsRequested => $composableBuilder(
     column: $table.notificationsRequested,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dailyCheckTime => $composableBuilder(
+    column: $table.dailyCheckTime,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -13158,6 +13279,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.notificationsRequested,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get dailyCheckTime => $composableBuilder(
+    column: $table.dailyCheckTime,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -13197,6 +13323,11 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get notificationsRequested => $composableBuilder(
     column: $table.notificationsRequested,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dailyCheckTime => $composableBuilder(
+    column: $table.dailyCheckTime,
     builder: (column) => column,
   );
 }
@@ -13239,6 +13370,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> disclaimerAccepted = const Value.absent(),
                 Value<bool> healthConnectAttempted = const Value.absent(),
                 Value<bool> notificationsRequested = const Value.absent(),
+                Value<String?> dailyCheckTime = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 glucoseUnit: glucoseUnit,
@@ -13247,6 +13379,7 @@ class $$AppSettingsTableTableManager
                 disclaimerAccepted: disclaimerAccepted,
                 healthConnectAttempted: healthConnectAttempted,
                 notificationsRequested: notificationsRequested,
+                dailyCheckTime: dailyCheckTime,
               ),
           createCompanionCallback:
               ({
@@ -13257,6 +13390,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> disclaimerAccepted = const Value.absent(),
                 Value<bool> healthConnectAttempted = const Value.absent(),
                 Value<bool> notificationsRequested = const Value.absent(),
+                Value<String?> dailyCheckTime = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 glucoseUnit: glucoseUnit,
@@ -13265,6 +13399,7 @@ class $$AppSettingsTableTableManager
                 disclaimerAccepted: disclaimerAccepted,
                 healthConnectAttempted: healthConnectAttempted,
                 notificationsRequested: notificationsRequested,
+                dailyCheckTime: dailyCheckTime,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -18668,6 +18803,7 @@ typedef $$SavedSupplementsTableCreateCompanionBuilder =
       Value<double?> vitaminB6Mg,
       Value<double?> vitaminB12Ug,
       Value<double?> folateUg,
+      Value<bool> dailyCheck,
       required int createdAtUtc,
       required int updatedAtUtc,
       Value<int> rowid,
@@ -18692,6 +18828,7 @@ typedef $$SavedSupplementsTableUpdateCompanionBuilder =
       Value<double?> vitaminB6Mg,
       Value<double?> vitaminB12Ug,
       Value<double?> folateUg,
+      Value<bool> dailyCheck,
       Value<int> createdAtUtc,
       Value<int> updatedAtUtc,
       Value<int> rowid,
@@ -18793,6 +18930,11 @@ class $$SavedSupplementsTableFilterComposer
 
   ColumnFilters<double> get folateUg => $composableBuilder(
     column: $table.folateUg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dailyCheck => $composableBuilder(
+    column: $table.dailyCheck,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18906,6 +19048,11 @@ class $$SavedSupplementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get dailyCheck => $composableBuilder(
+    column: $table.dailyCheck,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAtUtc => $composableBuilder(
     column: $table.createdAtUtc,
     builder: (column) => ColumnOrderings(column),
@@ -19002,6 +19149,11 @@ class $$SavedSupplementsTableAnnotationComposer
   GeneratedColumn<double> get folateUg =>
       $composableBuilder(column: $table.folateUg, builder: (column) => column);
 
+  GeneratedColumn<bool> get dailyCheck => $composableBuilder(
+    column: $table.dailyCheck,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get createdAtUtc => $composableBuilder(
     column: $table.createdAtUtc,
     builder: (column) => column,
@@ -19068,6 +19220,7 @@ class $$SavedSupplementsTableTableManager
                 Value<double?> vitaminB6Mg = const Value.absent(),
                 Value<double?> vitaminB12Ug = const Value.absent(),
                 Value<double?> folateUg = const Value.absent(),
+                Value<bool> dailyCheck = const Value.absent(),
                 Value<int> createdAtUtc = const Value.absent(),
                 Value<int> updatedAtUtc = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -19090,6 +19243,7 @@ class $$SavedSupplementsTableTableManager
                 vitaminB6Mg: vitaminB6Mg,
                 vitaminB12Ug: vitaminB12Ug,
                 folateUg: folateUg,
+                dailyCheck: dailyCheck,
                 createdAtUtc: createdAtUtc,
                 updatedAtUtc: updatedAtUtc,
                 rowid: rowid,
@@ -19114,6 +19268,7 @@ class $$SavedSupplementsTableTableManager
                 Value<double?> vitaminB6Mg = const Value.absent(),
                 Value<double?> vitaminB12Ug = const Value.absent(),
                 Value<double?> folateUg = const Value.absent(),
+                Value<bool> dailyCheck = const Value.absent(),
                 required int createdAtUtc,
                 required int updatedAtUtc,
                 Value<int> rowid = const Value.absent(),
@@ -19136,6 +19291,7 @@ class $$SavedSupplementsTableTableManager
                 vitaminB6Mg: vitaminB6Mg,
                 vitaminB12Ug: vitaminB12Ug,
                 folateUg: folateUg,
+                dailyCheck: dailyCheck,
                 createdAtUtc: createdAtUtc,
                 updatedAtUtc: updatedAtUtc,
                 rowid: rowid,

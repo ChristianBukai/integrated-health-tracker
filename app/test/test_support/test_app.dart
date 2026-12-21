@@ -76,6 +76,12 @@ AppServices testServices({
   );
 }
 
+/// Turns the daily check off for every saved supplement. A new database has it
+/// on for Creatine (DESIGN §8.5), and its tick box takes room on the dashboard:
+/// a test about the layout of something else calls this first.
+Future<void> turnOffDailyChecks(AppServices services) => services.database
+    .customStatement('UPDATE saved_supplements SET daily_check = 0');
+
 /// Starts the whole app on [services] and waits for the first screen.
 ///
 /// Unless [acceptDisclaimer] is false, the welcome screen has been
