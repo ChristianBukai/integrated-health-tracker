@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/timeline_item.dart';
 import '../../services/record_time.dart';
+import '../../services/timeline_service.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 import '../entry_detail/entry_detail_screen.dart';
@@ -20,6 +21,7 @@ import 'daily_checks.dart';
 import 'date_header.dart';
 import 'nutrition_review_screen.dart';
 import 'overview_panel.dart';
+import 'timeline_filter.dart';
 import 'timeline_list.dart';
 
 /// A way for another tab to have the dashboard show a day (DESIGN §5). The
@@ -56,6 +58,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// That day's items. Kept, so that a redraw does not query again.
   late Stream<List<TimelineItem>> _items;
+
+  /// The record types the filter hides from the timeline (FR-10). It stays
+  /// while moving between days, and is not stored: the app opens unfiltered.
+  Set<TimelineItemType> _hidden = const {};
 
   /// The date on the device when this last looked: the "today" the screen is
   /// following. See [_followToday].
@@ -152,6 +158,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() => _show(DateTime.utc(saved.year, saved.month, saved.day)));
   }
 
+  /// Lets the user hide and show record types on the timeline.
+  Future<void> _filter() => showTimelineFilter(
+    context,
+    hidden: _hidden,
+    onChanged: (hidden) => setState(() => _hidden = hidden),
+  );
+
   /// Shows everything about one item (FR-09).
   void _open(TimelineItem item) {
     Navigator.of(context).push(
@@ -175,10 +188,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final day = _day!;
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _add,
-        icon: const Icon(Icons.add),
-        label: const Text(Strings.add),
+      // The filter floats above "Add": always in reach and in sight, without
+      // taking room from the day (FR-10).
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          StreamBuilder<List<TimelineItem>>(
+            key: ValueKey(day),
+            stream: _items,
+            // A day with nothing logged has nothing to filter, but an active
+            // filter is always said.
+            builder: (context, snapshot) =>
+                _hidden.isEmpty && (snapshot.data?.isEmpty ?? true)
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: FilterButton(
+                      active: _hidden.isNotEmpty,
+                      onPressed: _filter,
+                    ),
+                  ),
+          ),
+          FloatingActionButton.extended(
+            onPressed: _add,
+            icon: const Icon(Icons.add),
+            label: const Text(Strings.add),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Column(
@@ -239,8 +276,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       if (items == null) {
                         return const SliverToBoxAdapter();
                       }
+                      final visible = itemsOfTypes(items, {
+                        for (final type in TimelineItemType.values)
+                          if (!_hidden.contains(type)) type,
+                      });
+                      // Not the same as a day with nothing logged.
+                      if (visible.isEmpty && items.isNotEmpty) {
+                        return SliverToBoxAdapter(
+                          child: AllHidden(
+                            onShowAll: () => setState(() => _hidden = const {}),
+                          ),
+                        );
+                      }
                       return TimelineList(
-                        items: items,
+                        items: visible,
                         onAdd: _add,
                         onOpen: _open,
                       );

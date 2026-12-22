@@ -29,6 +29,13 @@ abstract final class Strings {
   static const chooseDate = 'Choose a date';
   static const nothingLogged = 'Nothing logged';
 
+  // The timeline's type filter (FR-10). It only hides records from view.
+  static const filter = 'Filter';
+  static const filterOn = 'Filter on';
+  static const filterTitle = 'Show on the timeline';
+  static const showAll = 'Show all';
+  static const allHidden = 'The filter hides everything logged on this day.';
+
   /// A day, for example "Tue, 10 Mar 2026".
   static String day(DateTime day) =>
       DateFormat('EEE, d MMM yyyy', 'en_US').format(day);

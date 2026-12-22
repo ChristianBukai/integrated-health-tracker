@@ -1454,7 +1454,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | MC-13 | A day with a full day of glucose and ~30 records opens in under 2 s | 17 (13 without glucose) |
 | MC-14 | Water quick-add, a saved meal and a saved supplement can each be logged in under 30 s | 22 |
 | MC-15 | In airplane mode, everything except glucose refresh works | 27 |
-| MC-16 | Largest text size (Dynamic Type) is readable, and VoiceOver reads the timeline items | 27 |
+| MC-16 | Largest text size (Dynamic Type) is readable, also with Bold Text on, and VoiceOver reads the timeline items. Look especially at the top of the dashboard, the Glucose tab (day graph labels, Week, Month) and the "This month" button: step 24 left these open | 27 |
 | MC-17 | Final acceptance: SPEC §18 success criteria SC-1 – SC-7 | 27 |
 | MC-18 | 14 consecutive days of real use (INITIATIVE success criterion 9) | after 27 |
 
@@ -1469,7 +1469,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
-**Progress (2026-12-22):** steps 0 – 23, including 14a, 21a, 22a and 22b, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) and MC-11 for the daily check (22b) are still open, and the owner has not yet seen the new icon (21a) on the home screen, nor the week and month graphs (23), where speed and tapping the right day in Month are worth a look. Steps 24 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
+**Progress (2026-12-22):** steps 0 – 24, including 14a, 21a, 22a and 22b, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) and MC-11 for the daily check (22b) are still open, and the owner has not yet seen the new icon (21a) on the home screen, nor the week and month graphs (23), where speed and tapping the right day in Month are worth a look, nor the timeline filter (24). Steps 25 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
 
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).

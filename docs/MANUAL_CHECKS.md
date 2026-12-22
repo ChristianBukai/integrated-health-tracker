@@ -102,7 +102,7 @@ Some things can only be checked on the real phone: Apple Health, notifications, 
 - [ ] **MC-15:** Turn on airplane mode. Logging, viewing, editing and summaries all work; only the glucose refresh can't get new data.
   - Date / note:
 - [ ] **MC-16:**
-  1. Settings → Accessibility → Display & Text Size → Larger Text: set it to the largest size. The app is still readable.
+  1. Settings → Accessibility → Display & Text Size → Larger Text: set it to the largest size. The app is still readable. Look especially at the top of the Today tab, the Glucose tab (Day, Week and Month) and the "This month" button. Then turn on Bold Text and look at the same places again.
   2. Turn on VoiceOver. It reads timeline items (type, time, amount).
   - Date / note:
 - [ ] **MC-17:** Success criteria (SPEC §18):

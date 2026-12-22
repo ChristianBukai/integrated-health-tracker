@@ -1,11 +1,17 @@
+import 'dart:io';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/models/summary.dart';
 import 'package:integrated_health_tracker/platform/healthkit_adapter.dart';
 import 'package:integrated_health_tracker/screens/dashboard/dashboard_screen.dart';
 import 'package:integrated_health_tracker/screens/glucose/glucose_day_chart.dart';
 import 'package:integrated_health_tracker/screens/glucose/glucose_range_chart.dart';
 import 'package:integrated_health_tracker/screens/glucose/glucose_screen.dart';
+import 'package:integrated_health_tracker/services/units_formatter.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
 
@@ -15,6 +21,35 @@ import '../../test_support/test_app.dart';
 // All readings are invented. The clock shows 18:00 on Tuesday 10 March 2026 in
 // Bratislava, which is UTC+1.
 void main() {
+  // The test font is as wide in bold as otherwise, so the tests with Bold Text
+  // use the Roboto that comes with the Flutter SDK, where bold is wider.
+  const realFont = 'RobotoFromSdk';
+  setUpAll(() async {
+    // The names are capitalised in some copies of the SDK and not in others,
+    // and Linux tells the two apart, so the folder is searched ignoring case.
+    final folder = Directory(
+      '${Platform.environment['FLUTTER_ROOT']}'
+      '/bin/cache/artifacts/material_fonts',
+    );
+    final files = folder.existsSync()
+        ? folder.listSync().whereType<File>().toList()
+        : <File>[];
+    final loader = FontLoader(realFont);
+    for (final name in ['roboto-regular.ttf', 'roboto-bold.ttf']) {
+      final file = files.firstWhere(
+        (file) => file.uri.pathSegments.last.toLowerCase() == name,
+        orElse: () => throw StateError(
+          'The Bold Text tests need $name from the Flutter SDK, and it is not '
+          'in ${folder.path}. "flutter precache" downloads it.',
+        ),
+      );
+      loader.addFont(
+        Future.value(ByteData.sublistView(file.readAsBytesSync())),
+      );
+    }
+    await loader.load();
+  });
+
   /// A reading at [hour]:[minute] on a clock in Bratislava in winter.
   GlucoseSample at(
     int day,
@@ -328,6 +363,137 @@ void main() {
     expect(onTab(find.text(Strings.noGlucoseData)), findsOneWidget);
     expect(onTab(find.text(Strings.noReadingsThisPeriod)), findsNothing);
   });
+
+  /// The graph alone, as wide as on an iPhone 16 Pro and inside the Glucose
+  /// tab's padding, at about the largest iOS text size: 3.1 times the normal
+  /// one. (The test font is far wider than the iPhone's, so the rest of the
+  /// app is left out.) [boldText] is the iOS setting of that name.
+  Future<void> pumpLargeGraph(
+    WidgetTester tester,
+    SummaryKind kind,
+    GlucoseUnit unit, {
+    bool boldText = false,
+  }) async {
+    if (boldText) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(boldText: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+    }
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // Far apart, for an axis with many steps.
+    final services = await withReadings([
+      at(9, 8, 0, 45),
+      at(10, 8, 0, 390),
+      at(15, 8, 0, 200),
+    ]);
+    final readings = await services.database
+        .select(services.database.glucoseReadings)
+        .get();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: boldText ? ThemeData(fontFamily: realFont) : null,
+        home: UnitsScope(
+          units: Units(glucose: unit),
+          child: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: GlucoseRangeChart(
+                period: SummaryPeriod.containing(
+                  kind,
+                  DateTime.utc(2026, 3, 10),
+                ),
+                readings: readings,
+                onOpenDay: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  for (final (kind, unit, boldText) in [
+    for (final kind in SummaryKind.values)
+      for (final unit in GlucoseUnit.values)
+        for (final boldText in [false, true]) (kind, unit, boldText),
+  ]) {
+    testWidgets('AC-09.1 the day and value labels of the ${kind.name} graph in '
+        '${unit.label} do not run into each other at the largest text size'
+        '${boldText ? ' with Bold Text on' : ''}', (tester) async {
+      await pumpLargeGraph(tester, kind, unit, boldText: boldText);
+
+      final chartOnly = find.byType(LineChart);
+      final labels = find.descendant(
+        of: chartOnly,
+        matching: find.byType(Text),
+      );
+      final rects = <String, Rect>{
+        for (var i = 0; i < labels.evaluate().length; i++)
+          '${tester.widget<Text>(labels.at(i)).data} (#$i)': tester.getRect(
+            labels.at(i),
+          ),
+      };
+      // No number is broken in the middle: each label is on one line.
+      for (var i = 0; i < labels.evaluate().length; i++) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: labels.at(i), matching: find.byType(RichText)),
+        );
+        final text = paragraph.text.toPlainText();
+        final lineTops = paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: text.length),
+            )
+            .map((box) => box.top)
+            .toSet();
+        expect(lineTops, hasLength(1), reason: text);
+      }
+      for (final first in rects.entries) {
+        // On the screen.
+        expect(first.value.left, greaterThanOrEqualTo(0), reason: first.key);
+        expect(first.value.right, lessThanOrEqualTo(393), reason: first.key);
+        for (final second in rects.entries) {
+          if (first.key == second.key) continue;
+          expect(
+            first.value.overlaps(second.value),
+            isFalse,
+            reason: '${first.key} and ${second.key}',
+          );
+        }
+      }
+      // Thinned out, not gone: several of each are left. The values are
+      // left of the plot, the days below it.
+      final plotLeft = tester
+          .getRect(
+            find.byKey(
+              ValueKey(
+                SummaryPeriod.containing(
+                  kind,
+                  DateTime.utc(2026, 3, 10),
+                ).firstDay,
+              ),
+            ),
+          )
+          .left;
+      final values = rects.values.where((rect) => rect.right < plotLeft);
+      expect(values.length, greaterThanOrEqualTo(2));
+      expect(rects.length - values.length, greaterThanOrEqualTo(2));
+      // The heading stays clear of the top value.
+      final heading = tester.getRect(
+        find.text(Strings.importedFromAppleHealth),
+      );
+      for (final rect in rects.values) {
+        expect(rect.overlaps(heading), isFalse);
+      }
+    });
+  }
 
   for (final span in [Strings.summaryWeek, Strings.summaryMonth]) {
     testWidgets('the $span graph fits an iPhone 16 Pro with large text', (

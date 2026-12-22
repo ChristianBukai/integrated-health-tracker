@@ -16,6 +16,23 @@ Future<TimelineItemType?> showAddEntryChooser(BuildContext context) =>
       builder: (context) => const AddEntryChooser(),
     );
 
+/// The icon and the name of a record type, as the lists of types show them.
+(IconData, String) recordTypeLook(TimelineItemType type) => switch (type) {
+  TimelineItemType.meal => (Icons.restaurant, Strings.typeMeal),
+  TimelineItemType.insulin => (Icons.vaccines_outlined, Strings.typeInsulin),
+  TimelineItemType.exercise => (Icons.fitness_center, Strings.typeExercise),
+  TimelineItemType.water => (Icons.water_drop_outlined, Strings.typeWater),
+  TimelineItemType.sleep => (Icons.bedtime_outlined, Strings.typeSleep),
+  TimelineItemType.weight => (
+    Icons.monitor_weight_outlined,
+    Strings.typeWeight,
+  ),
+  TimelineItemType.supplement => (
+    Icons.medication_outlined,
+    Strings.typeSupplement,
+  ),
+};
+
 /// The list of record types, one line each. Every type added to
 /// [TimelineItemType] appears here.
 class AddEntryChooser extends StatelessWidget {
@@ -35,24 +52,7 @@ class AddEntryChooser extends StatelessWidget {
   }
 
   Widget _tile(BuildContext context, TimelineItemType type) {
-    final (icon, label) = switch (type) {
-      TimelineItemType.meal => (Icons.restaurant, Strings.typeMeal),
-      TimelineItemType.insulin => (
-        Icons.vaccines_outlined,
-        Strings.typeInsulin,
-      ),
-      TimelineItemType.exercise => (Icons.fitness_center, Strings.typeExercise),
-      TimelineItemType.water => (Icons.water_drop_outlined, Strings.typeWater),
-      TimelineItemType.sleep => (Icons.bedtime_outlined, Strings.typeSleep),
-      TimelineItemType.weight => (
-        Icons.monitor_weight_outlined,
-        Strings.typeWeight,
-      ),
-      TimelineItemType.supplement => (
-        Icons.medication_outlined,
-        Strings.typeSupplement,
-      ),
-    };
+    final (icon, label) = recordTypeLook(type);
     return ListTile(
       leading: Icon(icon),
       title: Text(label),

@@ -123,25 +123,32 @@ double glucoseValueAxisWidth(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(GlucoseDayChart.valueAxisWidth);
 
 /// The values written left of a glucose graph, already in the chosen [unit]:
-/// whole numbers in mg/dL, one decimal in mmol/L (AC-08.4).
+/// whole numbers in mg/dL, one decimal in mmol/L (AC-08.4). Only every
+/// [labelEvery]th step from the bottom is written, where each would not fit.
+/// [width] is the room for them, if not [glucoseValueAxisWidth].
 AxisTitles glucoseValueTitles(
   BuildContext context,
   GlucoseAxis axis,
-  GlucoseUnit unit,
-) {
+  GlucoseUnit unit, {
+  int labelEvery = 1,
+  double? width,
+}) {
   final labels = Theme.of(context).textTheme.bodySmall;
   return AxisTitles(
     sideTitles: SideTitles(
       showTitles: true,
-      reservedSize: glucoseValueAxisWidth(context),
+      reservedSize: width ?? glucoseValueAxisWidth(context),
       interval: axis.interval,
-      getTitlesWidget: (value, meta) => SideTitleWidget(
-        meta: meta,
-        child: Text(
-          value.toStringAsFixed(unit == GlucoseUnit.mgDl ? 0 : 1),
-          style: labels,
-        ),
-      ),
+      getTitlesWidget: (value, meta) =>
+          ((value - axis.min) / axis.interval).round() % labelEvery != 0
+          ? const SizedBox.shrink()
+          : SideTitleWidget(
+              meta: meta,
+              child: Text(
+                value.toStringAsFixed(unit == GlucoseUnit.mgDl ? 0 : 1),
+                style: labels,
+              ),
+            ),
     ),
   );
 }

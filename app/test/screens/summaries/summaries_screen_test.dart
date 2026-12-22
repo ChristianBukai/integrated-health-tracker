@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integrated_health_tracker/models/summary.dart';
+import 'package:integrated_health_tracker/screens/summaries/period_header.dart';
 import 'package:integrated_health_tracker/screens/summaries/summaries_screen.dart';
 import 'package:integrated_health_tracker/services_scope.dart';
 import 'package:integrated_health_tracker/strings.dart';
@@ -441,5 +443,54 @@ void main() {
 
     expect(inSummaries(find.text('9 – 15 Mar 2026')), findsOneWidget);
     expect(inSummaries(find.text(Strings.thisWeek)), findsOneWidget);
+  });
+
+  testWidgets('AC-22.1 the month navigation row does not overflow with large '
+      'text, and still moves month by month', (tester) async {
+    // 393 x 852 points at 3 pixels per point, text at about the largest iOS
+    // size. The row alone: the test font is far wider than the iPhone's.
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    var day = DateTime.utc(2026, 3, 10);
+
+    // Anything that does not fit fails the test by itself.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                PeriodHeader(
+                  period: SummaryPeriod.containing(SummaryKind.month, day),
+                  today: () => DateTime.utc(2026, 3, 10),
+                  onDaySelected: (selected) => setState(() => day = selected),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('March 2026'), findsOneWidget);
+
+    // September is the longest month name.
+    for (var month = 0; month < 6; month++) {
+      await tap(tester, find.byTooltip(Strings.nextMonth));
+    }
+    expect(find.text('September 2026'), findsOneWidget);
+    for (final control in [
+      find.byTooltip(Strings.previousMonth),
+      find.byTooltip(Strings.nextMonth),
+      find.text(Strings.thisMonth),
+    ]) {
+      expect(control.hitTestable(), findsOneWidget);
+      expect(tester.getRect(control).right, lessThanOrEqualTo(393));
+    }
+
+    await tap(tester, find.text(Strings.thisMonth));
+    expect(find.text('March 2026'), findsOneWidget);
   });
 }

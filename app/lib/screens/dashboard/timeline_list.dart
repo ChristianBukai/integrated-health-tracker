@@ -47,8 +47,8 @@ class TimelineList extends StatelessWidget {
       );
     }
     return SliverPadding(
-      // Room to scroll the last item out from under the "Add" button.
-      padding: const EdgeInsets.only(bottom: 88),
+      // Room to scroll the last item out from under the floating buttons.
+      padding: const EdgeInsets.only(bottom: 144),
       sliver: SliverList.builder(
         itemCount: items.length,
         itemBuilder: (context, index) => TimelineItemTile(

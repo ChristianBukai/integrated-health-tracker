@@ -73,14 +73,23 @@ class TimelineService {
           ),
     ];
     return latestOfEach(perType).map(
-      (lists) => [
-        for (final list in lists)
-          for (final item in list)
-            if (visibleTypes == null || visibleTypes.contains(item.type)) item,
-      ]..sort(compareTimelineItems),
+      (lists) =>
+          itemsOfTypes([for (final list in lists) ...list], visibleTypes)
+            ..sort(compareTimelineItems),
     );
   }
 }
+
+/// The [items] whose type is in [visibleTypes], in the same order; null means
+/// all of them. Filtering only leaves items out of the list: no record is
+/// changed or deleted (FR-10).
+List<TimelineItem> itemsOfTypes(
+  List<TimelineItem> items,
+  Set<TimelineItemType>? visibleTypes,
+) => [
+  for (final item in items)
+    if (visibleTypes == null || visibleTypes.contains(item.type)) item,
+];
 
 /// The order of a day (DESIGN §6.6, rule 4): sort time, then creation time,
 /// then ID.

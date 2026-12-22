@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -5,6 +7,7 @@ import '../../data/database.dart';
 import '../../models/summary.dart';
 import '../../services/glucose_chart_data.dart';
 import '../../services/record_time.dart';
+import '../../services/units_formatter.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 import 'glucose_day_chart.dart';
@@ -37,33 +40,115 @@ class GlucoseRangeChart extends StatelessWidget {
 
   static const _hoursPerDay = Duration.hoursPerDay;
 
+  /// The gap fl_chart leaves between an axis and its labels.
+  static const _labelSpace = 8.0;
+
+  /// The least room between two labels.
+  static const _labelGap = 4.0;
+
   DateTime _day(int index) => DateTime.utc(
     period.firstDay.year,
     period.firstDay.month,
     period.firstDay.day + index,
   );
 
+  /// The room [text] takes as an axis label, at the current text size and with
+  /// the phone's Bold Text setting, which [Text] follows by itself.
+  Size _labelSize(BuildContext context, String text) {
+    var style = DefaultTextStyle.of(context).style
+        .merge(Theme.of(context).textTheme.bodySmall);
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final size = painter.size;
+    painter.dispose();
+    return size;
+  }
+
+  /// What is written under a day. With large text a week has room for the day
+  /// numbers only.
+  String _dayLabel(BuildContext context, DateTime day) =>
+      period.kind == SummaryKind.week &&
+          MediaQuery.textScalerOf(context).scale(10) <= 13
+      ? Strings.weekdayAndNumber(day)
+      : '${day.day}';
+
   @override
   Widget build(BuildContext context) {
     final unit = UnitsScope.of(context).glucose;
     final theme = Theme.of(context);
+    // The room the labels need grows with the text size. The graph grows with
+    // it, so that the lines keep their room.
+    var dayLabel = Size.zero;
+    for (var index = 0; index < period.dayCount; index++) {
+      final size = _labelSize(context, _dayLabel(context, _day(index)));
+      dayLabel = Size(
+        math.max(dayLabel.width, size.width),
+        math.max(dayLabel.height, size.height),
+      );
+    }
+    final segments = glucoseHourlySegments(
+      readings,
+      unit,
+      firstDay: period.firstDay,
+    );
+    final axis = glucoseAxis([
+      for (final segment in segments)
+        for (final point in segment) point.value,
+    ], unit);
+    // The values get the width the widest of them needs, so that none is
+    // broken onto two lines.
+    var valueWidth = GlucoseDayChart.valueAxisWidth;
+    for (var value = axis.min; value <= axis.max; value += axis.interval) {
+      final text = value.toStringAsFixed(unit == GlucoseUnit.mgDl ? 0 : 1);
+      valueWidth = math.max(
+        valueWidth,
+        _labelSize(context, text).width + _labelSpace,
+      );
+    }
+    final valueHeight = _labelSize(context, '0').height;
+    // Half a value label reaches below the graph and above it: the days start
+    // under it, and the heading stays clear of it.
+    final daySpace = math.max(_labelSpace, valueHeight / 2 + _labelGap / 2);
+    final top = math.max(0.0, valueHeight / 2 - _labelSpace);
+    final dayAxis = math.max(dayAxisHeight, daySpace + dayLabel.height);
+    final plotHeight = graphHeight - dayAxisHeight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GlucoseGraphHeading(unit: unit),
         const SizedBox(height: 8),
         SizedBox(
-          height: graphHeight,
+          height: top + plotHeight + dayAxis,
           child: Stack(
             children: [
               // The days on top say what VoiceOver needs to know.
-              Positioned.fill(child: ExcludeSemantics(child: _graph(context))),
+              Positioned.fill(
+                top: top,
+                child: ExcludeSemantics(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => _graph(
+                      context,
+                      segments: segments,
+                      axis: axis,
+                      valueWidth: valueWidth,
+                      plot: Size(constraints.maxWidth - valueWidth, plotHeight),
+                      dayLabelWidth: dayLabel.width,
+                      daySpace: daySpace,
+                      dayAxis: dayAxis,
+                      valueHeight: valueHeight,
+                    ),
+                  ),
+                ),
+              ),
               // One strip per day over the plot area: tapping it opens the
               // day, whether or not it has readings (AC-09.3).
-              Positioned.fill(
-                left: glucoseValueAxisWidth(context),
-                child: _days(),
-              ),
+              Positioned.fill(left: valueWidth, child: _days()),
             ],
           ),
         ),
@@ -102,23 +187,34 @@ class GlucoseRangeChart extends StatelessWidget {
     );
   }
 
-  Widget _graph(BuildContext context) {
+  Widget _graph(
+    BuildContext context, {
+    required List<List<GlucoseHourPoint>> segments,
+    required GlucoseAxis axis,
+    required double valueWidth,
+    required Size plot,
+    required double dayLabelWidth,
+    required double daySpace,
+    required double dayAxis,
+    required double valueHeight,
+  }) {
     final unit = UnitsScope.of(context).glucose;
     final theme = Theme.of(context);
     final color = theme.colorScheme.tertiary;
-    final textScaler = MediaQuery.textScalerOf(context);
-    final segments = glucoseHourlySegments(
-      readings,
-      unit,
-      firstDay: period.firstDay,
-    );
-    final axis = glucoseAxis([
-      for (final segment in segments)
-        for (final point in segment) point.value,
-    ], unit);
     final isWeek = period.kind == SummaryKind.week;
-    // With large text a week has room for the day numbers only.
-    final weekdays = isWeek && textScaler.scale(10) <= 13;
+    // Every day of a week and every seventh of a month is written, or fewer
+    // where large text would make them run into each other.
+    final dayWidth = plot.width / period.dayCount;
+    var dayStep = isWeek ? 1 : 7;
+    while (dayStep * dayWidth < dayLabelWidth + _labelGap &&
+        dayStep < period.dayCount) {
+      dayStep += isWeek ? 1 : 7;
+    }
+    final stepHeight = plot.height * axis.interval / (axis.max - axis.min);
+    final valueEvery = math.max(
+      1,
+      ((valueHeight + _labelGap) / stepHeight).ceil(),
+    );
     final dividers = theme.colorScheme.outlineVariant;
 
     return LineChart(
@@ -128,8 +224,7 @@ class GlucoseRangeChart extends StatelessWidget {
         maxX: (period.dayCount * _hoursPerDay).toDouble(),
         minY: axis.min,
         maxY: axis.max,
-        // The days are written under their middle: every day of a week, every
-        // seventh of a month.
+        // The days are written under their middle.
         baselineX: _hoursPerDay / 2,
         lineBarsData: [
           for (final segment in segments)
@@ -163,20 +258,33 @@ class GlucoseRangeChart extends StatelessWidget {
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(),
           rightTitles: const AxisTitles(),
-          leftTitles: glucoseValueTitles(context, axis, unit),
+          leftTitles: glucoseValueTitles(
+            context,
+            axis,
+            unit,
+            labelEvery: valueEvery,
+            width: valueWidth,
+          ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: textScaler.scale(dayAxisHeight),
-              interval: (isWeek ? 1 : 7) * _hoursPerDay.toDouble(),
+              reservedSize: dayAxis,
+              interval: dayStep * _hoursPerDay.toDouble(),
               minIncluded: false,
               maxIncluded: false,
               getTitlesWidget: (value, meta) {
-                final day = _day(value ~/ _hoursPerDay);
+                final index = value ~/ _hoursPerDay;
+                // A label that would stick out past the edge of the screen is
+                // left out. The graph has a little room to its right.
+                final end = (index + 0.5) * dayWidth + dayLabelWidth / 2;
+                if (end > plot.width + _labelSpace) {
+                  return const SizedBox.shrink();
+                }
                 return SideTitleWidget(
                   meta: meta,
+                  space: daySpace,
                   child: Text(
-                    weekdays ? Strings.weekdayAndNumber(day) : '${day.day}',
+                    _dayLabel(context, _day(index)),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall,
                   ),

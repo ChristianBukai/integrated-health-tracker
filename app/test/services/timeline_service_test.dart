@@ -333,6 +333,48 @@ void main() {
     expect(await timesOn('2026-03-10'), ['07:00', '08:00', '09:00']);
   });
 
+  test('AC-04.1 only the visible types are listed, in time order', () async {
+    await drink(DateTime.utc(2026, 3, 10, 8));
+    await insulin.save(
+      enteredTime: DateTime.utc(2026, 3, 10, 9),
+      units: 4,
+      insulinType: 'Test insulin',
+    );
+    await weight.save(enteredTime: DateTime.utc(2026, 3, 10, 7), weightKg: 80);
+
+    final items = await timeline
+        .watchDay(
+          '2026-03-10',
+          visibleTypes: {TimelineItemType.water, TimelineItemType.weight},
+        )
+        .first;
+
+    expect(
+      [for (final item in items) item.type],
+      [TimelineItemType.weight, TimelineItemType.water],
+    );
+    expect(
+      await timeline.watchDay('2026-03-10', visibleTypes: {}).first,
+      isEmpty,
+    );
+  });
+
+  test('AC-04.2 a type shown again has the same records as before', () async {
+    await drink(DateTime.utc(2026, 3, 10, 8), 300);
+    final before = await timeline.watchDay('2026-03-10').first;
+
+    await timeline.watchDay('2026-03-10', visibleTypes: {}).first;
+
+    final after = await timeline
+        .watchDay('2026-03-10', visibleTypes: {TimelineItemType.water})
+        .first;
+    expect(amounts(after), [300]);
+    expect(
+      (after.single as WaterItem).entry,
+      (before.single as WaterItem).entry,
+    );
+  });
+
   group('merging the streams of several record types', () {
     test('waits for all of them, then follows each', () async {
       final first = StreamController<String>();
