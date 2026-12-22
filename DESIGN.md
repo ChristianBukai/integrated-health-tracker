@@ -1092,7 +1092,7 @@ app/                                   Flutter project [1]
       entry_detail/     entry_detail_screen.dart [6]
       glucose/          healthkit_probe_screen.dart [2, removed in 16]; connect_screen.dart [16];
                         glucose_screen.dart, glucose_day_chart.dart [17]; glucose_range_chart.dart [23]
-      summaries/        summaries_screen.dart [18]
+      summaries/        summaries_screen.dart [18]; period_header.dart [23, shared with glucose/]
       settings/         settings_screen.dart [1]; weight_history_screen.dart [8];
                         saved_meals_screen.dart [11]; targets_screen.dart [12];
                         units_screen.dart [14]; health_settings_screen.dart [16];
@@ -1469,7 +1469,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 - **Owner** steps are done by a person, not an agent.
 - "Agent → Owner" means the agent builds it and the owner then checks it on the iPhone.
 
-**Progress (2026-12-21):** steps 0 – 22b, including 14a, 21a, 22a and 22b, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) and MC-11 for the daily check (22b) are still open, and the owner has not yet seen the new icon (21a) on the home screen. Steps 23 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
+**Progress (2026-12-22):** steps 0 – 23, including 14a, 21a, 22a and 22b, are done and committed. Their manual checks passed except MC-06's weekly re-sign; MC-14 (step 22) and MC-11 for the daily check (22b) are still open, and the owner has not yet seen the new icon (21a) on the home screen, nor the week and month graphs (23), where speed and tapping the right day in Month are worth a look. Steps 24 – 27 are not started. There are 32 steps: 0 – 27 plus 14a, 21a, 22a and 22b.
 
 **Every agent step is done when:**
 1. `flutter analyze` reports no issues and `flutter test` passes, locally and on GitHub (`tests.yml`).
@@ -1509,7 +1509,7 @@ Also stored: a sleep record 23:00 Sun 15 → 07:00 Mon 16. It belongs to Mon 16,
 | 22a | Agent | *Owner change:* supplement micronutrients (v11, §6.8): values per piece in the saved-supplement form, copied into the record, shown in its detail view and added to the daily totals (§6.7). Also two small leftovers of step 22: tests for a failed save and a failed delete on the saved-supplements screen, and the comment in `starter_supplements.dart` that says the insert runs twice (it runs once per database). | AC-13.5, 13.6, 21.7 – 21.9, plus 25.4 / 25.5 for the saved-supplements screen |
 | 22b | Agent → Owner | *Owner change:* daily check (v12, §8.5): the switch in the saved-supplement form (on for creatine), tick boxes on today's dashboard, and the daily-check reminder in Settings → Reminders. Also two small leftovers of step 22a: a test in `supplement_repository_test.dart` that all 14 micronutrients of a logged supplement are stored and read back in their own columns; and "This field is required." on the amount (supplement form) or unit (saved-supplement form) disappears as soon as the micronutrients that made it required are gone. **Then the owner** repeats MC-11 for this reminder. | AC-21.10 – 21.13, 27.9 – 27.11, plus 21.8 and 21.9 for the leftovers · MC-11 (again) |
 | 23 | Agent ⚠ | *Should:* week/month glucose graphs (hourly points for drawing), open a day. | AC-09.1 – 09.3 |
-| 24 | Agent | *Could:* timeline type filter with the "Filter on" indicator. | AC-04.1 – 04.3 |
+| 24 | Agent | *Could:* timeline type filter with the "Filter on" indicator. Also two small leftovers of step 23: the day and value labels of the week/month glucose graph (`glucose_range_chart.dart`) must not run into each other at the largest iOS text sizes (about 3.1×), with a test; and a test in `summaries_screen_test.dart` that the month navigation row does not overflow with large text. | AC-04.1 – 04.3, plus 09.1 and 22.1 for the leftovers |
 | 25 | Agent | *Could:* weight chart (30 days / 90 days / 1 year / all). | AC-19.1 – 19.2 |
 | 26 | Agent | *Could:* open a day from a summary. | AC-24.1 |
 | 27 | **Owner** | Final acceptance on the iPhone: MC-15 – MC-17, a re-check of MC-05/06, and the INITIATIVE metric. | MC-15 – MC-18 |

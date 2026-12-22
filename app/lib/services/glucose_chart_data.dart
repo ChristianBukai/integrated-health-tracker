@@ -87,3 +87,64 @@ GlucoseAxis glucoseAxis(Iterable<double> values, GlucoseUnit unit) {
   }
   return axis;
 }
+
+/// One hour's readings as the week and month graphs draw them: their average.
+/// It exists only for drawing (DESIGN §14, TR-9); nothing stores or lists it.
+class GlucoseHourPoint {
+  const GlucoseHourPoint({required this.hour, required this.value});
+
+  /// The hour a clock showed, counted from midnight at the start of the
+  /// period: 25 is 01:00 – 02:00 on the second day.
+  final int hour;
+
+  /// The average of the hour's readings in the chosen unit, not rounded.
+  final double value;
+}
+
+/// The [readings] of the period that begins on [firstDay] (midnight UTC), one
+/// averaged point for each hour that has any, cut into the pieces of line to
+/// draw. An hour belongs to the day of the reading's `local_date`.
+///
+/// Two hours are joined only if the last reading of one and the first of the
+/// next are at most [glucoseGap] apart (the rule of AC-08.3), so an hour or a
+/// day without readings stays empty.
+List<List<GlucoseHourPoint>> glucoseHourlySegments(
+  List<GlucoseReading> readings,
+  GlucoseUnit unit, {
+  required DateTime firstDay,
+}) {
+  final hours = <int, ({double sum, int count, int firstUtc, int lastUtc})>{};
+  for (final reading in readings) {
+    final day = DateTime.parse('${reading.localDate}T00:00:00Z');
+    final hour =
+        day.difference(firstDay).inDays * Duration.hoursPerDay +
+        wallTimeOf(reading.occurredAtUtc, reading.utcOffsetMin).hour;
+    final at = reading.occurredAtUtc;
+    final so = hours[hour];
+    hours[hour] = (
+      sum: (so?.sum ?? 0) + reading.valueMgDl,
+      count: (so?.count ?? 0) + 1,
+      firstUtc: so == null ? at : math.min(so.firstUtc, at),
+      lastUtc: so == null ? at : math.max(so.lastUtc, at),
+    );
+  }
+
+  final segments = <List<GlucoseHourPoint>>[];
+  int? previousUtc;
+  for (final hour in hours.keys.toList()..sort()) {
+    final (:sum, :count, :firstUtc, :lastUtc) = hours[hour]!;
+    final point = GlucoseHourPoint(
+      hour: hour,
+      value: UnitsFormatter.glucoseValue(sum / count, unit),
+    );
+    // Negative where the phone changed its time zone: not joined either.
+    final gap = previousUtc == null ? null : firstUtc - previousUtc;
+    if (gap != null && gap >= 0 && gap <= glucoseGap.inMilliseconds) {
+      segments.last.add(point);
+    } else {
+      segments.add([point]);
+    }
+    previousUtc = lastUtc;
+  }
+  return segments;
+}

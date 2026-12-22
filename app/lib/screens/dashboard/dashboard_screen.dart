@@ -22,10 +22,27 @@ import 'nutrition_review_screen.dart';
 import 'overview_panel.dart';
 import 'timeline_list.dart';
 
+/// A way for another tab to have the dashboard show a day (DESIGN §5). The
+/// app's frame switches to the Today tab itself.
+class DayRequests extends ChangeNotifier {
+  /// The day asked for last, as midnight UTC (see [DateHeader]).
+  DateTime? get day => _day;
+  DateTime? _day;
+
+  /// Asks for [day], also if it was the one asked for last.
+  void open(DateTime day) {
+    _day = day;
+    notifyListeners();
+  }
+}
+
 /// The Today tab: one day's overview, its glucose graph and its records on a
 /// timeline, starting with today (FR-01, FR-07, FR-20).
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.dayRequests});
+
+  /// Days other tabs ask to see.
+  final DayRequests? dayRequests;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -52,6 +69,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     // The app comes back, maybe on another day or in another time zone.
     _lifecycle = AppLifecycleListener(onShow: _followToday);
+    widget.dayRequests?.addListener(_showRequested);
+  }
+
+  void _showRequested() {
+    // First, so that a date change not noticed yet cannot move away from the
+    // day asked for.
+    _followToday();
+    setState(() => _show(widget.dayRequests!.day!));
   }
 
   @override
@@ -71,6 +96,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   void dispose() {
+    widget.dayRequests?.removeListener(_showRequested);
     _dayWatcher?.cancel();
     _lifecycle.dispose();
     super.dispose();
@@ -188,8 +214,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   // Glucose is a graph above the timeline, never one row per
                   // reading (FR-20). A day without readings has none.
                   SliverToBoxAdapter(
-                    child: DayReadingsBuilder(
-                      localDate: localDateOf(day),
+                    child: ReadingsBuilder(
+                      firstDate: localDateOf(day),
+                      lastDate: localDateOf(day),
                       builder: (context, readings) => readings.isEmpty
                           ? const SizedBox.shrink()
                           : Padding(

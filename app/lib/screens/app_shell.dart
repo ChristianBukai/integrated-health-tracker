@@ -25,6 +25,9 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedTab = 0;
 
+  /// How the other tabs have the dashboard show a day.
+  final _dayRequests = DayRequests();
+
   late AppServices _services;
   late final AppLifecycleListener _lifecycle;
   bool _opened = false;
@@ -53,7 +56,14 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     _services.reminders.stopKeepingDailyCheckCurrent();
     _lifecycle.dispose();
+    _dayRequests.dispose();
     super.dispose();
+  }
+
+  /// Shows [day] on the Today tab (AC-09.3).
+  void _openDay(DateTime day) {
+    _dayRequests.open(day);
+    setState(() => _selectedTab = 0);
   }
 
   /// The app came back from out of sight: new readings, and the daily-check
@@ -96,11 +106,11 @@ class _AppShellState extends State<AppShell> {
       // what a screen was showing.
       body: IndexedStack(
         index: _selectedTab,
-        children: const [
-          DashboardScreen(),
-          GlucoseScreen(),
-          SummariesScreen(),
-          SettingsScreen(),
+        children: [
+          DashboardScreen(dayRequests: _dayRequests),
+          GlucoseScreen(onOpenDay: _openDay),
+          const SummariesScreen(),
+          const SettingsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

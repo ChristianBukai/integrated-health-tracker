@@ -9,26 +9,29 @@ import '../../services_scope.dart';
 import '../../strings.dart';
 import '../entry_detail/entry_detail_screen.dart';
 
-/// Builds with one day's glucose readings, oldest first, and again after every
-/// change to them.
-class DayReadingsBuilder extends StatefulWidget {
-  const DayReadingsBuilder({
+/// Builds with the glucose readings of one day or of several, oldest first, and
+/// again after every change to them.
+class ReadingsBuilder extends StatefulWidget {
+  const ReadingsBuilder({
     super.key,
-    required this.localDate,
+    required this.firstDate,
+    required this.lastDate,
     required this.builder,
   });
 
-  /// The day, as a `local_date` text (`YYYY-MM-DD`).
-  final String localDate;
+  /// The first and the last day, both included, as `local_date` texts
+  /// (`YYYY-MM-DD`).
+  final String firstDate;
+  final String lastDate;
 
   final Widget Function(BuildContext context, List<GlucoseReading> readings)
   builder;
 
   @override
-  State<DayReadingsBuilder> createState() => _DayReadingsBuilderState();
+  State<ReadingsBuilder> createState() => _ReadingsBuilderState();
 }
 
-class _DayReadingsBuilderState extends State<DayReadingsBuilder> {
+class _ReadingsBuilderState extends State<ReadingsBuilder> {
   /// Kept, so that a redraw does not query again.
   Stream<List<GlucoseReading>>? _readings;
 
@@ -39,20 +42,24 @@ class _DayReadingsBuilderState extends State<DayReadingsBuilder> {
   }
 
   @override
-  void didUpdateWidget(DayReadingsBuilder oldWidget) {
+  void didUpdateWidget(ReadingsBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.localDate != oldWidget.localDate) _readings = _watch();
+    if (widget.firstDate != oldWidget.firstDate ||
+        widget.lastDate != oldWidget.lastDate) {
+      _readings = _watch();
+    }
   }
 
   Stream<List<GlucoseReading>> _watch() =>
       ServicesScope.of(context).glucose
-          .watchInRange(widget.localDate, widget.localDate);
+          .watchInRange(widget.firstDate, widget.lastDate);
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<GlucoseReading>>(
-      // Another day starts empty, never with the previous day's readings.
-      key: ValueKey(widget.localDate),
+      // Another day or period starts empty, never with the previous one's
+      // readings.
+      key: ValueKey((widget.firstDate, widget.lastDate)),
       stream: _readings,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -65,6 +72,78 @@ class _DayReadingsBuilderState extends State<DayReadingsBuilder> {
       },
     );
   }
+}
+
+/// A glucose graph's title with its unit, and where the values come from: in
+/// words and with an icon, so that it does not rest on colour (AC-01.8). Read
+/// by VoiceOver as one.
+class GlucoseGraphHeading extends StatelessWidget {
+  const GlucoseGraphHeading({super.key, required this.unit});
+
+  final GlucoseUnit unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return MergeSemantics(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        children: [
+          Text(
+            Strings.glucoseGraphTitle(unit.label),
+            style: theme.textTheme.titleSmall,
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.monitor_heart_outlined,
+                size: 16,
+                color: theme.colorScheme.tertiary,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  Strings.importedFromAppleHealth,
+                  style: theme.textTheme.labelMedium,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The room left of a glucose graph for the values, at the current text size.
+double glucoseValueAxisWidth(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(GlucoseDayChart.valueAxisWidth);
+
+/// The values written left of a glucose graph, already in the chosen [unit]:
+/// whole numbers in mg/dL, one decimal in mmol/L (AC-08.4).
+AxisTitles glucoseValueTitles(
+  BuildContext context,
+  GlucoseAxis axis,
+  GlucoseUnit unit,
+) {
+  final labels = Theme.of(context).textTheme.bodySmall;
+  return AxisTitles(
+    sideTitles: SideTitles(
+      showTitles: true,
+      reservedSize: glucoseValueAxisWidth(context),
+      interval: axis.interval,
+      getTitlesWidget: (value, meta) => SideTitleWidget(
+        meta: meta,
+        child: Text(
+          value.toStringAsFixed(unit == GlucoseUnit.mgDl ? 0 : 1),
+          style: labels,
+        ),
+      ),
+    ),
+  );
 }
 
 /// One day's glucose from midnight to midnight, marked as imported (FR-19,
@@ -139,38 +218,7 @@ class _GlucoseDayChartState extends State<GlucoseDayChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Says where the values come from in words and with an icon, so that
-        // it does not rest on colour (AC-01.8). Read by VoiceOver as one.
-        MergeSemantics(
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            children: [
-              Text(
-                Strings.glucoseGraphTitle(unit.label),
-                style: theme.textTheme.titleSmall,
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.monitor_heart_outlined,
-                    size: 16,
-                    color: theme.colorScheme.tertiary,
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      Strings.importedFromAppleHealth,
-                      style: theme.textTheme.labelMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+        GlucoseGraphHeading(unit: unit),
         const SizedBox(height: 8),
         Semantics(
           label: Strings.glucoseGraphDescription(widget.readings.length),
@@ -264,22 +312,7 @@ class _GlucoseDayChartState extends State<GlucoseDayChart> {
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(),
           rightTitles: const AxisTitles(),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: textScaler.scale(GlucoseDayChart.valueAxisWidth),
-              interval: axis.interval,
-              getTitlesWidget: (value, meta) => SideTitleWidget(
-                meta: meta,
-                child: Text(
-                  // The axis is already in the chosen unit: whole numbers in
-                  // mg/dL, one decimal in mmol/L (AC-08.4).
-                  value.toStringAsFixed(unit == GlucoseUnit.mgDl ? 0 : 1),
-                  style: labels,
-                ),
-              ),
-            ),
-          ),
+          leftTitles: glucoseValueTitles(context, axis, unit),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,

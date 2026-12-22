@@ -5,7 +5,7 @@ import '../../models/summary.dart';
 import '../../services/units_formatter.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
-import '../dashboard/date_header.dart';
+import 'period_header.dart';
 
 /// The Summaries tab: the records of a week or a month added up (FR-44 –
 /// FR-46).
@@ -51,7 +51,6 @@ class _SummariesScreenState extends State<SummariesScreen> {
   @override
   Widget build(BuildContext context) {
     final period = SummaryPeriod.containing(_kind, _day!);
-    final isWeek = _kind == SummaryKind.week;
     return Scaffold(
       appBar: AppBar(title: const Text(Strings.tabSummaries)),
       body: SafeArea(
@@ -76,44 +75,10 @@ class _SummariesScreenState extends State<SummariesScreen> {
                     setState(() => _show(selection.single, _day!)),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.chevron_left),
-                    tooltip: isWeek
-                        ? Strings.previousWeek
-                        : Strings.previousMonth,
-                    onPressed: period.firstDay.isAfter(DateHeader.firstDay)
-                        ? () => setState(
-                            () => _show(_kind, period.previous.firstDay),
-                          )
-                        : null,
-                  ),
-                  Expanded(
-                    child: Text(
-                      isWeek
-                          ? Strings.weekRange(period.firstDay, period.lastDay)
-                          : Strings.monthName(period.firstDay),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.chevron_right),
-                    tooltip: isWeek ? Strings.nextWeek : Strings.nextMonth,
-                    onPressed: period.lastDay.isBefore(DateHeader.lastDay)
-                        ? () =>
-                              setState(() => _show(_kind, period.next.firstDay))
-                        : null,
-                  ),
-                  TextButton(
-                    onPressed: () => setState(() => _show(_kind, _today())),
-                    child: Text(isWeek ? Strings.thisWeek : Strings.thisMonth),
-                  ),
-                ],
-              ),
+            PeriodHeader(
+              period: period,
+              today: _today,
+              onDaySelected: (day) => setState(() => _show(_kind, day)),
             ),
             const Divider(height: 1),
             Expanded(

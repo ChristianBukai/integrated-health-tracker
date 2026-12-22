@@ -670,6 +670,21 @@ abstract final class Strings {
       'There may be no readings yet, or reading Apple Health may not be '
       'allowed.';
   static const noReadingsThisDay = 'No glucose readings on this day.';
+
+  // The week and month graphs on the Glucose tab. "Week" and "Month" are the
+  // words of the Summaries tab.
+  static const graphDay = 'Day';
+  static const noReadingsThisPeriod = 'No glucose readings in this period.';
+  static const rangeGraphNote =
+      "Each point is the average of one hour's readings. Tap a day to open it.";
+
+  /// What VoiceOver reads for one day of a week or month graph.
+  static String glucoseGraphDay(DateTime date, int readings) =>
+      '${day(date)}. Readings: $readings';
+
+  /// A day along the bottom of the week graph, for example "Mon" above "9".
+  static String weekdayAndNumber(DateTime date) =>
+      '${DateFormat('EEE', 'en_US').format(date)}\n${date.day}';
   static const glucoseDelayNote =
       'Dexcom data in Apple Health may be delayed by up to three hours.';
   static const refresh = 'Refresh';

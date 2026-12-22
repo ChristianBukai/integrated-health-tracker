@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../data/database.dart';
+import '../../models/summary.dart';
 import '../../models/sync_status.dart';
 import '../../services/clock.dart';
 import '../../services/record_time.dart';
 import '../../services_scope.dart';
 import '../../strings.dart';
 import '../dashboard/date_header.dart';
+import '../summaries/period_header.dart';
 import 'connect_screen.dart';
 import 'glucose_day_chart.dart';
+import 'glucose_range_chart.dart';
 
 /// The line "Last updated 14:05 · newest reading 11:02" (AC-07.1). A time that
 /// is not from today is given with its date, so that old data is never taken
@@ -69,13 +72,19 @@ class _GlucoseStatusBuilderState extends State<GlucoseStatusBuilder> {
   }
 }
 
-/// The Glucose tab: one day's graph, how up to date the data is, and "Refresh"
-/// (FR-16 – FR-19).
+/// What the Glucose tab's graph covers.
+enum _GraphSpan { day, week, month }
+
+/// The Glucose tab: the graph of a day, a week or a month, how up to date the
+/// data is, and "Refresh" (FR-16 – FR-19, FR-21).
 ///
 /// Before a connection has been tried it offers to connect instead of
 /// "Refresh": an update never asks iOS for permission by itself.
 class GlucoseScreen extends StatefulWidget {
-  const GlucoseScreen({super.key});
+  const GlucoseScreen({super.key, required this.onOpenDay});
+
+  /// Shows a day, given as midnight UTC, on the dashboard.
+  final ValueChanged<DateTime> onOpenDay;
 
   @override
   State<GlucoseScreen> createState() => _GlucoseScreenState();
@@ -84,7 +93,10 @@ class GlucoseScreen extends StatefulWidget {
 class _GlucoseScreenState extends State<GlucoseScreen> {
   late AppServices _services;
 
-  /// The day shown, as midnight UTC (see [DateHeader]).
+  var _span = _GraphSpan.day;
+
+  /// The day shown, or a day inside the week or month shown, as midnight UTC
+  /// (see [DateHeader]).
   DateTime? _day;
 
   /// Kept, so that a redraw does not query again.
@@ -137,20 +149,89 @@ class _GlucoseScreenState extends State<GlucoseScreen> {
     );
   }
 
+  /// The week or month shown, or null while one day is.
+  SummaryPeriod? get _period => switch (_span) {
+    _GraphSpan.day => null,
+    _GraphSpan.week => SummaryPeriod.containing(SummaryKind.week, _day!),
+    _GraphSpan.month => SummaryPeriod.containing(SummaryKind.month, _day!),
+  };
+
+  void _select(DateTime day) => setState(() => _day = day);
+
+  /// The day's graph, or what to say when it has no readings.
+  Widget _dayGraph(SyncStatus status) {
+    final localDate = localDateOf(_day!);
+    return ReadingsBuilder(
+      firstDate: localDate,
+      lastDate: localDate,
+      builder: (context, readings) {
+        if (readings.isNotEmpty) {
+          return GlucoseDayChart(key: ValueKey(localDate), readings: readings);
+        }
+        return _noReadings(status, Strings.noReadingsThisDay);
+      },
+    );
+  }
+
+  /// The week's or month's graph, or what to say when it has no readings.
+  Widget _periodGraph(SyncStatus status, SummaryPeriod period) =>
+      ReadingsBuilder(
+        firstDate: period.firstDate,
+        lastDate: period.lastDate,
+        builder: (context, readings) => readings.isEmpty
+            ? _noReadings(status, Strings.noReadingsThisPeriod)
+            : GlucoseRangeChart(
+                period: period,
+                readings: readings,
+                onOpenDay: widget.onOpenDay,
+              ),
+      );
+
+  // With no data at all, the message below the graph says so.
+  Widget _noReadings(SyncStatus status, String message) =>
+      status.newestReadingAtUtc == null
+      ? const SizedBox.shrink()
+      : Text(message);
+
   @override
   Widget build(BuildContext context) {
-    final day = _day!;
-    final localDate = localDateOf(day);
+    final period = _period;
     return Scaffold(
       appBar: AppBar(title: const Text(Strings.tabGlucose)),
       body: SafeArea(
         child: Column(
           children: [
-            DateHeader(
-              day: day,
-              today: _today,
-              onDaySelected: (day) => setState(() => _day = day),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: SegmentedButton<_GraphSpan>(
+                segments: const [
+                  ButtonSegment(
+                    value: _GraphSpan.day,
+                    label: Text(Strings.graphDay),
+                  ),
+                  ButtonSegment(
+                    value: _GraphSpan.week,
+                    label: Text(Strings.summaryWeek),
+                  ),
+                  ButtonSegment(
+                    value: _GraphSpan.month,
+                    label: Text(Strings.summaryMonth),
+                  ),
+                ],
+                selected: {_span},
+                showSelectedIcon: false,
+                onSelectionChanged: (selection) =>
+                    setState(() => _span = selection.single),
+              ),
             ),
+            if (period == null)
+              DateHeader(day: _day!, today: _today, onDaySelected: _select)
+            else
+              PeriodHeader(
+                period: period,
+                today: _today,
+                onDaySelected: _select,
+              ),
             const Divider(height: 1),
             // Scrolls, because with large text it does not all fit.
             Expanded(
@@ -160,21 +241,10 @@ class _GlucoseScreenState extends State<GlucoseScreen> {
                   builder: (context, status) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      DayReadingsBuilder(
-                        localDate: localDate,
-                        builder: (context, readings) {
-                          if (readings.isNotEmpty) {
-                            return GlucoseDayChart(
-                              key: ValueKey(localDate),
-                              readings: readings,
-                            );
-                          }
-                          // With no data at all, the message below says so.
-                          return status.newestReadingAtUtc == null
-                              ? const SizedBox.shrink()
-                              : const Text(Strings.noReadingsThisDay);
-                        },
-                      ),
+                      if (period == null)
+                        _dayGraph(status)
+                      else
+                        _periodGraph(status, period),
                       const SizedBox(height: 16),
                       ..._status(context, status),
                       const SizedBox(height: 16),
